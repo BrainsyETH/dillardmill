@@ -3,7 +3,7 @@ import { isRangeFree } from "@/lib/db/availability";
 import { syncUnitIfStale } from "@/lib/calendar/sync";
 
 // An empty calendar without connected feeds is not evidence of a free weekend.
-export async function farmAvailability(start: string, end: string) {
+export async function farmAvailability(start: string, end: string): Promise<"clear" | "unknown" | "taken"> {
   try {
     const units = await getAllBookableUnits();
     const farm = units.find((u) => u.isWholeProperty && u.available && u.slug === "book-the-farm");

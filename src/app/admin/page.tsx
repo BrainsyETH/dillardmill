@@ -1,3 +1,4 @@
+import BookingSetup from "./BookingSetup";
 import Link from "next/link";
 import { currentAdmin } from "@/lib/admin/require";
 export const metadata = { title: "Manage Pine Valley" };
@@ -65,6 +66,7 @@ export default async function Admin() {
         </form>
       </div>
       <h1 className="page-title mt-8 mb-10">Manage Pine Valley</h1>
+      {admin && <BookingSetup />}
       <div className="grid md:grid-cols-2 gap-x-12">
         {links.map(([href, title, description]) => (
           <Link

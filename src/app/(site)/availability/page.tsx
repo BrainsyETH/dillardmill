@@ -66,16 +66,7 @@ export default async function Lodging({
           </div>
           <div id="dates" className="scroll-mt-24 min-w-0">
             {problem && <p className="mb-5 text-red-800" role="alert">{problem}</p>}
-            {status && (
-              <div role="status" className="mb-6 p-5 bg-brand-cream border border-brand-sand">
-                <p className="font-semibold">{params.checkIn} → {params.checkOut} · {search.guests} guests</p>
-                <p className="my-2">{status === "taken" ? "The full farm is unavailable for these nights. Try other dates."
-                  : status === "clear" ? "No conflicts found. Your hosts will confirm the dates and price."
-                  : "Your hosts need to check these dates. Send an inquiry for availability and a quote."}</p>
-                {status !== "taken" && <Link className="text-link" href={"/inquire?unit=book-the-farm&" + query}>Ask about these dates ↗</Link>}
-              </div>
-            )}
-            <FarmPlanner key={query} initial={params} />
+            <FarmPlanner status={status} key={query} initial={params} />
           </div>
         </div>
       </div>
@@ -118,7 +109,14 @@ export default async function Lodging({
       await Promise.all(
         candidates.map(async (u) => {
           const unit = bookable.find((b) => b._id === u._id);
-          if (!unit?.directBookingEnabled) {
+          if (unit && !(await isRangeFree(
+            u._id, params.checkIn, params.checkOut,
+            conflictingUnits(unit, bookable).map((i) => i._id),
+          ))) {
+            results.set(u._id, { available: false });
+            return;
+          }
+          if (!unit?.directBookingEnabled || !u.directBookingEnabled) {
             results.set(u._id, {
               notice: "Ask us to confirm availability and a quote",
             });
@@ -139,21 +137,7 @@ export default async function Lodging({
             results.set(u._id, { notice: priced.error });
             return;
           }
-          try {
-            results.set(u._id, {
-              available: await isRangeFree(
-                u._id,
-                params.checkIn,
-                params.checkOut,
-                conflictingUnits(unit, bookable).map((i) => i._id),
-              ),
-              quote: priced.quote,
-            });
-          } catch {
-            results.set(u._id, {
-              notice: "Ask us to confirm availability for these dates",
-            });
-          }
+          results.set(u._id, { available: true, quote: priced.quote });
         }),
       );
     } catch {
@@ -179,7 +163,8 @@ export default async function Lodging({
       <AvailabilitySearch initial={params} />
       {restriction ? (
         <p role="alert" className="text-red-800 mb-8">
-          {restriction} <Link className="underline" href={"/availability?" + query}>Book the Farm</Link>
+          {restriction}{" "}
+          {!error && <Link className="underline" href={"/availability?" + query}>Book the Farm</Link>}
         </p>
       ) : (
         <p className="text-sm text-brand-stone mb-8" aria-live="polite">

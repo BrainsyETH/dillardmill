@@ -1,5 +1,5 @@
 import { sql } from "@/lib/db/client";
-import { addDays, dbDate, isIsoDate, nightsBetween } from "./dates";
+import { addDays, dbDate, eachNight, isIsoDate, nightsBetween } from "./dates";
 import { MAX_ADVANCE_DAYS, MAX_NIGHTS } from "./pricing";
 
 export const farmOnlyMessage =
@@ -9,6 +9,9 @@ export async function farmOnlyRanges(from: string, to: string) {
   if (!isIsoDate(from) || !isIsoDate(to) || from >= to ||
       nightsBetween(from, to) > MAX_ADVANCE_DAYS + MAX_NIGHTS)
     throw new Error("Invalid calendar window");
+  // Weekday-only searches need no exception lookup.
+  const weekends = eachNight(from, to).filter((day) => new Date(day).getUTCDay() >= 5);
+  if (!weekends.length) return [];
   const rows = await sql`SELECT night FROM farm_only_nights(${from}::date, ${to}::date)`;
   return rows.map(({ night }) => {
     const start = dbDate(night);

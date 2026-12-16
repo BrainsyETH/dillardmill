@@ -6,11 +6,15 @@ import { farmEstimate } from "@/lib/booking/farm";
 
 const money = (value: number) => "$" + value.toLocaleString("en-US");
 
-export function FarmPlanner({ initial }: { initial: Record<string, string> }) {
+export function FarmPlanner({ initial, status }: {
+  initial: Record<string, string>;
+  status: "clear" | "unknown" | "taken" | null;
+}) {
   const [arrival, setArrival] = useState(initial.checkIn || "");
   const [departure, setDeparture] = useState(initial.checkOut || "");
   const [guests, setGuests] = useState(initial.guests || "10");
   const [pets, setPets] = useState(initial.pets || "0");
+  const checked = arrival === initial.checkIn && departure === initial.checkOut ? status : null;
   const standard = (!arrival && !departure) || (isIsoDate(arrival) &&
     new Date(arrival).getUTCDay() === 5 && departure === addDays(arrival, 2));
   const rate = standard && farmEstimate(Number(guests), Number(pets));
@@ -58,8 +62,17 @@ export function FarmPlanner({ initial }: { initial: Record<string, string> }) {
           <p>Cleaning included. Taxes, barn rental and day visitors are separate. Your hosts confirm the final price.</p>
         </> : <p>We’ll quote custom dates individually. The weekend package runs Friday to Sunday.</p>}
       </div>
-      <button className="btn btn-primary w-full" type="submit">Check dates</button>
-      <a className="text-link mt-4 inline-block" href={"/inquire?" + query}>Ask the hosts about this stay ↗</a>
+      {checked && <p role="status" className="mb-4 font-semibold">
+        {checked === "taken" ? "The full farm is unavailable for these nights. Try other dates."
+          : checked === "clear" ? "No conflicts found. Your hosts will confirm dates and pricing."
+          : "Your hosts need to check these dates. Send an inquiry for availability and a quote."}
+      </p>}
+      {!checked && <button className="btn btn-primary w-full" type="submit">Check dates</button>}
+      {checked !== "taken" && (checked || (!arrival && !departure)) && (
+        <a className={checked ? "btn btn-primary w-full" : "text-link mt-4 inline-block"} href={"/inquire?" + query}>
+          {checked ? "Ask about these dates" : "My dates are flexible"} ↗
+        </a>
+      )}
     </form>
   );
 }
