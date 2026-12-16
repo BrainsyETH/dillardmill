@@ -1,3 +1,4 @@
+import { checkoutSetup } from "@/lib/booking/readiness";
 import { NextRequest, NextResponse } from "next/server";
 import { bookingRequestSchema, requestBooking } from "@/lib/booking/service";
 
@@ -24,6 +25,12 @@ export async function POST(request: NextRequest) {
         code: "invalid",
       },
       { status: 400 },
+    );
+  }
+  if (parsed.data.unitSlug === "book-the-farm" || !checkoutSetup().ready) {
+    return NextResponse.json(
+      { error: "Please contact your hosts for a quote. No card has been authorized.", code: "inquiry_only" },
+      { status: 409 },
     );
   }
   const human = await verifyHuman(body.turnstileToken, "booking");

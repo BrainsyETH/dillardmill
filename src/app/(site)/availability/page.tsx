@@ -1,3 +1,8 @@
+import { FarmPlanner } from "@/components/booking/FarmPlanner";
+import { farmAvailability } from "@/lib/booking/farm-availability";
+import { farmOnlyRanges, farmOnlyMessage } from "@/lib/booking/weekends";
+import { MAX_ADVANCE_DAYS, MAX_NIGHTS } from "@/lib/booking/pricing";
+import { nightsBetween } from "@/lib/booking/dates";
 import Link from "next/link";
 import Image from "next/image";
 import { getAllUnits } from "@/lib/stays/queries";
@@ -12,9 +17,9 @@ import { todayAtProperty } from "@/lib/booking/dates";
 import { groupNeedsFarm, matchesStay, parseStaySearch } from "@/lib/booking/search";
 import { photo } from "@/lib/content/property";
 export const metadata = {
-  title: "Find your stay | Pine Valley at Dillard Mill",
+  title: "Book the Farm & individual stays | Pine Valley at Dillard Mill",
   description:
-    "Compare the cottage and vintage trailers at Pine Valley. Find the right beds, bathrooms, and dates for your group.",
+    "Plan a private weekend for your group or find an individual stay at Pine Valley.",
 };
 export const dynamic = "force-dynamic";
 export default async function Lodging({
@@ -30,7 +35,53 @@ export default async function Lodging({
     ]),
   );
   const search = parseStaySearch(params);
-  const candidates = search.error
+  const query = new URLSearchParams(Object.entries(params).filter(([, v]) => !!v)).toString();
+  const individual = raw.stay === "individual";
+  const nav = (
+    <nav aria-label="Stay type" className="flex gap-6 mb-8 text-sm font-semibold">
+      <Link className={!individual ? "border-b-2 pb-2" : ""} aria-current={!individual ? "page" : undefined} href="/availability">Book the Farm</Link>
+      <Link className={individual ? "border-b-2 pb-2" : ""} aria-current={individual ? "page" : undefined} href="/availability?stay=individual">Individual stays</Link>
+    </nav>
+  );
+  const error = search.error || (search.hasDates &&
+    (search.nights > MAX_NIGHTS || nightsBetween(todayAtProperty(), params.checkIn) > MAX_ADVANCE_DAYS)
+      ? "Please contact us for longer stays or dates more than 18 months away." : null);
+  if (!individual) {
+    const farmPhoto = photo("bb46c51f3e11");
+    const problem = error || (search.hasDates && search.nights < 2 ? "Please choose at least two nights." : null);
+    const status = !problem && search.hasDates ? await farmAvailability(params.checkIn, params.checkOut) : null;
+    return (
+      <div className="page-shell section-space">
+        {nav}
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-start">
+          <div>
+            <p className="eyebrow mb-4">Pine Valley · 43 private acres</p>
+            <h1 className="page-title mb-5">Book the Farm</h1>
+            <p className="text-lg leading-relaxed mb-6">Bring everyone to Huzzah Creek. You’ll have all eight accommodations, the gathering spaces and room to camp. Guests 31–50 camp.</p>
+            <div className="relative aspect-[16/9] mb-5">
+              <Image src={farmPhoto.src} alt={farmPhoto.alt} fill sizes="(max-width: 1023px) 100vw, 50vw" className="object-cover" />
+            </div>
+            <Link href="/book-the-farm" className="text-link">Explore the farm ↗</Link>
+            <p className="mt-5"><Link className="text-link" href="/inquire?unit=book-the-farm&event=barn">Planning a wedding or barn event? ↗</Link></p>
+          </div>
+          <div id="dates" className="scroll-mt-24 min-w-0">
+            {problem && <p className="mb-5 text-red-800" role="alert">{problem}</p>}
+            <FarmPlanner status={status} key={query} initial={params} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const largeGroup = groupNeedsFarm(all, search);
+  let restriction = error || (largeGroup ? "Your group is larger than any single stay." : null);
+  if (search.hasDates && !restriction) {
+    try {
+      if ((await farmOnlyRanges(params.checkIn, params.checkOut)).length) restriction = farmOnlyMessage;
+    } catch {
+      restriction = "Weekends are set aside for the farm. We can’t verify weekend openings right now. Try Sunday through Thursday, or contact your hosts.";
+    }
+  }
+  const candidates = restriction
     ? []
     : all.filter((u) => matchesStay(u, search));
   const results = new Map<
@@ -53,11 +104,19 @@ export default async function Lodging({
             .map((u) => [u._id, u]),
         ).values(),
       ];
-      await Promise.all(inventory.map((u) => syncUnitIfStale(u, 15)));
+      const sync = await Promise.all(inventory.map((u) => syncUnitIfStale(u, 15)));
+      if (sync.flat().some((r) => !r.success)) throw new Error("Refresh failed");
       await Promise.all(
         candidates.map(async (u) => {
           const unit = bookable.find((b) => b._id === u._id);
-          if (!unit?.directBookingEnabled) {
+          if (unit && !(await isRangeFree(
+            u._id, params.checkIn, params.checkOut,
+            conflictingUnits(unit, bookable).map((i) => i._id),
+          ))) {
+            results.set(u._id, { available: false });
+            return;
+          }
+          if (!unit?.directBookingEnabled || !u.directBookingEnabled) {
             results.set(u._id, {
               notice: "Ask us to confirm availability and a quote",
             });
@@ -78,21 +137,7 @@ export default async function Lodging({
             results.set(u._id, { notice: priced.error });
             return;
           }
-          try {
-            results.set(u._id, {
-              available: await isRangeFree(
-                u._id,
-                params.checkIn,
-                params.checkOut,
-                conflictingUnits(unit, bookable).map((i) => i._id),
-              ),
-              quote: priced.quote,
-            });
-          } catch {
-            results.set(u._id, {
-              notice: "Ask us to confirm availability for these dates",
-            });
-          }
+          results.set(u._id, { available: true, quote: priced.quote });
         }),
       );
     } catch {
@@ -105,37 +150,32 @@ export default async function Lodging({
   const visible = candidates.filter(
     (u) => results.get(u._id)?.available !== false,
   );
-  const query = new URLSearchParams(
-    Object.entries(params).filter(([, v]) => !!v),
-  ).toString();
-  const farm = all.find((unit) => unit.isWholeProperty);
-  const farmFirst = groupNeedsFarm(all, search);
-  const farmUrl = farm
-    ? `/lodging/${encodeURIComponent(farm.slug.current)}${query ? `?${query}` : ""}`
-    : "";
-  const farmPhoto = photo("bb46c51f3e11");
   return (
     <div className="page-shell section-space">
+      {nav}
       <p className="eyebrow mb-4">Find your place at Pine Valley</p>
       <div className="grid md:grid-cols-2 gap-6 items-end">
-        <h1 className="page-title">Find a stay</h1>
+        <h1 className="page-title">Individual stays</h1>
         <p className="text-lg leading-relaxed max-w-lg">
-          Choose a cottage or vintage trailer, or bring everyone together
-          for a weekend on the farm.
+          Stay Sunday through Thursday, or check for a weekend we’ve opened for individual stays. Most weekends are reserved for the whole farm.
         </p>
       </div>
       <AvailabilitySearch initial={params} />
-      {search.error ? (
+      {restriction ? (
         <p role="alert" className="text-red-800 mb-8">
-          {search.error}
+          {restriction}{" "}
+          {!error && <Link className="underline" href={"/availability?" + query}>Book the Farm</Link>}
         </p>
-      ) : visible.length ? (
+      ) : (
         <p className="text-sm text-brand-stone mb-8" aria-live="polite">
-          {visible.length} {visible.length === 1 ? "individual stay" : "individual stays"}
-          {search.hasDates && ` · ${search.nights} ${search.nights === 1 ? "night" : "nights"}`}
-          {` · ${search.guests} ${search.guests === 1 ? "guest" : "guests"}`}
+          {visible.length} {visible.length === 1 ? "stay fits" : "stays fit"}{" "}
+          your search
+          {search.hasDates
+            ? ` · ${search.nights} nights · ${search.guests} guests`
+            : ""}
+          . {search.hasDates && "Requests are confirmed by your hosts."}
         </p>
-      ) : null}
+      )}
       {!!visible.length && (
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-14">
           {visible.map((u) => (
@@ -149,7 +189,7 @@ export default async function Lodging({
           ))}
         </div>
       )}
-      {!visible.length && !search.error && !farmFirst && (
+      {!visible.length && !restriction && (
         <div className="py-8 max-w-xl">
           <h2 className="text-3xl mb-4">Let’s find another way.</h2>
           <p className="leading-relaxed">
@@ -164,44 +204,6 @@ export default async function Lodging({
             Ask us to help ↗
           </Link>
         </div>
-      )}
-      {farm && !search.error && (
-        <section
-          className={`grid md:grid-cols-2 gap-8 lg:gap-14 items-center ${
-            farmFirst ? "" : "mt-16 pt-10 border-t border-brand-sand"
-          }`}
-        >
-          <div className="md:order-2">
-            <p className="eyebrow mb-4">
-              {farmFirst ? `For your group of ${search.guests}` : "For the whole group"}
-            </p>
-            <h2 className="section-title mb-5">Book the Farm</h2>
-            <p className="leading-relaxed mb-5">
-              Eight stays with 17 beds, room for up to 50 overnight guests
-              with camping, and 30 dinner seats in the TT Café.
-            </p>
-            <p className="mb-5">
-              Ask us to confirm dates, barn capacity and pricing for your group.
-            </p>
-            <div className="flex items-center flex-wrap gap-5">
-              <Link href={`${farmUrl}#stay-request`} className="btn btn-primary">
-                {farm.directBookingEnabled ? "View stay request" : "Ask about the farm"}
-              </Link>
-              <a href="/booking-request" className="text-link" target="_blank" rel="noopener">
-                Farm rates ↗
-              </a>
-            </div>
-          </div>
-          <div className="relative aspect-[16/10]">
-            <Image
-              src={farmPhoto.src}
-              alt={farmPhoto.alt}
-              fill
-              sizes="(max-width: 767px) 100vw, 50vw"
-              className="object-cover"
-            />
-          </div>
-        </section>
       )}
     </div>
   );

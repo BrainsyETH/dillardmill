@@ -108,7 +108,8 @@ describe("Guest site", () => {
     expect(await render("/book-the-farm")).toContain("1 full bed and a futon");
     expect(await render("/cozycottage")).toContain("full bed and premium futon sleeper");
     const rates = await render("/booking-request");
-    expect(rates).toContain("https://www.dillardmill.com/booking-request");
+    expect(rates).toContain('href="/availability"');
+    expect(rates).not.toContain("https://www.dillardmill.com/booking-request");
     expect(rates.match(/class="sleeps"/g)).toHaveLength(8);
     for (const path of guestPaths.filter((p) => p.startsWith("/gear/"))) {
       expect(await render(path)).toContain("https://www.dillardmill.com" + path);

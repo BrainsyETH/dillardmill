@@ -6,6 +6,7 @@ import { isIsoDate, todayAtProperty } from "@/lib/booking/dates";
 type Details = {
   stay?: string;
   farm?: boolean;
+  barn?: boolean;
   checkIn?: string;
   checkOut?: string;
   guests?: string;
@@ -33,8 +34,9 @@ export function ReservationOptions(details: Details) {
     guests && `${farm ? "Overnight guests" : "Guests"}: ${guests}`,
     pets && /^[0-5]$/.test(pets) && `Pets: ${pets}`,
   ].filter(Boolean).join("\n");
-  const subject = farm ? "Farm and barn inquiry" : stay || "Pine Valley stay";
-  const question = farm
+  const barn = farm && (details.barn || !!eventDate);
+  const subject = barn ? "Farm and barn inquiry" : stay || "Pine Valley stay";
+  const question = barn
     ? "Could you confirm availability, barn capacity and pricing, including any day visitors?"
     : "Could you confirm availability and pricing?";
   const email = "mailto:pinevalley@dillardmill.com?subject=" +
@@ -44,7 +46,7 @@ export function ReservationOptions(details: Details) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(summary);
-      setCopied("Copied. Paste into the booking form’s message field.");
+      setCopied("Stay details copied.");
     } catch {
       setCopied("Select and copy the details above, or use the email link below.");
     }
@@ -92,19 +94,19 @@ export function ReservationOptions(details: Details) {
         <div className="border-y border-brand-sand py-4 space-y-2">
           <p className="whitespace-pre-line select-text">{summary}</p>
           <button type="button" className="text-link min-h-11" onClick={copy}>
-            Copy details for the form
+            Copy stay details
           </button>
           <p role="status" className="text-sm">{copied}</p>
         </div>
       )}
       <p className="text-sm leading-relaxed">
-        {hasDetails
+        {!farm ? "Send your dates and group size by email. Your hosts will confirm availability and pricing." : hasDetails
           ? "Paste your details into the booking form on dillardmill.com, or email us with the details filled in."
           : "Send your dates and group size through our booking form on dillardmill.com. We’ll confirm availability and pricing."}
       </p>
-      <a className="btn btn-primary w-full" href={request}>Open booking form ↗</a>
+      <a className="btn btn-primary w-full" href={email}>{barn ? "Email about the barn" : "Email your hosts"}</a>
       <div className="flex flex-wrap gap-x-5 gap-y-3">
-        <a href={email} className="text-link">{farm ? "Email about the barn" : "Email your hosts"}</a>
+        {farm && <a href={request} className="text-link">Open booking form ↗</a>}
         <a href="tel:+13148434321" className="text-link">(314) 843-4321</a>
       </div>
     </div>

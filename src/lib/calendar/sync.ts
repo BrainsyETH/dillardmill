@@ -103,7 +103,7 @@ export async function syncUnitIfStale(
   const rows = await sql`
     SELECT source FROM calendar_sync_status
     WHERE unit_id = ${unit._id}
-      AND last_success_at > now() - make_interval(mins => ${maxAgeMinutes})
+      AND last_error IS NULL AND last_success_at > now() - make_interval(mins => ${maxAgeMinutes})
   `;
   const freshSources = new Set(rows.map((r) => r.source as string));
   const stale = configured.filter((s) => !freshSources.has(s));

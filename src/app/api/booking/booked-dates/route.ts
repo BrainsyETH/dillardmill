@@ -3,7 +3,9 @@ import { getBookableUnit } from "@/lib/booking/units";
 import { getInventoryUnits } from "@/lib/booking/inventory";
 import { getUnavailableRanges } from "@/lib/db/availability";
 import { syncUnitIfStale } from "@/lib/calendar/sync";
-import { addDays, isIsoDate, todayAtProperty } from "@/lib/booking/dates";
+import { farmOnlyRanges } from "@/lib/booking/weekends";
+import { MAX_ADVANCE_DAYS, MAX_NIGHTS } from "@/lib/booking/pricing";
+import { addDays, isIsoDate, todayAtProperty, nightsBetween } from "@/lib/booking/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,8 @@ export async function GET(request: NextRequest) {
   const to = isIsoDate(params.get("to"))
     ? params.get("to")!
     : addDays(from, 366);
+  if (!isIsoDate(to) || from >= to || nightsBetween(from, to) > MAX_ADVANCE_DAYS + MAX_NIGHTS)
+    return NextResponse.json({ error: "Invalid calendar window" }, { status: 400 });
   if (!slug)
     return NextResponse.json({ error: "unit is required" }, { status: 400 });
 
@@ -27,9 +31,10 @@ export async function GET(request: NextRequest) {
 
     // Keep the calendar close to Airbnb even if the scheduled sync is slow.
     const inventory = await getInventoryUnits(unit);
-    await Promise.all(inventory.map((u) => syncUnitIfStale(u, 15))).catch((e) =>
-      console.error("Lazy sync failed", e),
-    );
+    const refreshed = await Promise.all(inventory.map((u) => syncUnitIfStale(u, 15)));
+    if (refreshed.flat().some((r) => !r.success))
+      return NextResponse.json({ error: "Calendar temporarily unavailable" }, { status: 503 });
+    const protectedDates = unit.isWholeProperty ? [] : await farmOnlyRanges(from, to);
 
     const ranges = await getUnavailableRanges(
       unit._id,
@@ -40,9 +45,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         minStay: unit.minStay ?? 1,
-        ranges: ranges.map(({ start, end }) => ({ start, end })),
+        ranges: [...ranges.map(({ start, end }) => ({ start, end })), ...protectedDates],
       },
-      { headers: { "Cache-Control": "private, max-age=60" } },
+      { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {
     console.error("Booked dates error:", error);

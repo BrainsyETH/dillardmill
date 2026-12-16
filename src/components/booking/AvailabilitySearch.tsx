@@ -15,6 +15,7 @@ export default function AvailabilitySearch({
       aria-label="Find a stay"
       className="border-y border-brand-sand py-6 my-8"
     >
+      <input type="hidden" name="stay" value="individual" />
       <div className="grid grid-cols-2 lg:grid-cols-[1fr_1fr_.65fr_.65fr_auto] gap-4 items-end">
         <label className="field-label">
           Check in
@@ -80,7 +81,7 @@ export default function AvailabilitySearch({
       <p className="mt-3 text-sm text-brand-stone">
         Dates are optional. Your hosts confirm availability and pricing.
         {Object.values(initial).some(Boolean) && (
-          <Link className="underline ml-3" href="/availability">
+          <Link className="underline ml-3" href="/availability?stay=individual">
             Clear search
           </Link>
         )}

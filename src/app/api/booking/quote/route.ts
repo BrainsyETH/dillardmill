@@ -15,6 +15,8 @@ const schema = z.object({
 export async function POST(request: NextRequest) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+  if (parsed.data.unitSlug === "book-the-farm")
+    return NextResponse.json({ error: "Your hosts will confirm the farm price.", code: "inquiry_only" }, { status: 409 });
   try {
     const { unitSlug, ...req } = parsed.data;
     const result = await getQuote(unitSlug, req);

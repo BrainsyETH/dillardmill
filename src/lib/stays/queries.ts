@@ -5,6 +5,7 @@
 // the published content, with no prices and online requests off. Checkout
 // itself always reads the database directly (src/lib/booking/units.ts).
 
+import { checkoutSetup } from "@/lib/booking/readiness";
 import { listUnits, type UnitRecord } from "./repository";
 import type { RentalUnit, Review } from "./types";
 import { publishedUnits, stayDetails } from "@/lib/content/property";
@@ -41,7 +42,8 @@ function toDisplay(u: UnitRecord): RentalUnit {
     airbnbUrl: u.airbnbUrl ?? undefined,
     hipcampUrl: u.hipcampUrl ?? undefined,
     vrboUrl: u.vrboUrl ?? undefined,
-    directBookingEnabled: u.directBookingEnabled && u.basePriceCents > 0,
+    directBookingEnabled: !u.isWholeProperty && u.slug !== "book-the-farm" &&
+      u.directBookingEnabled && u.basePriceCents > 0 && checkoutSetup().ready,
     isWholeProperty: u.isWholeProperty,
     available: u.listed,
     sortOrder: u.sortOrder,

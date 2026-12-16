@@ -1,3 +1,4 @@
+import WeekendSettings from "./WeekendSettings";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { getAllBookableUnits, CALENDAR_SOURCES } from "@/lib/booking/units";
@@ -108,6 +109,7 @@ export default async function CalendarAdminPage() {
         )
       }
     >
+      <WeekendSettings today={today} />
       <section>
         <h2 className="section-title text-2xl">Block dates</h2>
         <p className="text-sm text-brand-stone mt-2 max-w-2xl">
