@@ -56,6 +56,7 @@ export function servePage(path: string) {
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${image}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${image}">
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>
   <link rel="stylesheet" href="/watercolor/shell.css">
   <link rel="stylesheet" href="/watercolor/tour.css">

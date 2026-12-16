@@ -1,6 +1,6 @@
 import { photos } from "./catalog.mjs";
 import { places, stops, farmPhotos } from "./places.mjs";
-import { clamp, mapFrame, mapLabel } from "./map-layout.mjs";
+import { clamp, mapFrame, mapLabel, showMapName } from "./map-layout.mjs";
 
 const $ = id => document.getElementById(id);
 const img = key => '/watercolor/images/' + key + '.webp';
@@ -112,10 +112,16 @@ function place(){
     const s=stops[n], label=a.querySelector('.label'),leader=a.querySelector('.leader'),pin=a.querySelector('.pin');
     a.hidden=!matches(s);
     if(a.hidden)return;
+    const dotOnly=!showMapName(s,layout);
+    a.classList.toggle('dot-only',dotOnly);
     const pos=mapLabel(s,layout,label.offsetWidth,label.offsetHeight);
-    a.style.left=pos.x+'px';a.style.top=pos.y+'px';
-    pin.style.left=leader.style.left=(pos.px-pos.x)+'px';
-    pin.style.top=leader.style.top=(pos.py-pos.y)+'px';
+    // Keep a screen reader's focus rectangle on the dot, even with its label hidden.
+    const x=dotOnly?pos.px-a.offsetWidth/2:pos.x;
+    const y=dotOnly?pos.py-a.offsetHeight/2:pos.y;
+    a.style.left=x+'px';a.style.top=y+'px';
+    label.style.left=(pos.x-x)+'px';label.style.top=(pos.y-y)+'px';
+    pin.style.left=leader.style.left=(pos.px-x)+'px';
+    pin.style.top=leader.style.top=(pos.py-y)+'px';
     leader.style.width=pos.length+'px';
     leader.style.transform='rotate('+pos.angle+'rad)';
   });
@@ -227,7 +233,9 @@ function setupDetails(s,i){
   facts.replaceChildren();related.replaceChildren();
   if(s.guests){
     const line=document.createElement('p');
-    line.textContent=['Sleeps '+s.guests,s.beds,s.bath==='full'?'Private bath':'Shared bathhouse'].filter(Boolean).join(' · ');
+    const bathing=['original','sebastian'].includes(s.id)?'Indoor toilet · Outdoor bathing':
+      s.bath==='full'?'Private bath':'Shared bathhouse';
+    line.textContent=['Sleeps '+s.guests,s.beds,bathing].filter(Boolean).join(' · ');
     facts.append(line);
     const info=document.createElement('span');
     info.textContent=s.amenities.filter(a=>!['Full Bath','Shared Barn Bathhouse','Airstream','Event Space'].includes(a)).join(' · ');
@@ -246,7 +254,11 @@ function setupDetails(s,i){
   if(s.id==='courtyard')action('#store','General Store');
   if(s.id==='store')action('#courtyard','View the courtyard');
   if(s.id==='showers')action('#barn','The Barn');
-  if(s.id==='barn')action('#showers','Hippy Showers');
+  if(s.id==='barn'){
+    action('/book-the-farm#barn-details','Weddings at the barn');
+    action('/booking-request','Rates');
+    action('#showers','Hippy Showers');
+  }
   if(s.id==='creek')action('/our-place/','Farm details');
   $('extras').replaceChildren();
   s.extras.slice(0,4).forEach(([id,desc],n)=>{

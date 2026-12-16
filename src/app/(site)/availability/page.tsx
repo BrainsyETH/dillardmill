@@ -9,7 +9,7 @@ import { syncUnitIfStale } from "@/lib/calendar/sync";
 import { isRangeFree } from "@/lib/db/availability";
 import { quoteStay, type Quote } from "@/lib/booking/pricing";
 import { todayAtProperty } from "@/lib/booking/dates";
-import { matchesStay, parseStaySearch } from "@/lib/booking/search";
+import { groupNeedsFarm, matchesStay, parseStaySearch } from "@/lib/booking/search";
 import { photo } from "@/lib/content/property";
 export const metadata = {
   title: "Find your stay | Pine Valley at Dillard Mill",
@@ -37,7 +37,7 @@ export default async function Lodging({
     string,
     { available?: boolean; quote?: Quote; notice?: string }
   >();
-  if (search.hasDates && !search.error) {
+  if (search.hasDates && candidates.length > 0) {
     try {
       const [bookable, settings] = await Promise.all([
         getAllBookableUnits(),
@@ -108,15 +108,20 @@ export default async function Lodging({
   const query = new URLSearchParams(
     Object.entries(params).filter(([, v]) => !!v),
   ).toString();
+  const farm = all.find((unit) => unit.isWholeProperty);
+  const farmFirst = groupNeedsFarm(all, search);
+  const farmUrl = farm
+    ? `/lodging/${encodeURIComponent(farm.slug.current)}${query ? `?${query}` : ""}`
+    : "";
   const farmPhoto = photo("bb46c51f3e11");
   return (
     <div className="page-shell section-space">
       <p className="eyebrow mb-4">Find your place at Pine Valley</p>
       <div className="grid md:grid-cols-2 gap-6 items-end">
-        <h1 className="page-title">The stays.</h1>
+        <h1 className="page-title">Find a stay</h1>
         <p className="text-lg leading-relaxed max-w-lg">
-          A cottage and vintage trailers, each with its own character. Start
-          with the people coming along, then choose your dates.
+          Choose a cottage or vintage trailer, or bring everyone together
+          for a weekend on the farm.
         </p>
       </div>
       <AvailabilitySearch initial={params} />
@@ -124,16 +129,13 @@ export default async function Lodging({
         <p role="alert" className="text-red-800 mb-8">
           {search.error}
         </p>
-      ) : (
+      ) : visible.length ? (
         <p className="text-sm text-brand-stone mb-8" aria-live="polite">
-          {visible.length} {visible.length === 1 ? "stay fits" : "stays fit"}{" "}
-          your search
-          {search.hasDates
-            ? ` · ${search.nights} nights · ${search.guests} guests`
-            : ""}
-          . {search.hasDates && "Requests are confirmed by your hosts."}
+          {visible.length} {visible.length === 1 ? "individual stay" : "individual stays"}
+          {search.hasDates && ` · ${search.nights} ${search.nights === 1 ? "night" : "nights"}`}
+          {` · ${search.guests} ${search.guests === 1 ? "guest" : "guests"}`}
         </p>
-      )}
+      ) : null}
       {!!visible.length && (
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-14">
           {visible.map((u) => (
@@ -147,7 +149,7 @@ export default async function Lodging({
           ))}
         </div>
       )}
-      {!visible.length && !search.error && (
+      {!visible.length && !search.error && !farmFirst && (
         <div className="py-8 max-w-xl">
           <h2 className="text-3xl mb-4">Let’s find another way.</h2>
           <p className="leading-relaxed">
@@ -163,31 +165,44 @@ export default async function Lodging({
           </Link>
         </div>
       )}
-      <section className="mt-16 pt-10 border-t border-brand-sand grid md:grid-cols-2 gap-8 lg:gap-14 items-center">
-        <div className="relative aspect-[16/10]">
-          <Image
-            src={farmPhoto.src}
-            alt={farmPhoto.alt}
-            fill
-            sizes="(max-width: 767px) 100vw, 50vw"
-            className="object-cover"
-          />
-        </div>
-        <div>
-          <p className="eyebrow mb-4">For the whole group</p>
-          <h2 className="section-title mb-5">Book the Farm.</h2>
-          <p className="leading-relaxed mb-6">
-            Eight accommodations, shared gathering spaces, and room for camping.
-            Plan a weekend together with your hosts.
-          </p>
-          <Link
-            href={`/lodging/book-the-farm${query ? `?${query}` : ""}`}
-            className="text-link"
-          >
-            See what’s included ↗
-          </Link>
-        </div>
-      </section>
+      {farm && !search.error && (
+        <section
+          className={`grid md:grid-cols-2 gap-8 lg:gap-14 items-center ${
+            farmFirst ? "" : "mt-16 pt-10 border-t border-brand-sand"
+          }`}
+        >
+          <div className="md:order-2">
+            <p className="eyebrow mb-4">
+              {farmFirst ? `For your group of ${search.guests}` : "For the whole group"}
+            </p>
+            <h2 className="section-title mb-5">Book the Farm</h2>
+            <p className="leading-relaxed mb-5">
+              Eight stays with 17 beds, room for up to 50 overnight guests
+              with camping, and 30 dinner seats in the TT Café.
+            </p>
+            <p className="mb-5">
+              Ask us to confirm dates, barn capacity and pricing for your group.
+            </p>
+            <div className="flex items-center flex-wrap gap-5">
+              <Link href={`${farmUrl}#stay-request`} className="btn btn-primary">
+                {farm.directBookingEnabled ? "View stay request" : "Ask about the farm"}
+              </Link>
+              <a href="/booking-request" className="text-link" target="_blank" rel="noopener">
+                Farm rates ↗
+              </a>
+            </div>
+          </div>
+          <div className="relative aspect-[16/10]">
+            <Image
+              src={farmPhoto.src}
+              alt={farmPhoto.alt}
+              fill
+              sizes="(max-width: 767px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

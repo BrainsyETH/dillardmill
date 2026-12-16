@@ -32,9 +32,9 @@ export async function subscribeToNewsletter(email: string, name?: string) {
     `;
 
     return { success: true, data: result[0] };
-  } catch (error: any) {
+  } catch (error) {
     // Handle duplicate email
-    if (error.code === '23505') {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === '23505') {
       return { success: false, message: 'Email already subscribed' };
     }
     throw error;

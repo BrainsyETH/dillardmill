@@ -15,6 +15,8 @@ import { NextRequest, NextResponse } from 'next/server';
  * - Local area information
  */
 
+// Draft prompt for the inactive example below.
+/*
 const SYSTEM_PROMPT = `You are a friendly and knowledgeable guest concierge for Pine Valley Lodging & Events.
 
 PROPERTY INFORMATION:
@@ -44,13 +46,15 @@ IMPORTANT:
 - Don't make up specific prices or availability - direct to booking system
 - Focus on helping convert interest into bookings
 `;
+*/
 
 export async function POST(req: NextRequest) {
   try {
-    const { messages } = await req.json();
+    await req.json(); // Replace this parse with the one in the sample when enabling it.
 
     // TODO: Uncomment after installing AI SDK
     /*
+    const { messages } = await req.json();
     const result = await streamText({
       model: openai('gpt-4o-mini'),
       messages: [

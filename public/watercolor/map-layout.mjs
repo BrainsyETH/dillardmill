@@ -19,6 +19,12 @@ const filteredNames={
   unit:{width:1.59,center:.582,labels:{cafe:[.132,.30],cottage:[.281,.10],'cabin-one':[.21,.548],'cabin-two':[.694,.249],sebastian:[.273,.721],sherman:[.437,.929],argosy:[.796,.477],original:[.826,.83]}},
   landmark:{width:1.84,center:.323,labels:{mill:[.415,.092],courtyard:[.358,.436],store:[.781,.264],showers:[.355,.65],creek:[.213,.868],barn:[.769,.857]}}
 };
+// At phone scale leave the gathering spaces and main wayfinding labels visible.
+// Zooming or using either directory filter brings back every matching name.
+const overviewLabels = new Set(['barn','courtyard','cafe','store','creek','mill']);
+export function showMapName(stop,frame){
+  return !frame.simple || overviewLabels.has(stop.id);
+}
 export function mapFrame(w,h,top,base,filter,zoom){
   const narrow=w<1000||h<558;
   const tall=narrow && h>w && base-top>Math.min(290,w*.69);
@@ -36,7 +42,8 @@ export function mapFrame(w,h,top,base,filter,zoom){
   // Spread the callouts beyond the top and bottom of the art on a phone.
   const span=detail?Math.min(H,base-top):tall?Math.min(base-top-6,H*1.59):base-top;
   const radius=clamp(W*.0085,3.4,5);
-  return {w,h,l,t,W,H,top,base,zoom,names,tall,span,focusY,radius};
+  const simple=filter==='all' && zoom===1 && (w<=600 || (w<=1000 && h<=540));
+  return {w,h,l,t,W,H,top,base,zoom,names,tall,span,focusY,radius,simple};
 }
 export function mapLabel(s,box,lw,lh){
   const {w,l,t,W,H,top,base,names,zoom,span}=box;

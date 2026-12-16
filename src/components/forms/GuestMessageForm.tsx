@@ -9,6 +9,8 @@ export function GuestMessageForm({
   initialCheckIn = "",
   initialCheckOut = "",
   initialGuests = "",
+  initialPets = "",
+  initialEventDate = "",
   units = [],
 }: {
   kind?: "contact" | "inquiry";
@@ -16,9 +18,12 @@ export function GuestMessageForm({
   initialCheckIn?: string;
   initialCheckOut?: string;
   initialGuests?: string;
+  initialPets?: string;
+  initialEventDate?: string;
   units?: { slug: string; name: string }[];
 }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [stay, setStay] = useState(unitSlug);
   const [error, setError] = useState("");
   const [token, setToken] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -40,7 +45,9 @@ export function GuestMessageForm({
           name: data.get("name"),
           email: data.get("email"),
           phone: data.get("phone") || undefined,
-          unitSlug: data.get("unitSlug") || unitSlug || undefined,
+          unitSlug: data.get("unitSlug") || undefined,
+          pets: data.get("pets") ? Number(data.get("pets")) : undefined,
+          eventDate: data.get("eventDate") || undefined,
           checkIn: data.get("checkIn") || undefined,
           checkOut: data.get("checkOut") || undefined,
           guests: data.get("guests") ? Number(data.get("guests")) : undefined,
@@ -100,7 +107,12 @@ export function GuestMessageForm({
         <>
           <label className="field-label">
             Which stay?
-            <select name="unitSlug" defaultValue={unitSlug} className="field">
+            <select
+              name="unitSlug"
+              value={stay}
+              onChange={(event) => setStay(event.target.value)}
+              className="field"
+            >
               <option value="">Help me choose</option>
               {units.length ? (
                 units.map((u) => (
@@ -139,18 +151,41 @@ export function GuestMessageForm({
               />
             </label>
           </div>
-          <label className="field-label">
-            Number of guests
-            <input
-              type="number"
-              name="guests"
-              min={1}
-              max={100}
-              required
-              defaultValue={initialGuests}
-              className="field"
-            />
-          </label>
+          <div className="grid grid-cols-2 gap-4">
+            <label className="field-label">
+              Guests
+              <input
+                type="number"
+                name="guests"
+                min={1}
+                max={100}
+                required
+                defaultValue={initialGuests}
+                className="field"
+              />
+            </label>
+            <label className="field-label">
+              Pets
+              <select name="pets" defaultValue={initialPets} className="field">
+                <option value="">Optional</option>
+                {Array.from({ length: 6 }, (_, n) => (
+                  <option key={n} value={n}>{n || "No pets"}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {stay === "book-the-farm" && (
+            <label className="field-label">
+              Event date <span className="font-normal">(optional)</span>
+              <input
+                type="date"
+                name="eventDate"
+                min={todayAtProperty()}
+                defaultValue={initialEventDate}
+                className="field"
+              />
+            </label>
+          )}
         </>
       )}
       <div className="grid sm:grid-cols-2 gap-4">
@@ -188,9 +223,14 @@ export function GuestMessageForm({
         />
       </label>
       <label className="field-label">
-        {kind === "inquiry" ? "Tell us about your stay" : "Your message"}
+        {stay === "book-the-farm"
+          ? "Tell us about your gathering"
+          : kind === "inquiry" ? "Tell us about your stay" : "Your message"}
         <textarea
           name="message"
+          placeholder={stay === "book-the-farm"
+            ? "Are you planning to use the barn? How many guests will stay overnight or come for the day?"
+            : undefined}
           rows={5}
           required
           minLength={5}

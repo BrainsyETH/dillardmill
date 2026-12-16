@@ -9,18 +9,36 @@ import {
   sleepingArrangement,
 } from "@/lib/content/property";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
+import { ReservationOptions } from "@/components/forms/ReservationOptions";
 import { GuestMessageForm } from "@/components/forms/GuestMessageForm";
 import { BookingForm } from "@/components/booking/BookingForm";
 
 function RequestPanel({
   unit,
+  canInquire,
   responseHours,
 }: {
   unit: RentalUnit;
+  canInquire: boolean;
   responseHours: number;
 }) {
   const params = useSearchParams();
   const guests = Number(params.get("guests"));
+  if (unit.directBookingEnabled === false && !canInquire) {
+    return (
+      <div className="booking-panel p-5 sm:p-7">
+        <ReservationOptions
+          stay={unit.name}
+          farm={unit.isWholeProperty}
+          checkIn={params.get("checkIn") || ""}
+          checkOut={params.get("checkOut") || ""}
+          guests={params.get("guests") || ""}
+          pets={params.get("pets") || ""}
+          eventDate={params.get("eventDate") || ""}
+        />
+      </div>
+    );
+  }
   if (unit.directBookingEnabled === false)
     return (
       <div className="booking-panel p-5 sm:p-7">
@@ -35,6 +53,8 @@ function RequestPanel({
           initialCheckIn={params.get("checkIn") || ""}
           initialCheckOut={params.get("checkOut") || ""}
           initialGuests={params.get("guests") || ""}
+          initialPets={params.get("pets") || ""}
+          initialEventDate={params.get("eventDate") || ""}
           units={[{ slug: unit.slug.current, name: unit.name }]}
         />
       </div>
@@ -54,9 +74,11 @@ function RequestPanel({
 }
 export function UnitDetail({
   unit,
+  canInquire,
   responseHours = 24,
 }: {
   unit: RentalUnit;
+  canInquire: boolean;
   responseHours?: number;
 }) {
   const panel = useRef<HTMLElement>(null);
@@ -91,7 +113,7 @@ export function UnitDetail({
         <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {farm ? (
             <>
-              <span>8 accommodations</span>
+              <span>17 beds across 8 stays</span>
               <span>Up to 50 guests with camping</span>
               <span>Private and shared bathrooms</span>
             </>
@@ -151,7 +173,7 @@ export function UnitDetail({
             </p>
             <div className="flex flex-wrap gap-6 mt-5">
               <Link href="/map" className="text-link">
-                Property map ↗
+                Aerial map &amp; directions ↗
               </Link>
               <Link href="/our-place" className="text-link">
                 Explore the grounds ↗
@@ -187,7 +209,7 @@ export function UnitDetail({
         </div>
         <aside id="stay-request" ref={panel} className="scroll-mt-28 min-w-0">
           <Suspense fallback={<p>Loading request form…</p>}>
-            <RequestPanel unit={unit} responseHours={responseHours} />
+            <RequestPanel unit={unit} canInquire={canInquire} responseHours={responseHours} />
           </Suspense>
         </aside>
       </div>
@@ -226,8 +248,8 @@ function FarmDetails() {
           <div>
             <dt className="font-medium">Places to gather</dt>
             <dd className="mt-1 leading-relaxed">
-              The communal café kitchen, dining space for around 30, and the
-              courtyard. Ask us about adding the barn for an event.
+              The TT Café has a kitchen and seats 30 for dinner. Ask us about
+              barn capacity, barn rental and day-visitor fees.
             </dd>
           </div>
           <div>

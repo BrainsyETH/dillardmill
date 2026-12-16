@@ -1,6 +1,6 @@
 # Pine Valley guest site
 
-The watercolor map is the homepage of the Next.js application on app.dillardmill.com. Run `npm run dev` from the repository root and open `/`. No separate site build, external image host or database is needed for the illustrated pages. Availability, inquiries, payment, authentication and map services retain their existing configuration.
+The watercolor map is the homepage of the Next.js application on app.dillardmill.com. Run `npm run dev` from the repository root and open `/`. No separate site build, external image host or database is needed for the illustrated pages. The app publishes its own canonical URLs, sitemap and social images on app.dillardmill.com. Squarespace retains the main domain.
 
 ## Editing the site
 
@@ -11,17 +11,21 @@ The watercolor map is the homepage of the Next.js application on app.dillardmill
 
 ## Booking and checkout
 
-The editorial pages retain the live Squarespace booking form, Airbnb, Hipcamp, product and cart destinations. Their rates and product availability reflect the content snapshot. They do not issue quotes. The existing native date search is at `/availability`, the prefilled form at `/inquire`, and the stay request panel at `/lodging/[slug]#stay-request`. Legacy links carrying guest counts, dates, pets or a selected unit redirect to the appropriate form with the query intact. Native quotes and checkout still use the booking engine and its database.
+The editorial pages retain the live Squarespace booking form, Airbnb, Hipcamp, product and cart destinations. Their rates and product availability reflect the content snapshot. They do not issue quotes. The date search at `/availability` shows a whole-farm request first when a group is too large for an individual stay. Only the hosts can confirm barn capacity, barn rental and visitor fees. Keep 17 beds across eight stays, 50 overnight guests including camping, and 30 TT Café dinner seats separate.
+
+Guest questions use `/inquire` and `/lodging/[slug]#stay-request`. When the database, Turnstile keys, app verification hostname or Resend credentials are missing, visitors can copy their trip summary to the original reservation form or use a prefilled email. The contact page also offers direct phone and email links. The external form does not accept an automatic prefill. Verify delivery with an authorized test before switching form ownership.
+
+Legacy links carrying guest counts, dates, pets or a selected unit redirect to the appropriate form with the query intact. Native quotes and checkout still use the booking engine and its database.
 
 Before any future move of the www domain, review all links back to Squarespace, including the booking form, cart and product pages. Those URLs currently depend on the separate store. No domain change is part of this release.
 
 ## Property and photo notes
 
 * The map names, capacity, amenities, links and marker identifiers in `public/watercolor/catalog.mjs` reflect the 14 visible markers on https://app.dillardmill.com/embed/property-layout on December 16, 2026. This is a local snapshot. Changes to production need a fresh check.
-* TT Café is the Multi-Purpose Cafe on the production map. Its detail page is /tt-cafe. The owner confirmed 43 acres and one full bed plus a futon in Cozy Cottage. These take precedence over older pages and the live map’s cottage bed label.
+* TT Café is the Multi-Purpose Cafe on the production map. Its detail page is /tt-cafe. The owner confirmed 43 acres and one full bed plus a futon in Cozy Cottage. The aerial map also normalizes the old two-double-bed label when reading saved cottage markers.
 * The watercolor uses a March aerial with a different perspective from the production photo. Positions in `public/watercolor/places.mjs` are normalized to the painted view. The tree canopy obscures part of the General Store. The two diamond signs mark the road toward nearby destinations. The map gives approximate positions for orientation.
 * Photographs come from the Pine Valley farm walkthrough, supplied aerials, venue listings and the venue’s Instagram. The illustrations interpret the selected photographs. Use the paired photos for architectural details. Both original chapter links (#cabins and #airstreams) remain available in addition to individual stays.
-* All 14 individual stops are labeled on the opening map at every size. Narrow layouts place the names around the painting. Zoom and filters are optional. Farm photos include the entrance, pond, camping field, creek and surrounding valley.
+* All 14 dots remain on the opening map. Phone layouts show six names at first. Zoom, keyboard focus or the directory filters reveal the other names. Desktop layouts show all 14 names. Farm photos include the entrance, pond, camping field, creek and surrounding valley.
 
 ## Photo review · December 16, 2026
 

@@ -109,7 +109,7 @@ export function generateVacationRentalSchema(data: VacationRentalData) {
  * https://schema.org/LodgingBusiness
  */
 export function generateLocalBusinessSchema(data: LocalBusinessData) {
-  const schema: any = {
+  const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
     "name": data.name,

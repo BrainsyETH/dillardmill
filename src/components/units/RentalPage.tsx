@@ -1,3 +1,4 @@
+import { canReceiveGuestMessages } from "@/lib/guest-requests";
 import { notFound } from "next/navigation";
 import { getUnitBySlug } from "@/lib/stays/queries";
 import { getBookingSettings } from "@/lib/booking/units";
@@ -22,6 +23,7 @@ export async function RentalPage({ slug }: { slug: string }) {
         )}
       />
       <UnitDetail
+        canInquire={canReceiveGuestMessages()}
         unit={unit}
         responseHours={settings?.requestResponseHours ?? 24}
       />
