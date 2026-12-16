@@ -9,6 +9,8 @@ export function GuestMessageForm({
   initialCheckIn = "",
   initialCheckOut = "",
   initialGuests = "",
+  initialPets = "",
+  barn = false,
   units = [],
 }: {
   kind?: "contact" | "inquiry";
@@ -16,6 +18,8 @@ export function GuestMessageForm({
   initialCheckIn?: string;
   initialCheckOut?: string;
   initialGuests?: string;
+  initialPets?: string;
+  barn?: boolean;
   units?: { slug: string; name: string }[];
 }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -24,6 +28,31 @@ export function GuestMessageForm({
   const [attempt, setAttempt] = useState(0);
   const submission = useRef("");
   const status = useRef<HTMLDivElement>(null);
+  const context = [
+    barn ? "I’m planning a wedding or barn event." : "",
+    /^[1-5]$/.test(initialPets) ? "Pets: " + initialPets : "",
+  ].filter(Boolean).join("\n");
+  if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
+    const details = [
+      unitSlug && "Stay: " + unitSlug,
+      initialCheckIn && "Arrival: " + initialCheckIn,
+      initialCheckOut && "Departure: " + initialCheckOut,
+      initialGuests && "Guests: " + initialGuests,
+      context,
+    ].filter(Boolean).join("\n");
+    const subject = barn ? "Pine Valley event inquiry" : "Pine Valley " + kind;
+    return (
+      <div className="booking-panel p-6 space-y-4">
+        <h2 className="text-2xl">Reach your hosts directly</h2>
+        {details && <p className="whitespace-pre-line">{details}</p>}
+        <p>Open your email app and send us the details, or call us. No dates are held.</p>
+        <a className="btn btn-primary" href={"mailto:pinevalley@dillardmill.com?subject=" +
+          encodeURIComponent(subject) + "&body=" + encodeURIComponent(details)}>Email your hosts</a>
+        <p className="break-words">pinevalley@dillardmill.com</p>
+        <a className="underline" href="tel:+13148434321">(314) 843-4321</a>
+      </div>
+    );
+  }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
@@ -191,6 +220,7 @@ export function GuestMessageForm({
         {kind === "inquiry" ? "Tell us about your stay" : "Your message"}
         <textarea
           name="message"
+          defaultValue={context ? context + "\n" : ""}
           rows={5}
           required
           minLength={5}

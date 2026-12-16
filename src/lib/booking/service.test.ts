@@ -161,6 +161,11 @@ beforeEach(async () => {
   );
   // The database identifies the whole-property listing by units.is_whole_property.
   await db.exec(`
+    DELETE FROM individual_weekends;
+    -- Existing lifecycle cases exercise released inventory on any test date.
+    INSERT INTO individual_weekends(friday)
+      SELECT day::date FROM generate_series('${d(0)}'::date, '${d(90)}'::date, '1 day') day
+      WHERE extract(isodow FROM day) = 5;
     DELETE FROM units;
     INSERT INTO units (id, slug, name, max_guests, is_whole_property) VALUES
       ('unit-cottage', 'cozy-cottage', 'Cozy Cottage', 4, false),
@@ -644,5 +649,33 @@ describe("manual-first calendar handling", () => {
     const text = await res.text();
     expect(text).toContain(`DTSTART;VALUE=DATE:${compact(d(40))}`);
     expect(text).not.toContain(`DTSTART;VALUE=DATE:${compact(d(50))}`);
+  });
+});
+
+describe("farm-first weekends", () => {
+  it("protects Saturday arrivals and mixed stays, including requests that skip the quote", async () => {
+    await db.exec("DELETE FROM individual_weekends");
+    const friday = Array.from({ length: 7 }, (_, i) => d(21 + i))
+      .find((day) => new Date(day).getUTCDay() === 5)!;
+    for (const offset of [-1, 0, 1]) {
+      const dates = { checkIn: addDays(friday, offset), checkOut: addDays(friday, offset + 2) };
+      expect(await service.getQuote("cozy-cottage", { ...dates, guests: 2, pets: 0 }))
+        .toMatchObject({ ok: false, code: "farm_only" });
+      expect(await request(dates)).toMatchObject({ ok: false, code: "farm_only" });
+    }
+    expect(square.authorizeCard).not.toHaveBeenCalled();
+    expect(await request({ checkIn: addDays(friday, -2), checkOut: friday })).toMatchObject({ ok: true });
+    expect(await request({ unitSlug: "book-the-farm", checkIn: friday, checkOut: addDays(friday, 2) }))
+      .toMatchObject({ ok: true });
+  });
+
+  it("honors a release and protects the next weekend independently", async () => {
+    await db.exec("DELETE FROM individual_weekends");
+    const friday = Array.from({ length: 7 }, (_, i) => d(21 + i))
+      .find((day) => new Date(day).getUTCDay() === 5)!;
+    await db.query("INSERT INTO individual_weekends(friday) VALUES ($1)", [friday]);
+    expect(await request({ checkIn: friday, checkOut: addDays(friday, 2) })).toMatchObject({ ok: true });
+    expect(await request({ checkIn: addDays(friday, 7), checkOut: addDays(friday, 9) }))
+      .toMatchObject({ ok: false, code: "farm_only" });
   });
 });

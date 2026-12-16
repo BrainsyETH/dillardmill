@@ -35,6 +35,7 @@ function RequestPanel({
           initialCheckIn={params.get("checkIn") || ""}
           initialCheckOut={params.get("checkOut") || ""}
           initialGuests={params.get("guests") || ""}
+          initialPets={params.get("pets") || ""}
           units={[{ slug: unit.slug.current, name: unit.name }]}
         />
       </div>
@@ -186,6 +187,12 @@ export function UnitDetail({
           )}
         </div>
         <aside id="stay-request" ref={panel} className="scroll-mt-28 min-w-0">
+          <p className="mb-4 text-sm">
+            {farm ? "Planning a group weekend? " : "Most Friday and Saturday nights are reserved for the whole farm. "}
+            <Link className="underline" href={farm ? "/availability" : "/availability?stay=individual"}>
+              {farm ? "Estimate your weekend" : "Check individual dates"}
+            </Link>
+          </p>
           <Suspense fallback={<p>Loading request form…</p>}>
             <RequestPanel unit={unit} responseHours={responseHours} />
           </Suspense>

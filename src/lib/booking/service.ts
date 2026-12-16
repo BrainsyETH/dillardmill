@@ -19,7 +19,8 @@ import {
   type BookingRow,
 } from "@/lib/db/bookings";
 import { getUnavailableRanges, isRangeFree } from "@/lib/db/availability";
-import { syncUnit } from "@/lib/calendar/sync";
+import { farmOnlyRanges, farmOnlyMessage } from "./weekends";
+import { syncUnit, syncUnitIfStale } from "@/lib/calendar/sync";
 import {
   authorizeCard,
   capturePayment,
@@ -116,7 +117,12 @@ export async function getQuote(
   const result = quoteStay(unit, req, settings.taxRates, todayAtProperty());
   if (!result.ok)
     return { ok: false, status: 422, code: result.code, error: result.error };
+  if (!unit.isWholeProperty && (await farmOnlyRanges(req.checkIn, req.checkOut)).length)
+    return { ok: false, status: 409, code: "farm_only", error: farmOnlyMessage };
   const inventory = await getInventoryUnits(unit);
+  const refreshed = await Promise.all(inventory.map((u) => syncUnitIfStale(u, 15)));
+  if (refreshed.flat().some((r) => !r.success))
+    return { ok: false, status: 503, code: "calendar_unavailable", error: "We can’t verify these dates right now. Please try again shortly." };
   const available = await isRangeFree(
     unit._id,
     req.checkIn,
@@ -153,6 +159,8 @@ export async function requestBooking(
   const priced = quoteStay(unit, input, settings.taxRates, todayAtProperty());
   if (!priced.ok)
     return { ok: false, status: 422, code: priced.code, error: priced.error };
+  if (!unit.isWholeProperty && (await farmOnlyRanges(input.checkIn, input.checkOut)).length)
+    return { ok: false, status: 409, code: "farm_only", error: farmOnlyMessage };
   const quote = priced.quote;
   if (quote.totalCents !== input.expectedTotalCents) {
     return {

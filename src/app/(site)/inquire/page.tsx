@@ -10,18 +10,19 @@ export default async function Inquiry({
   const [params, units] = await Promise.all([searchParams, getAllUnits()]);
   const str = (key: string) =>
     typeof params[key] === "string" ? (params[key] as string) : "";
+  const barn = str("event") === "barn";
   const selected = units.find((u) => u.slug.current === str("unit"));
   return (
     <div className="page-shell section-space grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-24">
       <div>
         <p className="eyebrow mb-4">Plan it with us</p>
         <h1 className="page-title mb-7">
-          {selected?.slug.current === "book-the-farm"
+          {barn ? "Plan a gathering." : selected?.slug.current === "book-the-farm"
             ? "Everyone, together."
             : "Tell us what you have in mind."}
         </h1>
         <p className="text-lg leading-relaxed">
-          {selected
+          {barn ? "Tell us your preferred dates, overnight group size and expected day visitors. We’ll confirm barn capacity, fees and tour options." : selected
             ? `Ask about ${selected.name}, your dates, and the people coming with you.`
             : "Let us know your dates and group size. We’ll help you find the right stay."}{" "}
           We’ll reply with availability and a quote.
@@ -40,6 +41,8 @@ export default async function Inquiry({
         initialCheckIn={str("checkIn")}
         initialCheckOut={str("checkOut")}
         initialGuests={str("guests")}
+        initialPets={str("pets")}
+        barn={barn}
         units={units.map((u) => ({ slug: u.slug.current, name: u.name }))}
       />
     </div>

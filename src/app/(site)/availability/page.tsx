@@ -1,3 +1,8 @@
+import { FarmPlanner } from "@/components/booking/FarmPlanner";
+import { farmAvailability } from "@/lib/booking/farm-availability";
+import { farmOnlyRanges, farmOnlyMessage } from "@/lib/booking/weekends";
+import { MAX_ADVANCE_DAYS, MAX_NIGHTS } from "@/lib/booking/pricing";
+import { nightsBetween } from "@/lib/booking/dates";
 import Link from "next/link";
 import Image from "next/image";
 import { getAllUnits } from "@/lib/stays/queries";
@@ -12,9 +17,9 @@ import { todayAtProperty } from "@/lib/booking/dates";
 import { matchesStay, parseStaySearch } from "@/lib/booking/search";
 import { photo } from "@/lib/content/property";
 export const metadata = {
-  title: "Find your stay | Pine Valley at Dillard Mill",
+  title: "Book the Farm & individual stays | Pine Valley at Dillard Mill",
   description:
-    "Compare the cottage and vintage trailers at Pine Valley. Find the right beds, bathrooms, and dates for your group.",
+    "Plan a private weekend for your group or find an individual stay at Pine Valley.",
 };
 export const dynamic = "force-dynamic";
 export default async function Lodging({
@@ -30,14 +35,68 @@ export default async function Lodging({
     ]),
   );
   const search = parseStaySearch(params);
-  const candidates = search.error
+  const query = new URLSearchParams(Object.entries(params).filter(([, v]) => !!v)).toString();
+  const individual = raw.stay === "individual";
+  const nav = (
+    <nav aria-label="Stay type" className="flex gap-6 mb-8 text-sm font-semibold">
+      <Link className={!individual ? "border-b-2 pb-2" : ""} aria-current={!individual ? "page" : undefined} href="/availability">Book the Farm</Link>
+      <Link className={individual ? "border-b-2 pb-2" : ""} aria-current={individual ? "page" : undefined} href="/availability?stay=individual">Individual stays</Link>
+    </nav>
+  );
+  const error = search.error || (search.hasDates &&
+    (search.nights > MAX_NIGHTS || nightsBetween(todayAtProperty(), params.checkIn) > MAX_ADVANCE_DAYS)
+      ? "Please contact us for longer stays or dates more than 18 months away." : null);
+  if (!individual) {
+    const farmPhoto = photo("bb46c51f3e11");
+    const problem = error || (search.hasDates && search.nights < 2 ? "Please choose at least two nights." : null);
+    const status = !problem && search.hasDates ? await farmAvailability(params.checkIn, params.checkOut) : null;
+    return (
+      <div className="page-shell section-space">
+        {nav}
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-start">
+          <div>
+            <p className="eyebrow mb-4">Pine Valley · 43 private acres</p>
+            <h1 className="page-title mb-5">Book the Farm</h1>
+            <p className="text-lg leading-relaxed mb-6">Bring everyone to Huzzah Creek. You’ll have all eight accommodations, the gathering spaces and room to camp. Guests 31–50 camp.</p>
+            <div className="relative aspect-[16/9] mb-5">
+              <Image src={farmPhoto.src} alt={farmPhoto.alt} fill sizes="(max-width: 1023px) 100vw, 50vw" className="object-cover" />
+            </div>
+            <Link href="/book-the-farm" className="text-link">Explore the farm ↗</Link>
+            <p className="mt-5"><Link className="text-link" href="/inquire?unit=book-the-farm&event=barn">Planning a wedding or barn event? ↗</Link></p>
+          </div>
+          <div id="dates" className="scroll-mt-24 min-w-0">
+            {problem && <p className="mb-5 text-red-800" role="alert">{problem}</p>}
+            {status && (
+              <div role="status" className="mb-6 p-5 bg-brand-cream border border-brand-sand">
+                <p className="font-semibold">{params.checkIn} → {params.checkOut} · {search.guests} guests</p>
+                <p className="my-2">{status === "taken" ? "The full farm is unavailable for these nights. Try other dates."
+                  : status === "clear" ? "No conflicts found. Your hosts will confirm the dates and price."
+                  : "Your hosts need to check these dates. Send an inquiry for availability and a quote."}</p>
+                {status !== "taken" && <Link className="text-link" href={"/inquire?unit=book-the-farm&" + query}>Ask about these dates ↗</Link>}
+              </div>
+            )}
+            <FarmPlanner key={query} initial={params} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  let restriction = error;
+  if (search.hasDates && !error) {
+    try {
+      if ((await farmOnlyRanges(params.checkIn, params.checkOut)).length) restriction = farmOnlyMessage;
+    } catch {
+      restriction = "We can’t check individual dates right now. Please contact the hosts.";
+    }
+  }
+  const candidates = restriction
     ? []
     : all.filter((u) => matchesStay(u, search));
   const results = new Map<
     string,
     { available?: boolean; quote?: Quote; notice?: string }
   >();
-  if (search.hasDates && !search.error) {
+  if (search.hasDates && !restriction) {
     try {
       const [bookable, settings] = await Promise.all([
         getAllBookableUnits(),
@@ -53,7 +112,8 @@ export default async function Lodging({
             .map((u) => [u._id, u]),
         ).values(),
       ];
-      await Promise.all(inventory.map((u) => syncUnitIfStale(u, 15)));
+      const sync = await Promise.all(inventory.map((u) => syncUnitIfStale(u, 15)));
+      if (sync.flat().some((r) => !r.success)) throw new Error("Refresh failed");
       await Promise.all(
         candidates.map(async (u) => {
           const unit = bookable.find((b) => b._id === u._id);
@@ -105,24 +165,20 @@ export default async function Lodging({
   const visible = candidates.filter(
     (u) => results.get(u._id)?.available !== false,
   );
-  const query = new URLSearchParams(
-    Object.entries(params).filter(([, v]) => !!v),
-  ).toString();
-  const farmPhoto = photo("bb46c51f3e11");
   return (
     <div className="page-shell section-space">
+      {nav}
       <p className="eyebrow mb-4">Find your place at Pine Valley</p>
       <div className="grid md:grid-cols-2 gap-6 items-end">
-        <h1 className="page-title">The stays.</h1>
+        <h1 className="page-title">Individual stays</h1>
         <p className="text-lg leading-relaxed max-w-lg">
-          A cottage and vintage trailers, each with its own character. Start
-          with the people coming along, then choose your dates.
+          Stay Sunday through Thursday, or check for a weekend we’ve opened for individual stays. Most weekends are reserved for the whole farm.
         </p>
       </div>
       <AvailabilitySearch initial={params} />
-      {search.error ? (
+      {restriction ? (
         <p role="alert" className="text-red-800 mb-8">
-          {search.error}
+          {restriction} <Link className="underline" href={"/availability?" + query}>Book the Farm</Link>
         </p>
       ) : (
         <p className="text-sm text-brand-stone mb-8" aria-live="polite">
@@ -147,7 +203,7 @@ export default async function Lodging({
           ))}
         </div>
       )}
-      {!visible.length && !search.error && (
+      {!visible.length && !restriction && (
         <div className="py-8 max-w-xl">
           <h2 className="text-3xl mb-4">Let’s find another way.</h2>
           <p className="leading-relaxed">
@@ -163,31 +219,6 @@ export default async function Lodging({
           </Link>
         </div>
       )}
-      <section className="mt-16 pt-10 border-t border-brand-sand grid md:grid-cols-2 gap-8 lg:gap-14 items-center">
-        <div className="relative aspect-[16/10]">
-          <Image
-            src={farmPhoto.src}
-            alt={farmPhoto.alt}
-            fill
-            sizes="(max-width: 767px) 100vw, 50vw"
-            className="object-cover"
-          />
-        </div>
-        <div>
-          <p className="eyebrow mb-4">For the whole group</p>
-          <h2 className="section-title mb-5">Book the Farm.</h2>
-          <p className="leading-relaxed mb-6">
-            Eight accommodations, shared gathering spaces, and room for camping.
-            Plan a weekend together with your hosts.
-          </p>
-          <Link
-            href={`/lodging/book-the-farm${query ? `?${query}` : ""}`}
-            className="text-link"
-          >
-            See what’s included ↗
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }
