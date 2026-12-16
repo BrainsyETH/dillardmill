@@ -1,3 +1,4 @@
+import { siteConfig } from "@/lib/seo";
 import type { RentalUnit } from "./stays/types";
 import { getUnitUrl } from "./utils/slugToUrl";
 import { unitPhotos } from "./content/property";
@@ -14,7 +15,7 @@ const PINE_VALLEY_ADDRESS = {
   addressCountry: "US",
 };
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://dillardmill.com";
+const SITE_URL = siteConfig.url;
 const PHONE = "(314) 843-4321";
 const BRAND_NAME = "Pine Valley at Dillard Mill";
 
@@ -75,10 +76,9 @@ export function generateLodgingBusinessSchema(units?: RentalUnit[]) {
  * Generates VacationRental schema for individual unit pages
  */
 export function generateVacationRentalSchema(unit: RentalUnit) {
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://dillardmill.com";
   const images = unitPhotos(unit)
     .slice(0, 8)
-    .map((p) => new URL(p.src, site).toString());
+    .map((p) => new URL(p.src, SITE_URL).toString());
 
   // Build amenity features from unit amenities
   const amenityFeatures =

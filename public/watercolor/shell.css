@@ -135,3 +135,8 @@
 .guest-service #guide{padding:0;border:0;overflow:auto;background:var(--paper)}
 .guest-service #guide::backdrop{background:#26291070;backdrop-filter:blur(4px)}
 html:has(.guest-service #guide[open]){overflow:hidden}
+
+@media(max-width:1000px){
+  header .inquire.link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+  header .inquire.link:after{bottom:calc(50% - .76em)}
+}

@@ -1,3 +1,5 @@
+import { canReceiveGuestMessages } from "@/lib/guest-requests";
+import { ReservationOptions } from "@/components/forms/ReservationOptions";
 import Link from "next/link";
 import { GuestMessageForm } from "@/components/forms/GuestMessageForm";
 import { getAllUnits } from "@/lib/stays/queries";
@@ -35,16 +37,29 @@ export default async function Inquiry({
           Prefer to call? Get in touch ↗
         </Link>
       </div>
-      <GuestMessageForm
-        kind="inquiry"
-        unitSlug={selected?.slug.current}
-        initialCheckIn={str("checkIn")}
-        initialCheckOut={str("checkOut")}
-        initialGuests={str("guests")}
-        initialPets={str("pets")}
-        barn={barn}
-        units={units.map((u) => ({ slug: u.slug.current, name: u.name }))}
-      />
+      {canReceiveGuestMessages() ? (
+        <GuestMessageForm
+          kind="inquiry"
+          unitSlug={selected?.slug.current}
+          initialCheckIn={str("checkIn")}
+          initialCheckOut={str("checkOut")}
+          initialGuests={str("guests")}
+          initialPets={str("pets")}
+          initialEventDate={str("eventDate")}
+          units={units.map((u) => ({ slug: u.slug.current, name: u.name }))}
+        />
+      ) : (
+        <ReservationOptions
+          stay={selected?.name}
+          farm={selected?.isWholeProperty}
+          barn={barn}
+          checkIn={str("checkIn")}
+          checkOut={str("checkOut")}
+          guests={str("guests")}
+          pets={str("pets")}
+          eventDate={str("eventDate")}
+        />
+      )}
     </div>
   );
 }

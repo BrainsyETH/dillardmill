@@ -14,7 +14,7 @@ import { syncUnitIfStale } from "@/lib/calendar/sync";
 import { isRangeFree } from "@/lib/db/availability";
 import { quoteStay, type Quote } from "@/lib/booking/pricing";
 import { todayAtProperty } from "@/lib/booking/dates";
-import { matchesStay, parseStaySearch } from "@/lib/booking/search";
+import { groupNeedsFarm, matchesStay, parseStaySearch } from "@/lib/booking/search";
 import { photo } from "@/lib/content/property";
 export const metadata = {
   title: "Book the Farm & individual stays | Pine Valley at Dillard Mill",
@@ -81,8 +81,9 @@ export default async function Lodging({
       </div>
     );
   }
-  let restriction = error;
-  if (search.hasDates && !error) {
+  const largeGroup = groupNeedsFarm(all, search);
+  let restriction = error || (largeGroup ? "Your group is larger than any single stay." : null);
+  if (search.hasDates && !restriction) {
     try {
       if ((await farmOnlyRanges(params.checkIn, params.checkOut)).length) restriction = farmOnlyMessage;
     } catch {
@@ -96,7 +97,7 @@ export default async function Lodging({
     string,
     { available?: boolean; quote?: Quote; notice?: string }
   >();
-  if (search.hasDates && !restriction) {
+  if (search.hasDates && candidates.length > 0) {
     try {
       const [bookable, settings] = await Promise.all([
         getAllBookableUnits(),

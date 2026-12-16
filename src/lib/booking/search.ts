@@ -38,3 +38,15 @@ export function matchesStay(
     (!search.nights || search.nights >= (unit.minStay ?? 1))
   );
 }
+
+/** Party size is separate from availability, pet limits and minimum stays. */
+export function groupNeedsFarm(
+  units: RentalUnit[],
+  search: ReturnType<typeof parseStaySearch>,
+) {
+  return (
+    !search.error &&
+    units.some((u) => u.isWholeProperty && u.maxGuests >= search.guests) &&
+    !units.some((u) => !u.isWholeProperty && u.maxGuests >= search.guests)
+  );
+}

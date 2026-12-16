@@ -240,3 +240,10 @@ body.inside :is(.continuation,.base){display:none}
  .venue .trailer-photos,.venue .barn-photos{grid-template-columns:repeat(2,minmax(0,1fr))}
  .trailer-photos .print:nth-child(3n+1),.barn-photos .print:first-child{grid-column:1/-1;aspect-ratio:16/9}
 }
+
+#barn-details{scroll-margin-top:24px}
+#barn-details .planning{margin-top:1em;border-block:1px solid var(--line)}
+#barn-details summary{cursor:pointer;color:var(--ink);padding:12px 0;font:var(--script);font-size:1.45rem}
+#barn-details .planning p{padding-bottom:1em}
+.page-booking-request .host-question{margin:18px auto 0;text-align:center;font-size:1rem}
+.page-booking-request .host-question .textlink{display:inline-flex;align-items:center;min-height:44px}

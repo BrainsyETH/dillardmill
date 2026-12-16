@@ -79,8 +79,7 @@ export default function AvailabilitySearch({
         </button>
       </div>
       <p className="mt-3 text-sm text-brand-stone">
-        Dates are optional. Search by group size, or add dates for availability
-        and your total.
+        Dates are optional. Your hosts confirm availability and pricing.
         {Object.values(initial).some(Boolean) && (
           <Link className="underline ml-3" href="/availability?stay=individual">
             Clear search

@@ -32,6 +32,17 @@ export const DEFAULT_ZOOM = 16;
 // Drone photo used as the base for the Property Layout view
 export const DRONE_PHOTO_URL = '/property-drone.PNG';
 
+const COTTAGE_BEDS = '1 full bed and a futon';
+
+// Older aerial map configurations contain the former cottage layout.
+// Only upgrade the known old value. Preserve newer edits and all map anchors.
+export function currentMarker(marker: MapUnit): MapUnit {
+  if (marker.id === 'cozy-cottage' && marker.beds?.trim().toLowerCase() === '2 double beds') {
+    return { ...marker, beds: COTTAGE_BEDS };
+  }
+  return marker;
+}
+
 export const mapUnits: MapUnit[] = [
   // === Rental Units ===
   {
@@ -41,7 +52,7 @@ export const mapUnits: MapUnit[] = [
     unitType: 'cabin',
     description: 'Sleeps 4 with full kitchen, bath, A/C, and full plumbing. Perfect for couples or small families.',
     capacity: 4,
-    beds: '2 Double Beds',
+    beds: COTTAGE_BEDS,
     amenities: ['Kitchen', 'Full Bath', 'A/C', 'Washer & Dryer', 'Propane Fireplace'],
     plumbing: 'full',
     detailUrl: '/cozycottage',

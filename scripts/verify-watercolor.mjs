@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { photos } from '../public/watercolor/catalog.mjs';
 import { stops, farmPhotos } from '../public/watercolor/places.mjs';
-import { mapFrame as frame, mapLabel as position } from '../public/watercolor/map-layout.mjs';
+import { mapFrame as frame, mapLabel as position, showMapName } from '../public/watercolor/map-layout.mjs';
 
 const visible=stops.filter(s=>s.type);
 const units=visible.filter(s=>s.type==='unit');
@@ -57,7 +57,7 @@ if(process.argv[2]){
 }
 console.log(visible.length+' stops, '+units.length+' stays, '+used.size+' photos, '+stops.length+' illustrated scenes including both grouped views.');
 
-// Default map regression. All individual names must fit without panning.
+// Every dot and every label (including those revealed by focus) must fit.
 // Use generous estimated label sizes here and check actual type in the browser.
 const screens=[
   [320,568,128,486],[375,667,126,565],[390,844,170,734],[430,932,184,807],
@@ -71,6 +71,12 @@ for(const [w,h,top,base] of screens){
     const active=visible.filter(s=>filter==='all'||s.type===filter);
     const dim=w+'×'+h+' '+filter;
     assert.equal(active.length,{all:14,unit:8,landmark:6}[filter]);
+    const phone=w<=430 || h<=430;
+    const named=active.filter(s=>showMapName(s,view));
+    if(phone && filter==='all'){
+      assert.deepEqual(named.map(s=>s.id),['courtyard','cafe','store','barn','creek','mill']);
+      assert(visible.every(s=>showMapName(s,frame(w,h,top,base,filter,1.55))));
+    }else assert.equal(named.length,active.length,dim);
     for(const s of active){
       const caption=dim+' '+s.name;
       const lw=Math.min(w*.3, Math.max(80,w*.11)),lh=h<=540?26:36;

@@ -171,7 +171,6 @@ export const rivers: River[] = [
         address: '247 Thurman Lake Rd, Steelville',
         phone: '(573) 775-5744',
         services: 'Upper Meramec · Scotts Ford · Canoe · Kayak · Raft',
-        website: 'http://adventureoutdoorcanoeing.com/',
         driveTime: '~45 min',
         destination: '247 Thurman Lake Rd, Steelville, MO 65565',
       },

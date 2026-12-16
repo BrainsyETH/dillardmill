@@ -4,10 +4,8 @@ export const siteConfig = {
   name: "Pine Valley at Dillard Mill",
   description:
     "Vintage trailers, a cozy cottage, and room to gather beside Dillard Mill in the Missouri Ozarks.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://dillardmill.com").replace(
-    /\/$/,
-    "",
-  ),
+  // The Squarespace storefront does not serve this app’s pages and assets.
+  url: "https://app.dillardmill.com",
   ogImage: "/images/property/819922e5ba54.webp",
   keywords: [
     "Missouri lodging",
