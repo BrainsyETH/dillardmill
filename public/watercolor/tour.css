@@ -339,3 +339,14 @@ img[src*="/argosy-twins"]{filter:brightness(1.04) contrast(1.02)}
 :is(.print,#extras) img[src*="/barn-wagon-wheels"]{object-position:50% 47%}
 :is(.print,#extras) img[src*="/sherman-bed"]{object-position:50% 43%}
 :is(.print,#extras) img[src*="/argosy-twins"]{object-position:50% 63%}
+
+/* Keep the link's name and measured label position for keyboard users.
+   Only the dot should take taps while the label is out of view. */
+#spots .dot-only{width:44px;height:44px;pointer-events:none}
+#spots .dot-only .label{position:absolute;width:max-content}
+#spots .dot-only:not(:focus-visible) :is(.leader,.label){visibility:hidden}
+#spots .dot-only .pin{pointer-events:auto;width:44px;height:44px}
+#spots .dot-only .pin:before{width:10px}
+#spots .place:focus-visible{z-index:4}
+#overview .wedding-link{font-size:clamp(1.19rem,1.49vw,1.58rem)}
+#overview:not(.wide-map) .wedding-link,#overview.aerial .wedding-link{display:none}

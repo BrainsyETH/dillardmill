@@ -22,6 +22,8 @@ export const messageSchema = z
       .optional(),
     checkIn: z.string().optional(),
     checkOut: z.string().optional(),
+    pets: z.number().int().min(0).max(5).optional(),
+    eventDate: z.string().optional(),
     guests: z.number().int().min(1).max(100).optional(),
     message: z.string().trim().min(5, "Please add a short message.").max(4000),
     website: z.string().max(0).optional(),
@@ -41,6 +43,16 @@ export const messageSchema = z
           path: ["checkIn"],
         });
       }
+    }
+    if (v.eventDate && (
+      v.kind !== "inquiry" || v.unitSlug !== "book-the-farm" ||
+      !isIsoDate(v.eventDate) || v.eventDate < todayAtProperty()
+    )) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Choose a future event date or leave it blank.",
+        path: ["eventDate"],
+      });
     }
     if (v.kind === "inquiry" && !v.guests)
       ctx.addIssue({
@@ -64,14 +76,20 @@ export async function receiveGuestMessage(input: GuestMessageInput) {
       error:
         "We have your recent messages. Please call us if you need anything else right away.",
     };
+  // Preserve the same planning details in the host inbox and notification.
+  const message = [
+    input.eventDate && `Event date: ${input.eventDate}`,
+    input.pets != null && `Pets: ${input.pets}`,
+    input.message,
+  ].filter(Boolean).join("\n");
   const inserted = await sql`
     INSERT INTO guest_messages (submission_id, kind, name, email, phone, unit_slug, check_in, check_out, guests, message)
     VALUES (${input.submissionId}, ${input.kind}, ${input.name}, ${input.email}, ${input.phone || null},
-      ${input.unitSlug || null}, ${input.checkIn || null}, ${input.checkOut || null}, ${input.guests ?? null}, ${input.message})
+      ${input.unitSlug || null}, ${input.checkIn || null}, ${input.checkOut || null}, ${input.guests ?? null}, ${message})
     ON CONFLICT (submission_id) DO NOTHING RETURNING id
   `;
   if (inserted.length) {
-    const notified = await sendGuestMessageNotification(input);
+    const notified = await sendGuestMessageNotification({ ...input, message });
     await sql`UPDATE guest_messages SET owner_notified = ${notified} WHERE id = ${inserted[0].id}`;
   }
   return { ok: true as const };

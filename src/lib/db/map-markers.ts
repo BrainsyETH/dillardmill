@@ -1,5 +1,5 @@
 import { sql } from './client';
-import { mapUnits as defaultMarkers } from '@/lib/map/map-units';
+import { currentMarker, mapUnits as defaultMarkers } from '@/lib/map/map-units';
 import type { MapUnit } from '@/lib/map/map-units';
 
 const CONFIG_KEY = 'map_markers';
@@ -21,7 +21,7 @@ export async function getMapMarkers(): Promise<MapUnit[]> {
       SELECT value FROM site_config WHERE key = ${CONFIG_KEY} LIMIT 1
     `;
     if (rows.length > 0 && rows[0].value) {
-      return rows[0].value as MapUnit[];
+      return (rows[0].value as MapUnit[]).map(currentMarker);
     }
   } catch (error) {
     console.error('Failed to load map markers from DB:', error);

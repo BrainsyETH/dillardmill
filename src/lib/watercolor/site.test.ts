@@ -3,6 +3,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getReservationUrl, getUnitUrl } from "@/lib/utils/slugToUrl";
 import { publishedUnits } from "@/lib/content/property";
+import { currentMarker, mapUnits } from "@/lib/map/map-units";
 import { guestPaths, servePage } from "./site";
 
 const json = (name: string) => JSON.parse(readFileSync(name, "utf8"));
@@ -24,7 +25,11 @@ describe("Guest site", () => {
     const pages = Object.values(sources.pages).map((page) => page.path);
     expect(pages).toHaveLength(30);
     expect(new Set(guestPaths)).toEqual(new Set([...pages, "/search"]));
-    expect(new Set(search.map(([url]) => url))).toEqual(new Set(pages));
+    const services = ["/availability", "/contact", "/inquire", "/reviews", "/map", "/the-area", "/the-area/floating-outfitters"];
+    expect(new Set(search.map(([url]) => url))).toEqual(new Set([...pages, ...services]));
+    for (const path of services) {
+      expect(existsSync("src/app/(site)" + path + "/page.tsx"), path).toBe(true);
+    }
     const assets = new Set<string>();
     for (const path of guestPaths) {
       const route = path.startsWith("/thoughts/") ? "/thoughts/[...slug]" : path;
@@ -33,6 +38,13 @@ describe("Guest site", () => {
       expect(page.match(/<h1\b/g), path).toHaveLength(1);
       expect(page.includes('name="robots" content="noindex"')).toBe(path === "/search");
       expect(page).not.toMatch(/\b40 (?:private )?acres|2 double beds/i);
+      const url = "https://app.dillardmill.com" + path;
+      expect(page).toContain(`rel="canonical" href="${url}"`);
+      expect(page).toContain(`property="og:url" content="${url}"`);
+      const image = page.match(/property="og:image" content="([^"]+)"/)?.[1];
+      expect(image).toMatch(/^https:\/\/app\.dillardmill\.com\//);
+      expect(page).toContain(`name="twitter:image" content="${image}"`);
+      expect(existsSync("public" + new URL(image!).pathname), image).toBe(true);
       const menu = page.match(/<dialog id="guide"[\s\S]*?<\/dialog>/)?.[0];
       const footer = page.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
       expect(footer, path).toBeDefined();
@@ -104,6 +116,35 @@ describe("Guest site", () => {
     for (const { slug } of publishedUnits) {
       const page = await render(getUnitUrl(slug.current));
       expect(page).toContain(getReservationUrl(slug.current) + "#stay-request");
+    }
+  });
+
+  it("updates only the stale cottage configuration on the aerial map", () => {
+    const cottage = mapUnits.find((m) => m.id === "cozy-cottage")!;
+    expect(cottage.beds).toBe("1 full bed and a futon");
+    const old = { ...cottage, beds: "2 Double Beds" };
+    expect(currentMarker(old)).toEqual(cottage);
+    for (const m of [{ ...old, id: "other" }, { ...old, beds: "New description" }]) {
+      expect(currentMarker(m)).toBe(m);
+    }
+  });
+
+  it("separates dinner and lodging limits from barn inquiries and retains the park buttons", async () => {
+    const farm = await render("/book-the-farm");
+    const rates = await render("/booking-request");
+    expect(farm).toContain('id="barn-details"');
+    expect(farm).toContain("17 beds");
+    for (const page of [farm, rates]) {
+      expect(page).toMatch(/50 guests can stay overnight/i);
+      expect(page).toContain("TT Café seats 30 for dinner");
+      expect(page).toContain("barn capacity");
+      expect(page).toContain('href="/lodging/book-the-farm#stay-request"');
+    }
+    expect(rates.match(/Ask for fee/g)).toHaveLength(2);
+    const mill = await render("/dillardmill");
+    for (const link of ["historic-site/dillard-mill-state-historic-site",
+      ...["dillard-mill", "trail", "fishing", "picnicking"].map((p) => "park/dillard-mill-hs/" + p)]) {
+      expect(mill).toContain(`href="https://mostateparks.com/${link}"`);
     }
   });
 

@@ -74,10 +74,10 @@ vi.mock("@/lib/booking/units", () => {
 });
 
 const square = vi.hoisted(() => ({
-  authorizeCard: vi.fn(async (..._args: unknown[]) => "sq-payment-1"),
-  capturePayment: vi.fn(async (..._args: unknown[]) => {}),
-  voidPayment: vi.fn(async (..._args: unknown[]) => {}),
-  refundPayment: vi.fn(async (..._args: unknown[]) => "sq-refund-1"),
+  authorizeCard: vi.fn<(...args: unknown[]) => Promise<string>>(async () => "sq-payment-1"),
+  capturePayment: vi.fn<(...args: unknown[]) => Promise<void>>(async () => {}),
+  voidPayment: vi.fn<(...args: unknown[]) => Promise<void>>(async () => {}),
+  refundPayment: vi.fn<(...args: unknown[]) => Promise<string>>(async () => "sq-refund-1"),
 }));
 vi.mock("@/lib/square/payments", () => square);
 

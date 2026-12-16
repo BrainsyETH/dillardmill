@@ -373,7 +373,11 @@ function PopupContent({ marker, embed }: { marker: MapUnit; embed?: boolean }) {
 
           {marker.plumbing && (
             <p className="text-xs text-brand-stone mb-3">
-              {marker.plumbing === 'full' ? '✓ Full plumbing' : '✓ Shared barn bathhouse'}
+              {marker.plumbing === 'shared-barn'
+                ? '✓ Shared barn bathhouse'
+                : ['the-sebastian', 'the-airstream'].includes(marker.id)
+                  ? '✓ Indoor toilet · Outdoor bathing'
+                  : '✓ Private bath'}
             </p>
           )}
 

@@ -66,6 +66,30 @@ describe("guest inquiry → API → Postgres → notification", () => {
     expect((await db.query("SELECT id FROM bookings")).rows).toHaveLength(0);
     expect(notify).toHaveBeenCalledOnce();
   });
+  it("keeps the event date and pets with the stay in both the inbox and notification", async () => {
+    const eventDate = addDays(todayAtProperty(), 21);
+    const body = { ...message(), eventDate, pets: 2 };
+    expect((await send(body)).status).toBe(200);
+    const expected = `Event date: ${eventDate}\nPets: 2\n${body.message}`;
+    expect((await db.query("SELECT message FROM guest_messages")).rows).toEqual([
+      { message: expected },
+    ]);
+    expect(notify).toHaveBeenCalledWith(expect.objectContaining({
+      message: expected, checkIn: body.checkIn, checkOut: body.checkOut, guests: 12,
+    }));
+    expect((await db.query("SELECT id FROM bookings")).rows).toHaveLength(0);
+  });
+  it("rejects invalid pet counts and event dates without sending", async () => {
+    for (const fields of [
+      { pets: 6 }, { pets: -1 }, { pets: 0.5 }, { eventDate: "2030-02-30" },
+      { eventDate: "2000-01-01" },
+      { eventDate: addDays(todayAtProperty(), 1), unitSlug: "cozy-cottage" },
+    ]) {
+      expect((await send({ ...message(), ...fields })).status).toBe(400);
+    }
+    expect(notify).not.toHaveBeenCalled();
+    expect((await db.query("SELECT id FROM guest_messages")).rows).toHaveLength(0);
+  });
   it("keeps a retried submission idempotent", async () => {
     const body = message();
     await send(body);
