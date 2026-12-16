@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
 import { DatePicker } from "./DatePicker";
-import { getUnitUrl } from "@/lib/utils/slugToUrl";
+import { getReservationUrl } from "@/lib/utils/slugToUrl";
 export function AvailabilityCalendar({
   unitSlug,
   minStay = 1,
@@ -31,7 +31,7 @@ export function AvailabilityCalendar({
         onChange={change}
       />
       <a
-        href={`${getUnitUrl(unitSlug)}${query ? `?${query}` : ""}#stay-request`}
+        href={`${getReservationUrl(unitSlug)}${query ? `?${query}` : ""}#stay-request`}
         target="_top"
         className="btn btn-primary w-full mt-6"
       >

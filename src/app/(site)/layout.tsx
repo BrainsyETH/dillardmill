@@ -1,8 +1,9 @@
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import "../../../public/watercolor/shell.css";
+import Script from "next/script";
+import { header, footer } from "@/lib/watercolor/shell";
 
-// Public pages are static but read prices and stay switches from the
-// database: refresh at least every 5 minutes (admin saves refresh at once).
+// The booking UI, maps and forms share the printed navigation with the
+// editorial pages. Only these two checked-in fragments are inserted as HTML.
 export const revalidate = 300;
 
 export default function SiteLayout({
@@ -11,12 +12,13 @@ export default function SiteLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="flex flex-col min-h-screen">
-      <Header />
-      <main id="main-content" className="flex-grow">
+    <div className="guest-service interior flex flex-col min-h-screen">
+      <div dangerouslySetInnerHTML={{ __html: header }} />
+      <main id="page" className="flex-grow">
         {children}
       </main>
-      <Footer />
+      <div dangerouslySetInnerHTML={{ __html: footer }} />
+      <Script src="/watercolor/venue.js" />
     </div>
   );
 }

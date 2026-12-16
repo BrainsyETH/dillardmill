@@ -172,7 +172,7 @@ export function BookingForm({
           and we&apos;ll put together a quote.
         </p>
         <a
-          href={`/booking-request?unit=${encodeURIComponent(slug)}`}
+          href={`/inquire?unit=${encodeURIComponent(slug)}`}
           className="btn btn-primary w-full text-center"
         >
           Send an inquiry

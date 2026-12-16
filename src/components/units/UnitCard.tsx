@@ -6,7 +6,7 @@ import {
   stayDetails,
   sleepingArrangement,
 } from "@/lib/content/property";
-import { getUnitUrl } from "@/lib/utils/slugToUrl";
+import { getReservationUrl } from "@/lib/utils/slugToUrl";
 import { formatCents, type Quote } from "@/lib/booking/pricing";
 
 export function UnitCard({
@@ -21,7 +21,7 @@ export function UnitCard({
   notice?: string;
 }) {
   const image = unitPhotos(unit)[0];
-  const href = `${getUnitUrl(unit.slug.current)}${searchQuery ? `?${searchQuery}` : ""}`;
+  const href = `${getReservationUrl(unit.slug.current)}${searchQuery ? `?${searchQuery}` : ""}`;
   return (
     <article className="flex flex-col">
       <Link

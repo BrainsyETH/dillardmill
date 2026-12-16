@@ -1,0 +1,1217 @@
+{
+  "asOf": "2026-12-16",
+  "site": "https://www.dillardmill.com",
+  "pages": {
+    "/home": {
+      "path": "/",
+      "title": "Pine Valley",
+      "sourceHash": "943945aadd74e2b4cf33134400554b29dfdb3f758d2bb9893de7bb74f3f9a2b5",
+      "images": [
+        "9c3c06cea273",
+        "cbd30555848c",
+        "d9e02dd041ba",
+        "8a4743ad6fe4",
+        "3321cf3c3fc0",
+        "6b204ad75813",
+        "1c418b95c347",
+        "d4f5896d6d50",
+        "f093e998a91a",
+        "e0f95eb12e7c",
+        "b742512a707b"
+      ]
+    },
+    "/thoughts": {
+      "path": "/thoughts",
+      "title": "Thoughts",
+      "sourceHash": "de7f8fe14028627684820fd14e1b05e7c4ce565d4e6527b0d6bb506349893ef9",
+      "images": [
+        "65674cc43403",
+        "4400d6acf171",
+        "983ac9261d42",
+        "b0cf7214fdee",
+        "4a93ec1c46d6",
+        "20b01f0e29df",
+        "12a9aa6106a0",
+        "bbb2c5e93c80"
+      ]
+    },
+    "/thoughts/2021/4/9/best-things-about-camping": {
+      "path": "/thoughts/2021/4/9/best-things-about-camping",
+      "title": "The Best Things About Camping",
+      "sourceHash": "b18593c0170b9f111452375d7e36e738b0e8973706600c1841107ea00e8cfea3",
+      "images": [
+        "7f9e3d530398",
+        "6d6fefe7a37a",
+        "a2c2491a645e",
+        "dcbf93bb467d"
+      ]
+    },
+    "/thoughts/2019/4/7/10-essential-items-for-your-day-hike": {
+      "path": "/thoughts/2019/4/7/10-essential-items-for-your-day-hike",
+      "title": "10 Items for Your Day Hike",
+      "sourceHash": "0e9016e8094af5211b5edf51f0325db3ca5f91664f0cbc1af44b24a4f89c7367",
+      "images": [
+        "03b7c748cc67",
+        "bb10b372f159",
+        "134ea4159c8a",
+        "d33a303bb0c6",
+        "f1fe98291612"
+      ]
+    },
+    "/thoughts/2021/4/7/the-hunt-for-morel-mushrooms": {
+      "path": "/thoughts/2021/4/7/the-hunt-for-morel-mushrooms",
+      "title": "The Hunt for Morel Mushrooms",
+      "sourceHash": "df03fbcf17c3a20cdec9d63daf9b3e67e1714ed98cfb14b72025323c0de1a976",
+      "images": [
+        "fca1575e089c",
+        "698139efa11a",
+        "eeaf6f63f692"
+      ]
+    },
+    "/thoughts/2021/4/7/the-best-apps-for-campers": {
+      "path": "/thoughts/2021/4/7/the-best-apps-for-campers",
+      "title": "The Best Apps for Campers",
+      "sourceHash": "acaefe5e64444b7852e83c9bb988bbf0c00bbf81c300443346062df013fdb37c",
+      "images": [
+        "c664584dd39c",
+        "acf6c85d7d28",
+        "e61a9d42ccdb",
+        "e7730a29db49",
+        "e88c5190f22a"
+      ]
+    },
+    "/thoughts/floating-guide": {
+      "path": "/thoughts/floating-guide",
+      "title": "The Extensive Guide to Floating",
+      "sourceHash": "f58118f60c105b6e2ebbb8e8df9745e3aedbeaa5cbc68971e5f2fec50c56dfd3",
+      "images": [
+        "cf8b9c413c5e",
+        "e3ca741a69b1"
+      ]
+    },
+    "/thoughts/2019/4/7/camping-with-your-dog": {
+      "path": "/thoughts/2019/4/7/camping-with-your-dog",
+      "title": "Camping With Your Dog",
+      "sourceHash": "492c6a7a59420644028dfb95999ab33e63954465b1f4841e3a6c88e62e263804",
+      "images": [
+        "71b2a86f33d8",
+        "21b6c2414181",
+        "fa63d58dd45b"
+      ]
+    },
+    "/thoughts/2019/4/7/7-missouri-adventures": {
+      "path": "/thoughts/2019/4/7/7-missouri-adventures",
+      "title": "7 Missouri Adventures You Need To Experience",
+      "sourceHash": "ffbe3fe09c96fd9f05de566e3e724befbbbb93bc0b7ea5d2340fafb50c79ee4c",
+      "images": [
+        "7a77ffe69403",
+        "3b54f5ad87e3",
+        "fd72002acaa0",
+        "842dff497d7f"
+      ]
+    },
+    "/thoughts/camping-checklist": {
+      "path": "/thoughts/camping-checklist",
+      "title": "What to Bring On Your Next Camping Trip",
+      "sourceHash": "2321e0f00d66a4d2d409c7f95fa9ae233dae3d14afd34ad6322086d25c11944a",
+      "images": [
+        "c60bb75bdb1c",
+        "87a2b1ee5049",
+        "2dab11a84d51",
+        "7a9954763875",
+        "32e43b3c065e",
+        "e247f322f109",
+        "0a2f7e742113",
+        "afe3cbdb2f07"
+      ]
+    },
+    "/h4h": {
+      "path": "/h4h",
+      "title": "Hammocks for the Homeless",
+      "sourceHash": "e7d12d389348342b4c25ccb6ddf92643a33857a130757baf2c98d2abff3e3eb1",
+      "images": [
+        "6922980db268"
+      ]
+    },
+    "/lodging": {
+      "path": "/lodging",
+      "title": "All Lodging",
+      "sourceHash": "1b25f18058bdbae2a08cf5b462ff6f8bf8977f65f0615c2e6b0ea7942b16b169",
+      "images": [
+        "2750fa23fb6b",
+        "dc6d658aff7e",
+        "13f993a2b7e2",
+        "309d2c52f8bf",
+        "90419e21064e",
+        "d377282ebb9f",
+        "7524462cfc26",
+        "dbc8704e35fd"
+      ]
+    },
+    "/dillardmill": {
+      "path": "/dillardmill",
+      "title": "Dillard Mill",
+      "sourceHash": "c32e946d93c31099e04dffdf6f4146f3d30c47927bda525a1ac3a3e19abb6278",
+      "images": [
+        "6d2bebefce59",
+        "30f095e7ffe5",
+        "3c0a7a1508c1",
+        "c9e48d6b29d4"
+      ]
+    },
+    "/our-place": {
+      "path": "/our-place",
+      "title": "Our place",
+      "sourceHash": "17e845f7b19d75ddadd7e9daad4521e181a9885cd8503cb24f221a11ddfa0a5f",
+      "images": [
+        "7ede204bd6dc",
+        "f8228a8ef7e0",
+        "f3ef559ccd1e",
+        "cbfd6d0663af",
+        "67ee8aad6786",
+        "36f25bdc680e",
+        "fbdae7a9a43b",
+        "7110e8841ae9",
+        "989a71419649",
+        "3a550f18b8ee",
+        "506a4f65f1be",
+        "ddb3d4f71846",
+        "5bc0e2d48685",
+        "605044939f8c",
+        "b09f3913610c",
+        "81f2be6483c7",
+        "1cd8c5741df8",
+        "6ad4882cd13e",
+        "92d59bc39a06",
+        "b50e31f6e6e7",
+        "7586937dadc0",
+        "c7d3938847c1",
+        "b1422667f1f1",
+        "0d541927bdf2",
+        "49dd57ef2ce6",
+        "7c07c4ed16e4"
+      ]
+    },
+    "/local-attractions": {
+      "path": "/local-attractions",
+      "title": "Local attractions",
+      "sourceHash": "31233b196a38d06a43e53a12075b073f7139e5fe92811fa6344b56e4a76237eb",
+      "images": [
+        "d8be4181bb38",
+        "501097d610b5",
+        "0e4f134b7b2b",
+        "0ab33b198d1b",
+        "e48b95ec1d72",
+        "c466a8762ef3",
+        "1a92ff8ff4ac"
+      ]
+    },
+    "/cozycottage": {
+      "path": "/cozycottage",
+      "title": "Cozy Cottage",
+      "sourceHash": "7602aa88a19681d6d2bcb87019f578de66c106fdde57778cb15ff1a48aa8b6c8",
+      "images": [
+        "ffcdbcdf6dd6",
+        "6b3d6182fb5f",
+        "c4cdfd29b9b1",
+        "4fa0d57440ba",
+        "7786f1238ae5",
+        "b9a93b225d96",
+        "bcd8b89c2883",
+        "33ac7257d199",
+        "a45ae45b0dfc"
+      ]
+    },
+    "/airstream": {
+      "path": "/airstream",
+      "title": "The Original Airstream",
+      "sourceHash": "bebd8779a3f5c453dabd8958443051073e8df42d5809f36e4df40d6083eb2dcb",
+      "images": [
+        "a0a391220b99",
+        "baf954f3635c",
+        "fcc30e0d088b",
+        "88790ab64059",
+        "3e7784928a66",
+        "2cbe84d389cd",
+        "53b3c2cd2c9b",
+        "5df330cfa304",
+        "698ceea9360a"
+      ]
+    },
+    "/trails": {
+      "path": "/trails",
+      "title": "Hiking trails",
+      "sourceHash": "e4a458fcec2786164ff13c935235004874031753484400acbc198fcb9b93ee51",
+      "images": [
+        "bc26fabafd93",
+        "35287f63c560",
+        "fa10a3272276",
+        "9ed069eccab9",
+        "bc7edb203fd8",
+        "4a3e30e1361e",
+        "686f8457b34e",
+        "fc9256490977"
+      ]
+    },
+    "/photos": {
+      "path": "/photos",
+      "title": "Photos",
+      "sourceHash": "2bde9a8136ed22127eb5aeb01198433e12cff27ac2ea8d854ac28fccd1c153bb",
+      "images": [
+        "9c3c06cea273",
+        "f093e998a91a",
+        "e0f95eb12e7c",
+        "309d2c52f8bf",
+        "90419e21064e",
+        "d377282ebb9f",
+        "7524462cfc26",
+        "dbc8704e35fd",
+        "6d2bebefce59",
+        "49dd57ef2ce6",
+        "ffcdbcdf6dd6",
+        "7786f1238ae5",
+        "2cbe84d389cd",
+        "2bb68e46fdd0",
+        "7f2afc5d5364",
+        "819922e5ba54",
+        "0133d4d9130d",
+        "bb46c51f3e11",
+        "af1170594ec1",
+        "cb01583f02f8",
+        "e271614dd3cf",
+        "725b9cd70dfe",
+        "a8f9b6b40a71",
+        "ca2805598444",
+        "17a027c53e9c",
+        "6c8c46ed0e68",
+        "03af92dfa816",
+        "691437e5e621",
+        "24fc9addd29c",
+        "9865f95f18c5",
+        "f34fa558c95f",
+        "b5b288c7c8fb",
+        "781f803a64c8",
+        "0d29143dbb71",
+        "5bb8079d61b3",
+        "36b850d9cb86",
+        "b3511bb1e7d3",
+        "cbbcfec1ac29",
+        "c5542daf2b34",
+        "889ff803e6d0"
+      ]
+    },
+    "/book-the-farm": {
+      "path": "/book-the-farm",
+      "title": "Book the Farm",
+      "sourceHash": "5c5fb504c31cd7c32e50520e10b8c19b46da97b58734af71576b87a6b885b928",
+      "images": [
+        "13f993a2b7e2",
+        "309d2c52f8bf",
+        "90419e21064e",
+        "d377282ebb9f",
+        "7524462cfc26",
+        "dbc8704e35fd",
+        "1a92ff8ff4ac",
+        "b5b288c7c8fb",
+        "88f6d1677144",
+        "d5897f7758a5",
+        "7d8e561f016d",
+        "68d10822cf35",
+        "46f7dbf86050",
+        "d909ca63370f",
+        "0d480f6217cc",
+        "edf0f9b9e892",
+        "bf8966099437",
+        "e0140afc07ca"
+      ]
+    },
+    "/sebastian": {
+      "path": "/sebastian",
+      "title": "The Sebastian",
+      "sourceHash": "db6225d1a491c474d81d8ce2c1db020fc105c9590a4ef4dc4a9f61768b7c23ff",
+      "images": [
+        "309d2c52f8bf",
+        "17a027c53e9c",
+        "6c8c46ed0e68",
+        "03af92dfa816",
+        "691437e5e621",
+        "2a28fd10b420",
+        "1daba3d22a0f",
+        "fbfa2ae20161"
+      ]
+    },
+    "/tiny-cabins": {
+      "path": "/tiny-cabins",
+      "title": "Tiny Cabins",
+      "sourceHash": "c7b1904badb33c293fd1c5886a3ef4260eabd0eac969043863a68050d61e8ba2",
+      "images": [
+        "e0f95eb12e7c",
+        "90419e21064e",
+        "889ff803e6d0",
+        "16938b078546",
+        "626845bbe1cf",
+        "9823725695ae",
+        "28cdcd049dc4"
+      ]
+    },
+    "/booking-request": {
+      "path": "/booking-request",
+      "title": "Rates & reservations",
+      "sourceHash": "cad4cf78e0f85ec3a89e8c8c8ce3c0c59f0683e6ed49e951bc70dab0e0ee085f",
+      "images": []
+    },
+    "/pine-meadow": {
+      "path": "/pine-meadow",
+      "title": "Pine Meadow",
+      "sourceHash": "6ca4ae94e70589d1a83c885bf04ec3b392d22e18ac3e415c8af08ad58c7ff8be",
+      "images": [
+        "60e5c61511ef"
+      ]
+    },
+    "/tt-cafe": {
+      "path": "/tt-cafe",
+      "title": "TT Café",
+      "sourceHash": "3f34e52fd69812b4681a66c50abe65213697d6d0230f0788298a4587d32b30ec",
+      "images": [
+        "24fc9addd29c",
+        "f34fa558c95f",
+        "c95688bc45a5",
+        "016d0e58f421",
+        "444d11d12f5c"
+      ]
+    },
+    "/sherman-argosy": {
+      "path": "/sherman-argosy",
+      "title": "The Sherman & Argosy",
+      "sourceHash": "26604c94dd5cb82e1e169399624461c972f3e4fb85052706226eaef1698f5c4d",
+      "images": [
+        "7524462cfc26",
+        "dbc8704e35fd",
+        "15ac7965481f",
+        "6476dcc2cd86"
+      ]
+    },
+    "/floating": {
+      "path": "/floating",
+      "title": "Floating",
+      "sourceHash": "2455496fc00f3f4f31ac9cf1f9d10032a9d8194364b48d5a4f05a10316a4f01c",
+      "images": [
+        "ed112b93fc08"
+      ]
+    },
+    "/gear": {
+      "path": "/gear",
+      "title": "Pine Valley Gear",
+      "sourceHash": "7ed1a6aad021d1c55c0686689ef3ecf939a1e97c623c9ad7444cccaed1e86e2f",
+      "images": [
+        "21523eb04b78",
+        "1e0d4bad5d11",
+        "b8fccbb8249b",
+        "d8d815744f0c"
+      ]
+    },
+    "/gear/pine-valley-dry-bag": {
+      "path": "/gear/pine-valley-dry-bag",
+      "title": "Pine Valley Dry Bag",
+      "sourceHash": "441082dbcd18707227b29da7b1784813a4e8a0a820ed33b272ec252a89aac21e",
+      "images": [
+        "d8d815744f0c",
+        "dcebcd1b5635",
+        "d859a675360a",
+        "e0b489a98e38",
+        "dbecb04e2a2f",
+        "131022f65aca",
+        "1c84f1309c69",
+        "67242c458660"
+      ]
+    },
+    "/gear/pine-valley-tree-hammock": {
+      "path": "/gear/pine-valley-tree-hammock",
+      "title": "Pine Valley Hammock",
+      "sourceHash": "ec241dc167de9c10b2406b088448ca087ae8c0f2a93bb0115f45ea99cbdf23b3",
+      "images": [
+        "21523eb04b78",
+        "1e0d4bad5d11",
+        "1d325e66bc69",
+        "416639e52dc0",
+        "9e6e78851be6",
+        "b742512a707b",
+        "e11518551ad5",
+        "e42964237fad"
+      ]
+    }
+  },
+  "assets": {
+    "9c3c06cea273": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1776948135073-KWNTVCDAFBY541BLEKZC/ChatGPT+Image+Apr+22%2C+2026%2C+05_59_27+PM.png",
+      "file": "/watercolor/collection/9c3c06cea273.webp"
+    },
+    "cbd30555848c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/4db1172f-863c-414c-973f-ff2e2f9acb69/Airstream.jpg",
+      "file": "/watercolor/images/deck.webp"
+    },
+    "d9e02dd041ba": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/f0e18bb2-af4d-4936-94de-f02de7290966/Sebastian.jpg",
+      "file": "/watercolor/images/sebastian.webp"
+    },
+    "8a4743ad6fe4": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/c0e1a281-972d-4945-bc95-fb5b2244fbcd/cozy-cottage",
+      "file": "/watercolor/images/photo-23.webp"
+    },
+    "3321cf3c3fc0": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/5fb97109-cf9d-43d7-845d-f0cf9c30ca7a/IMG_0158.png",
+      "file": "/watercolor/images/courtyard-view.webp"
+    },
+    "6b204ad75813": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1562034401218-EHVKQJI9EWEB4XQ77FSW/IMG_2525.JPG",
+      "file": "/watercolor/collection/6b204ad75813.webp"
+    },
+    "1c418b95c347": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1668346409636-REGJ5VUV4T38014URNPP/DJI_20220823_192730_471.jpeg",
+      "file": "/watercolor/collection/1c418b95c347.webp"
+    },
+    "d4f5896d6d50": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1668346423639-RF9B9XZ5YJAX8JSIEPUT/IMG_6676.jpeg",
+      "file": "/watercolor/images/photo-30.webp"
+    },
+    "f093e998a91a": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/5b1b2765-1b17-4630-90b8-bc4f59917ff2/IMG_4457.jpeg",
+      "file": "/watercolor/images/photo-29.webp"
+    },
+    "e0f95eb12e7c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/591165bf-7822-4dff-abed-7c8ddc7eac56/IMG_4646.JPG",
+      "file": "/watercolor/images/between.webp"
+    },
+    "65674cc43403": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1618009351631-6EXSZ4CJOWX9DUA7IERH/tent-4279127_1920.jpeg",
+      "file": "/watercolor/collection/65674cc43403.webp"
+    },
+    "4400d6acf171": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617857940001-LXK71YIVDQ2HW6MOZSIZ/man-1850181_1920.jpeg",
+      "file": "/watercolor/collection/4400d6acf171.webp"
+    },
+    "983ac9261d42": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617854799914-WCTYI3IBBT8J5J9MQ4HS/wild-morel-mushroom.jpeg",
+      "file": "/watercolor/collection/983ac9261d42.webp"
+    },
+    "b0cf7214fdee": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617845437286-6XX9SE5DCVM7Q4RIUHOY/phone-2237662_1280_1024x1024.jpeg",
+      "file": "/watercolor/collection/b0cf7214fdee.webp"
+    },
+    "4a93ec1c46d6": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554648081426-TIT5QDRGT8IUS1KRUTSE/image-asset.jpeg",
+      "file": "/watercolor/collection/4a93ec1c46d6.webp"
+    },
+    "20b01f0e29df": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554650325758-KMGAZNS24ZTRKME1IEJ8/image-asset.jpeg",
+      "file": "/watercolor/collection/20b01f0e29df.webp"
+    },
+    "12a9aa6106a0": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554653773789-WXJX3AZT7TSNK0SKF3OZ/image-asset.jpeg",
+      "file": "/watercolor/collection/12a9aa6106a0.webp"
+    },
+    "bbb2c5e93c80": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554649904266-K7GZFEA53IMG850G3YRR/image-asset.jpeg",
+      "file": "/watercolor/collection/bbb2c5e93c80.webp"
+    },
+    "7f9e3d530398": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1618008402122-BEY8RVHAV6II0V3E7TFY/people-2598902_1280_1024x1024.jpeg",
+      "file": "/watercolor/collection/7f9e3d530398.webp"
+    },
+    "6d6fefe7a37a": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1618008482722-SAFO5E8VWOTC41L81PJ9/shish-kebab-417994_1280_large.jpeg",
+      "file": "/watercolor/collection/6d6fefe7a37a.webp"
+    },
+    "a2c2491a645e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1618008515037-YMKWVK7967ABP46U6N0Y/starry-night-1081993_1280_large.jpeg",
+      "file": "/watercolor/collection/a2c2491a645e.webp"
+    },
+    "dcbf93bb467d": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1618008606341-69DHZCMRRQN9IQ6URSVE/freedom-2768515_1280_large.jpeg",
+      "file": "/watercolor/collection/dcbf93bb467d.webp"
+    },
+    "03b7c748cc67": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617856851364-K8XP0Y3TKNYOA7EIMJFD/man-1850181_1920.jpeg",
+      "file": "/watercolor/collection/4400d6acf171.webp"
+    },
+    "bb10b372f159": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617856232596-TCVTNNY59JNTS8K1N45I/mountaineering-455338_1920.jpeg",
+      "file": "/watercolor/collection/bb10b372f159.webp"
+    },
+    "134ea4159c8a": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617855833294-NXHYVG9IN6195OYS8B8W/thirst-1474240_1920.jpeg",
+      "file": "/watercolor/collection/134ea4159c8a.webp"
+    },
+    "d33a303bb0c6": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617855944193-8DCUVSYSVYC09AVR7MTO/IMG_2535.jpeg",
+      "file": "/watercolor/collection/d33a303bb0c6.webp"
+    },
+    "f1fe98291612": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617856552035-55T88RN00O051OMXSK8D/schnake-3428481_1920.jpeg",
+      "file": "/watercolor/collection/f1fe98291612.webp"
+    },
+    "fca1575e089c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617854410038-RNVKH2CO95CORSNMRKRB/Where-Do-Morel-Mushrooms-Grow-1024x512.jpeg",
+      "file": "/watercolor/collection/fca1575e089c.webp"
+    },
+    "698139efa11a": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617852919694-LKQG4JGT3BCELY5EFDVG/shutterstock-172160003___31124804489.jpeg",
+      "file": "/watercolor/collection/698139efa11a.webp"
+    },
+    "eeaf6f63f692": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617853047692-D8K8VM02PHAXO3XWNNZN/morel2.jpg",
+      "file": "/watercolor/collection/eeaf6f63f692.webp"
+    },
+    "c664584dd39c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617857060084-RUYM2UZ306192AIGHC4K/phone-2237662_1280_1024x1024.jpeg",
+      "file": "/watercolor/collection/b0cf7214fdee.webp"
+    },
+    "acf6c85d7d28": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617845649120-46TSF1XVUX09FB818ZOA/phone-2798846_640_large.jpeg",
+      "file": "/watercolor/collection/acf6c85d7d28.webp"
+    },
+    "e61a9d42ccdb": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617845714312-7348RNLSTRILK2649XMU/moon-2776955_640_large.jpeg",
+      "file": "/watercolor/collection/e61a9d42ccdb.webp"
+    },
+    "e7730a29db49": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617845742350-ZYPJUTMG1JTNPC0L5P5C/people-2603666_640_large.jpeg",
+      "file": "/watercolor/collection/e7730a29db49.webp"
+    },
+    "e88c5190f22a": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617846129090-0JVT226375YO0TJ9YARI/mountain-984083_1920.jpeg",
+      "file": "/watercolor/collection/e88c5190f22a.webp"
+    },
+    "cf8b9c413c5e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554646902806-0P82OBE9FV9Y8K6SV652/image-asset.jpeg",
+      "file": "/watercolor/collection/cf8b9c413c5e.webp"
+    },
+    "e3ca741a69b1": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554644287556-SQWFYPLFIK246M6JHI02/orange+dry+bag",
+      "file": "/watercolor/collection/e3ca741a69b1.webp"
+    },
+    "71b2a86f33d8": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554650255435-RLIASSHD2AXC72526QR6/image-asset.jpeg",
+      "file": "/watercolor/collection/71b2a86f33d8.webp"
+    },
+    "21b6c2414181": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554654094420-6WOIV3PU358MT4JEG38W/image-asset.jpeg",
+      "file": "/watercolor/collection/21b6c2414181.webp"
+    },
+    "fa63d58dd45b": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554654147396-S0U8X5HBCDVHDGQMZ5X5/image-asset.jpeg",
+      "file": "/watercolor/collection/fa63d58dd45b.webp"
+    },
+    "7a77ffe69403": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617847896049-FVDB20ANK4Q8JS1YMF3G/missouri-dillard-mill-closer-mill-view.jpeg",
+      "file": "/watercolor/collection/7a77ffe69403.webp"
+    },
+    "3b54f5ad87e3": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1617848584371-CUK9LGR3UI5OQ36YG59T/IMG_4881.jpeg",
+      "file": "/watercolor/collection/3b54f5ad87e3.webp"
+    },
+    "fd72002acaa0": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554653064975-OIH81MM5S6SD6GMLG7FX/IMG_2062.jpg",
+      "file": "/watercolor/collection/fd72002acaa0.webp"
+    },
+    "842dff497d7f": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554653179350-DF7FZ8Y5GGKUAOYSOBFL/15659644367.jpg",
+      "file": "/watercolor/collection/842dff497d7f.webp"
+    },
+    "c60bb75bdb1c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554649069500-1YF3DDR950VO73034MCH/image-asset.jpeg",
+      "file": "/watercolor/collection/c60bb75bdb1c.webp"
+    },
+    "87a2b1ee5049": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554649174539-4Y4YN4NU8AR4OFNGR9Y3/image-asset.jpeg",
+      "file": "/watercolor/collection/87a2b1ee5049.webp"
+    },
+    "2dab11a84d51": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554649292969-J302P4JJ5340MITRLBCL/image-asset.jpeg",
+      "file": "/watercolor/collection/2dab11a84d51.webp"
+    },
+    "7a9954763875": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554649398026-LRU4FIJXTGKPLBTQUWWF/image-asset.jpeg",
+      "file": "/watercolor/collection/7a9954763875.webp"
+    },
+    "32e43b3c065e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554649567036-I6LQ7R53OWQWW3AKMNKA/image-asset.jpeg",
+      "file": "/watercolor/collection/32e43b3c065e.webp"
+    },
+    "e247f322f109": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554649504517-36K6G1S2C18OYDE9RMP0/image-asset.jpeg",
+      "file": "/watercolor/collection/e247f322f109.webp"
+    },
+    "0a2f7e742113": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554649696910-8AV6S90N2JC3JV1GWIFA/image-asset.jpeg",
+      "file": "/watercolor/collection/0a2f7e742113.webp"
+    },
+    "afe3cbdb2f07": {
+      "url": "https://www.dillardmill.com/s/Pine-Valley-Camping-Checklist.pdf",
+      "file": "/watercolor/s/Pine-Valley-Camping-Checklist.pdf"
+    },
+    "6922980db268": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1618001985962-VFRHLD08H6V2GSNRSU6Q/man-4676936.jpeg",
+      "file": "/watercolor/collection/6922980db268.webp"
+    },
+    "2750fa23fb6b": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1631303953977-NBBQ3L1MQP13HY8E62IS/3ADEDE46-62FD-42F5-B676-7D1C04682A88.jpeg",
+      "file": "/watercolor/images/barn-view.webp"
+    },
+    "dc6d658aff7e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/07c0dd4d-4652-4300-9116-3fe08968b38b/IMG_3522.png",
+      "file": "/watercolor/images/photo-23.webp"
+    },
+    "13f993a2b7e2": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/4eb56ae5-2ec5-486f-9ec7-72b3d413a633/IMG_8750-EFFECTS+%281%29.jpg",
+      "file": "/watercolor/images/deck.webp"
+    },
+    "309d2c52f8bf": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/95e8e3ef-e8be-4a9d-b802-eaa3882b5856/IMG_1304.jpg",
+      "file": "/watercolor/images/photo-5.webp"
+    },
+    "90419e21064e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/90fc5731-d66f-4a01-a209-20f33ff5ec63/IMG_2314.png",
+      "file": "/watercolor/images/photo-13.webp"
+    },
+    "d377282ebb9f": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/2a46426e-3f6a-45eb-b2ab-c9b2f8b20975/IMG_2308.png",
+      "file": "/watercolor/images/photo-14.webp"
+    },
+    "7524462cfc26": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1776951506099-TZX30AY8T8MQWL07EM9D/Screenshot+2026-04-23+at+8.38.11%E2%80%AFAM.png",
+      "file": "/watercolor/collection/7524462cfc26.webp"
+    },
+    "dbc8704e35fd": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1776951466412-6STRH3ABTTO3X8AEYW8Y/DJI_20220622_210556_133.jpg",
+      "file": "/watercolor/images/photo-37.webp"
+    },
+    "6d2bebefce59": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1547607367549-VBRMLZT07J9HLBSPS16P/IMG_3001.JPG",
+      "file": "/watercolor/images/photo-4.webp"
+    },
+    "30f095e7ffe5": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1547608155249-08MZMXGIAC2RMZEZ7TSF/forest-1868028_1920.jpg",
+      "file": "/watercolor/collection/30f095e7ffe5.webp"
+    },
+    "3c0a7a1508c1": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1547608793249-9EFA265KJO6MO7G6UAQW/kid+fishing.jpg",
+      "file": "/watercolor/collection/3c0a7a1508c1.webp"
+    },
+    "c9e48d6b29d4": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1547608867199-ENWTP17C6IIPXKGVD1FJ/15225197413.jpg",
+      "file": "/watercolor/collection/c9e48d6b29d4.webp"
+    },
+    "7ede204bd6dc": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1668346332208-A644TNEMSVTP9VMI4VBK/DJI_20220823_192730_471.jpeg",
+      "file": "/watercolor/collection/1c418b95c347.webp"
+    },
+    "f8228a8ef7e0": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/7ace52d6-4386-411b-8b20-569f62be9638/521ADDCB-C3B3-46F2-8124-1D7B80C6FFD1.jpg",
+      "file": "/watercolor/images/photo-205.webp"
+    },
+    "f3ef559ccd1e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/b1937fd0-caa8-4e55-929e-588f12f8d6a1/DJI_20220622_210612_123.jpeg",
+      "file": "/watercolor/images/photo-206.webp"
+    },
+    "cbfd6d0663af": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/636431d2-4007-46ab-b118-740e7f269c1e/C18153E1-6A3B-4466-B715-F33DAAE83842.jpg",
+      "file": "/watercolor/images/photo-12.webp"
+    },
+    "67ee8aad6786": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1668346091272-34M0V7UZC3YA3FJXJLQK/DJI_20220622_205459_411.jpeg",
+      "file": "/watercolor/images/photo-208.webp"
+    },
+    "36f25bdc680e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1668346434484-W4UIBIOIX8C6TA3YBMZ5/Event%2Barea.jpeg",
+      "file": "/watercolor/images/photo-21.webp",
+      "updated": "Replaced with the current configuration"
+    },
+    "fbdae7a9a43b": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/021aa21e-0098-4c9f-9a2b-8353949a8523/215106D2-DC05-44B5-949C-C39F1AF390AF.jpeg",
+      "file": "/watercolor/collection/fbdae7a9a43b.webp"
+    },
+    "7110e8841ae9": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1562029183193-BAECYBX9DPRDR2QPF9MP/Pine+Valley+Signs.jpg",
+      "file": "/watercolor/images/photo-352.webp"
+    },
+    "989a71419649": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1549209916003-4AP2AEQ7E81UHQ4UG5O1/IMG_2525.jpg",
+      "file": "/watercolor/collection/6b204ad75813.webp"
+    },
+    "3a550f18b8ee": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1549218216161-VZVJ0Y3EN2RT4NWQGHRX/kayaking+dillard+bridge.JPG",
+      "file": "/watercolor/collection/3a550f18b8ee.webp"
+    },
+    "506a4f65f1be": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1549218207140-NSH340HAD826TZTZJQOS/Airstream+v2.JPG",
+      "file": "/watercolor/collection/506a4f65f1be.webp"
+    },
+    "ddb3d4f71846": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1562034768717-ZD4II68O8LNSWMPUVC35/FarmFest+19.jpg",
+      "file": "/watercolor/collection/ddb3d4f71846.webp"
+    },
+    "5bc0e2d48685": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554684080527-HF9TQEPPFAD5D7X7MQMU/A3CC468F-FF63-4AB4-91D1-C604984EBCD4.jpg",
+      "file": "/watercolor/collection/5bc0e2d48685.webp"
+    },
+    "605044939f8c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554684073091-I9R2XJ1QHAC2EGABGVIU/IMG_3100.jpg",
+      "file": "/watercolor/collection/605044939f8c.webp"
+    },
+    "b09f3913610c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554684075656-7MERSQHZ628ABQ195W7T/IMG_3597-EFFECTS.jpg",
+      "file": "/watercolor/collection/b09f3913610c.webp"
+    },
+    "81f2be6483c7": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554684080909-5PWOO4I3VEX0KWJGP5J3/IMG_3785-EFFECTS+%281%29.jpg",
+      "file": "/watercolor/collection/81f2be6483c7.webp"
+    },
+    "1cd8c5741df8": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1572303812389-QXNCOSXEPLBO27TV66YY/IMG_4854.JPG",
+      "file": "/watercolor/collection/1cd8c5741df8.webp"
+    },
+    "6ad4882cd13e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554684083918-GE8CX4EP21IR6QSYMP72/IMG_3935.JPG",
+      "file": "/watercolor/collection/6ad4882cd13e.webp"
+    },
+    "92d59bc39a06": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1562034679309-5CVSBQP5MF0ANW7VS6QZ/Barn+Party.jpg",
+      "file": "/watercolor/collection/92d59bc39a06.webp"
+    },
+    "b50e31f6e6e7": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1562034682558-HN80CF35MVOTCLDWSVWD/Barn+Aerial+July+1st.JPG",
+      "file": "/watercolor/collection/b50e31f6e6e7.webp"
+    },
+    "7586937dadc0": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1549218214309-CLGPFOA3RTL2ATXE918T/Paddleboarding+Pine+Valley.jpg",
+      "file": "/watercolor/collection/7586937dadc0.webp"
+    },
+    "c7d3938847c1": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1562034714899-1IY0VFLT0OJ7WE6ZVZ9A/IMG_4536.JPG",
+      "file": "/watercolor/collection/c7d3938847c1.webp"
+    },
+    "b1422667f1f1": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1572303845580-Y3IQINRN1O9L7P602RHV/IMG_4944.jpg",
+      "file": "/watercolor/images/lean-to.webp",
+      "updated": "Replaced with the current configuration"
+    },
+    "0d541927bdf2": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1572319990629-VH8CX4SK7KCGMYVUXXPO/IMG_2076_1_1024x1024.jpeg",
+      "file": "/watercolor/collection/0d541927bdf2.webp"
+    },
+    "49dd57ef2ce6": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1668347576080-1YAN5D1JBKH23FP5ZPHL/IMG_6676.jpeg",
+      "file": "/watercolor/images/photo-30.webp"
+    },
+    "7c07c4ed16e4": {
+      "url": "https://www.dillardmill.com/s/Pine-Valley-Map-Template-2024-August.png",
+      "file": "/watercolor/s/Pine-Valley-Map-Template-2024-August.png"
+    },
+    "d8be4181bb38": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1549214336913-H47DC4VH7UE0IATRV3GT/edited.jpg",
+      "file": "/watercolor/collection/d8be4181bb38.webp"
+    },
+    "501097d610b5": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554646776348-00XF3DU287W2PM4N941T/kayaking+dillard+bridge.JPG",
+      "file": "/watercolor/collection/3a550f18b8ee.webp"
+    },
+    "0e4f134b7b2b": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/76661915-d1fe-4c58-a6a2-caa00d1b0e57/IMG_4457.jpeg",
+      "file": "/watercolor/collection/0e4f134b7b2b.webp"
+    },
+    "0ab33b198d1b": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1549214240770-4AFAHHTJNFDY5974YWPD/wood-3180891_1920.jpg",
+      "file": "/watercolor/collection/0ab33b198d1b.webp"
+    },
+    "e48b95ec1d72": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1549212051524-2K8B1PYTBWSP662REZYF/green.jpg",
+      "file": "/watercolor/collection/e48b95ec1d72.webp"
+    },
+    "c466a8762ef3": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1549213473766-6BUS3DOYXEGQX6QN7TMT/image-asset.jpeg",
+      "file": "/watercolor/collection/c466a8762ef3.webp"
+    },
+    "1a92ff8ff4ac": {
+      "url": "https://www.dillardmill.com/s/Private-River-Access.png",
+      "file": "/watercolor/s/Private-River-Access.png"
+    },
+    "ffcdbcdf6dd6": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1751420980228-7HFQL9X934UD89FOPPZU/IMG_3522.jpg",
+      "file": "/watercolor/images/photo-23.webp"
+    },
+    "6b3d6182fb5f": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1595994221965-AWUMM1GLEP3VWJSIYK78/11c60824-7882-4792-9e8a-d05143e7a1b5.jpg",
+      "file": "/watercolor/images/photo-39.webp"
+    },
+    "c4cdfd29b9b1": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1595994228978-043VW3YGCS423S6LAIIP/F0867197-FB2F-4371-B736-9F1E5CCEA849+%281%29.jpg",
+      "file": "/watercolor/collection/c4cdfd29b9b1.webp"
+    },
+    "4fa0d57440ba": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1595994227302-5RDYWRULRSAO7WGRSH9Q/IMG_5158.JPG",
+      "file": "/watercolor/images/photo-41.webp"
+    },
+    "7786f1238ae5": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1751420979496-OF1KQTBCWZTSRUGLCN8U/IMG_3528-EDIT+%281%29.jpg",
+      "file": "/watercolor/images/photo-24.webp"
+    },
+    "b9a93b225d96": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1595994381862-DYWULVS5C88GW2KWA16E/IMG_6914.jpg",
+      "file": "/watercolor/images/photo-42.webp"
+    },
+    "bcd8b89c2883": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1547694613293-2ZCOZMU9HIIHUL28YTP5/Coffee+Maker.jpg",
+      "file": "/watercolor/images/photo-43.webp"
+    },
+    "33ac7257d199": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1595994221304-XO12L5ELNC3FU82Q1IS3/cottage+kitchen.jpg",
+      "file": "/watercolor/images/photo-44.webp"
+    },
+    "a45ae45b0dfc": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1547694610197-INFIAHFPQUK0YYUF7AUQ/Washer+and+Dryer.jpg",
+      "file": "/watercolor/images/photo-45.webp"
+    },
+    "a0a391220b99": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1780421931529-H1IAX45N66HP16TT3KFC/airstream+square.jpg",
+      "file": "/watercolor/collection/a0a391220b99.webp"
+    },
+    "baf954f3635c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1780421920749-EIA2S9HB8X0FECU62GDV/bedroom+airstream.png",
+      "file": "/watercolor/images/photo-47.webp"
+    },
+    "fcc30e0d088b": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1780421922061-Q8SM2B65IVL2VPZSZEB1/Airstream+Interior+Updated.png",
+      "file": "/watercolor/images/photo-48.webp"
+    },
+    "88790ab64059": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1631287774428-WO4QRTZ7QV0AKE6IUSSC/IMG_2894.jpg",
+      "file": "/watercolor/images/photo-49.webp"
+    },
+    "3e7784928a66": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1631287725369-M0LH57J32MTPIXRCDRMI/IMG_2895.jpg",
+      "file": "/watercolor/collection/3e7784928a66.webp"
+    },
+    "2cbe84d389cd": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1653445831262-PDKREEKGUF57178QUZZ8/C18153E1-6A3B-4466-B715-F33DAAE83842.jpg",
+      "file": "/watercolor/images/photo-12.webp"
+    },
+    "53b3c2cd2c9b": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1572318892252-PWT650I43FC7LL58C613/29E4E266-2272-4B96-9B55-122BF5A5ABBE.jpg",
+      "file": "/watercolor/collection/53b3c2cd2c9b.webp"
+    },
+    "5df330cfa304": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1562034187058-1D5FN0RFEYPJPLLC5WH6/Airstream+View.jpg",
+      "file": "/watercolor/images/photo-52.webp"
+    },
+    "698ceea9360a": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1653445850086-HGJGV53R3XK3KV10RJYA/IMG_1309.jpeg",
+      "file": "/watercolor/images/photo-33.webp"
+    },
+    "bc26fabafd93": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554682500265-PA5W4YBMZ59II9TNIYKB/image-asset.jpeg",
+      "file": "/watercolor/collection/bc26fabafd93.webp"
+    },
+    "35287f63c560": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554675658012-VP8DOPW05IUT8INWOX3F/DillardMillWalkMap.png",
+      "file": "/watercolor/collection/35287f63c560.webp"
+    },
+    "fa10a3272276": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554676049478-TO86XVHU49RFOCDOUT39/BellMountainTrail.png",
+      "file": "/watercolor/collection/fa10a3272276.webp"
+    },
+    "9ed069eccab9": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554677668230-WHOYPP0CMG9OIJIJAELS/OzarkTrail.png",
+      "file": "/watercolor/collection/9ed069eccab9.webp"
+    },
+    "bc7edb203fd8": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554678485059-QMYGQ5RKD0UKMVZ84YGP/Screen+Shot+2019-04-07+at+6.03.01+PM.png",
+      "file": "/watercolor/collection/bc7edb203fd8.webp"
+    },
+    "4a3e30e1361e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554678792827-XSDSZG8RYR4UWNR5LP64/CouncilBluffLake.png",
+      "file": "/watercolor/collection/4a3e30e1361e.webp"
+    },
+    "686f8457b34e": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1554679468682-WHM05QB0LX7YC3QNT8FF/image-asset.png",
+      "file": "/watercolor/collection/686f8457b34e.webp"
+    },
+    "fc9256490977": {
+      "url": "https://www.dillardmill.com/s/Pine-Valley-Map-v3.png",
+      "file": "/watercolor/s/Pine-Valley-Map-v3.png"
+    },
+    "2bb68e46fdd0": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1776948067297-ACIFD9688DPLINNYZNCZ/2026-04-20-19-30-21-850.PNG",
+      "file": "/watercolor/images/photo-107.webp"
+    },
+    "7f2afc5d5364": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/4db1172f-863c-414c-973f-ff2e2f9acb69/IMG_8750-EFFECTS+%282%29.jpg",
+      "file": "/watercolor/images/deck.webp"
+    },
+    "819922e5ba54": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/78b18eb8-fffc-4a58-9f7f-fd6b4fbe7d80/IMG_0158.png",
+      "file": "/watercolor/images/courtyard-view.webp"
+    },
+    "0133d4d9130d": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1776948054849-YNOMLBPEN97OPN3OCAWF/2026-04-20-19-31-46-198.PNG",
+      "file": "/watercolor/images/photo-3.webp"
+    },
+    "bb46c51f3e11": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777244247403-4ZBVX5BLJK0AGKQSYVRX/E93DD624-B867-4AB7-BD3E-2C3731597269_Original.jpg",
+      "file": "/watercolor/images/photo-6.webp"
+    },
+    "af1170594ec1": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777242197553-6E5IBXQ63N9UQTJ7OA02/IMG_7605.JPG",
+      "file": "/watercolor/images/photo-7.webp"
+    },
+    "cb01583f02f8": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777244267466-EZ0DRL9P71EVOIWL3VJQ/Private+Huzzah+Entrance.jpg",
+      "file": "/watercolor/images/photo-8.webp"
+    },
+    "e271614dd3cf": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1776948066022-B3QHVNG2LX6NI2YZP8HH/2026-04-20-19-28-07-089.PNG",
+      "file": "/watercolor/images/photo-9.webp"
+    },
+    "725b9cd70dfe": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/986f7a77-8d5e-4d64-8a07-288feeff0647/EDBA7622-13CB-456B-BCE2-3DD2BFE40636.jpg",
+      "file": "/watercolor/images/photo-10.webp"
+    },
+    "a8f9b6b40a71": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1776950575085-A7RI00Q1KRAD86VYZQEP/courtyard+patio.png",
+      "file": "/watercolor/images/patio.webp"
+    },
+    "ca2805598444": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1776950575200-RO49Y46AOXA4A9EO3B5W/Hippy+Showers.png",
+      "file": "/watercolor/images/lean-to.webp",
+      "updated": "Replaced with the current configuration"
+    },
+    "17a027c53e9c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1751421032801-NGS54VG7NHG9PIWBLUUE/IMG_1294.jpg",
+      "file": "/watercolor/images/photo-16.webp"
+    },
+    "6c8c46ed0e68": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1751420821907-93LWAIK5SFSAZ9T6EG3K/IMG_1377.jpg",
+      "file": "/watercolor/images/photo-17.webp"
+    },
+    "03af92dfa816": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1653446038749-IIIZHM7LM5T3GJM3W07A/IMG_7115.jpeg",
+      "file": "/watercolor/images/photo-18.webp"
+    },
+    "691437e5e621": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1653446038773-GU8L9IB8NY17H6MM1AEX/IMG_7116.jpeg",
+      "file": "/watercolor/images/photo-19.webp"
+    },
+    "24fc9addd29c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1751423275851-IFJ70NLQB5T8R254BZ98/IMG_5176.jpg",
+      "file": "/watercolor/images/photo-20.webp"
+    },
+    "9865f95f18c5": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1751423272642-Q6EQ0ZQ3KNDG94F9MPY8/IMG_4973-EDIT.jpg",
+      "file": "/watercolor/images/photo-21.webp"
+    },
+    "f34fa558c95f": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1751423271650-H92R999ANFO2FUIVJB3H/IMG_4982-EDIT.jpg",
+      "file": "/watercolor/images/photo-22.webp"
+    },
+    "b5b288c7c8fb": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/c08e8305-72cf-495c-8a6a-431d4ff6a9ca/IMG_2279.png",
+      "file": "/watercolor/images/photo-26.webp"
+    },
+    "781f803a64c8": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/8cd6c0e4-3c5e-49da-bc1b-d1e51b0adb21/IMG_2539.JPG",
+      "file": "/watercolor/images/photo-27.webp"
+    },
+    "0d29143dbb71": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1726008014381-FZNC758ZM8FE5CJBE56U/IMG_2541.JPG",
+      "file": "/watercolor/images/photo-28.webp"
+    },
+    "5bb8079d61b3": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/d8b33e0c-b7d6-4788-b426-fbae2a08119d/IMG_6410.jpeg",
+      "file": "/watercolor/images/photo-31.webp"
+    },
+    "36b850d9cb86": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/19c592d3-4be7-45b1-aa90-16e9b1dc9b98/DJI_20220821_194314_846.jpeg",
+      "file": "/watercolor/images/photo-32.webp"
+    },
+    "b3511bb1e7d3": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/513c02cf-f694-4ddf-bd83-ede40384b0f3/IMG_1309.jpeg",
+      "file": "/watercolor/images/photo-33.webp"
+    },
+    "cbbcfec1ac29": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/737f416c-6684-4e0a-8f4c-cc6c7baa1eb0/19A757C5-B219-4BAC-A429-D5432C15F889.jpg",
+      "file": "/watercolor/images/photo-34.webp"
+    },
+    "c5542daf2b34": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1648513087005-NWGCJVSS9MAPIUE5M8CD/image-asset.jpeg",
+      "file": "/watercolor/images/photo-35.webp"
+    },
+    "889ff803e6d0": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1776950633820-WODCJQCJXDI12UZ3X0YJ/Screenshot+2026-04-23+at+8.23.35%E2%80%AFAM.png",
+      "file": "/watercolor/images/photo-36.webp"
+    },
+    "88f6d1677144": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/bfc15d5e-6ea7-45d4-a136-25ce0745284c/IMG_5411-EDIT.jpg",
+      "file": "/watercolor/images/photo-57.webp"
+    },
+    "d5897f7758a5": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/94e51240-6942-4f1b-a55a-252095660480/IMG_4983-EDIT.jpg",
+      "file": "/watercolor/images/photo-58.webp"
+    },
+    "7d8e561f016d": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/8406d05a-2eec-4260-860f-6ea04b07342e/hippy+showers",
+      "file": "/watercolor/images/lean-to.webp"
+    },
+    "68d10822cf35": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777054112173-Q250XMZJRSDMTAUTP247/ChatGPT+Image+Apr+24%2C+2026%2C+01_08_02+PM.png",
+      "file": "/watercolor/collection/68d10822cf35.webp"
+    },
+    "46f7dbf86050": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777053825020-MI6P9QJFQITCKB217PKQ/IMG_2550.JPG",
+      "file": "/watercolor/collection/46f7dbf86050.webp"
+    },
+    "d909ca63370f": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777053646555-3B3IVI9MC4TAG0PXRFO8/IMG_4755.jpg",
+      "file": "/watercolor/images/photo-61.webp"
+    },
+    "0d480f6217cc": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777053678797-D6RYB30TC7OYQOOX1H1J/IMG_5790.jpg",
+      "file": "/watercolor/images/photo-62.webp"
+    },
+    "edf0f9b9e892": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777054203583-O7AIJ54897KQVM5JZWMN/Screenshot+2026-04-24+at+1.09.31%E2%80%AFPM.png",
+      "file": "/watercolor/images/photo-63.webp"
+    },
+    "bf8966099437": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1751423274869-252R1KGZ8OMPMSD0TAQ2/IMG_5174.jpg",
+      "file": "/watercolor/images/photo-428.webp"
+    },
+    "e0140afc07ca": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/7d8a50c6-b25f-4500-9773-4eb35a78f426/IMG_3522.png",
+      "file": "/watercolor/images/photo-23.webp"
+    },
+    "2a28fd10b420": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/f0e18bb2-af4d-4936-94de-f02de7290966/IMG_1298.jpg",
+      "file": "/watercolor/images/sebastian.webp"
+    },
+    "1daba3d22a0f": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1631302918507-RW2R4RGV04W67N7DD8KL/IMG_3185.jpg",
+      "file": "/watercolor/images/photo-55.webp"
+    },
+    "fbfa2ae20161": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1653445960744-KK8CQU3JYM6EL42GHJNC/pine-valley-at-dillard-mill-the-avion-airstream-style-w-deck.jpeg",
+      "file": "/watercolor/images/photo-56.webp"
+    },
+    "16938b078546": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/9cfe7011-2521-4531-bcea-eacdb165fc9d/2026-04-20-19-31-46-198.PNG",
+      "file": "/watercolor/images/photo-3.webp"
+    },
+    "626845bbe1cf": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/b638f7b4-b686-4114-a3ce-480453f30d81/IMG_2310.png",
+      "file": "/watercolor/images/photo-65.webp"
+    },
+    "9823725695ae": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/17f276c8-1442-4eb1-826e-b0834316f8d8/IMG_2308.png",
+      "file": "/watercolor/images/photo-14.webp"
+    },
+    "28cdcd049dc4": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/ecae384a-d800-4666-869f-e74a4338a24f/447783D3-9E0F-40FC-85E4-0F1F26C22072.jpg",
+      "file": "/watercolor/images/porch.webp"
+    },
+    "60e5c61511ef": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/32843b2f-ffd7-4c16-93bc-66f9c9cb6b4b/IMG_4503.jpg",
+      "file": "/watercolor/collection/60e5c61511ef.webp"
+    },
+    "c95688bc45a5": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/dd7ff232-cdd8-4be2-a6cf-cdf383e0818e/IMG_4973-EDIT.jpg",
+      "file": "/watercolor/images/photo-21.webp"
+    },
+    "016d0e58f421": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1776956533723-CU3Z7YLEST0SW73Y4FEC/courtyard+patio.png",
+      "file": "/watercolor/images/patio.webp"
+    },
+    "444d11d12f5c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777055580442-HTOR23GFRI4YYDPHFRV7/IMG_2447.jpg",
+      "file": "/watercolor/images/photo-294.webp"
+    },
+    "15ac7965481f": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777234680121-1WBIL5CSOPCVWZSC1FBQ/argosy.jpg",
+      "file": "/watercolor/images/argosy.webp"
+    },
+    "6476dcc2cd86": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1777234683567-WAS61PQKEJ5UQBUFVK35/IMG_7079.JPG",
+      "file": "/watercolor/images/sherman.webp"
+    },
+    "ed112b93fc08": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/8fcace87-be5c-461d-a35a-e135c847d050/school+bus+pine+valley.png",
+      "file": "/watercolor/collection/ed112b93fc08.webp"
+    },
+    "21523eb04b78": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644111497699-LB0F0K1350THUYTUE750/IMG_2694.JPG",
+      "file": "/watercolor/collection/21523eb04b78.webp"
+    },
+    "1e0d4bad5d11": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644111508510-0RL85QS9YNX7ZZJW42NC/IMG_0832.JPG",
+      "file": "/watercolor/collection/1e0d4bad5d11.webp"
+    },
+    "b8fccbb8249b": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644112309100-N1W9756XEQ3VQ7PV1CG2/IMG_2241.JPG",
+      "file": "/watercolor/collection/b8fccbb8249b.webp"
+    },
+    "d8d815744f0c": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644112034480-2J5WJTHV8SESVGEEWC5J/IMG_1756.JPG",
+      "file": "/watercolor/collection/d8d815744f0c.webp"
+    },
+    "dcebcd1b5635": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644112041410-2QDE2JHJ3MTFNGRRF19Z/IMG_2516.JPG",
+      "file": "/watercolor/collection/dcebcd1b5635.webp"
+    },
+    "d859a675360a": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644112041739-Z66TMW1OPMGP4YIGH3TO/IMG_1727.PNG",
+      "file": "/watercolor/collection/d859a675360a.webp"
+    },
+    "e0b489a98e38": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644112044735-3BC5MJRXY1SASHV28W1Y/IMG_2166.JPG",
+      "file": "/watercolor/collection/e0b489a98e38.webp"
+    },
+    "dbecb04e2a2f": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644112051484-PBIWA722ZZHCYT63NR5K/IMG_2241.JPG",
+      "file": "/watercolor/collection/b8fccbb8249b.webp"
+    },
+    "131022f65aca": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644112036213-QBZUXSEW8NTYJS161BST/IMG_0352.JPG",
+      "file": "/watercolor/collection/131022f65aca.webp"
+    },
+    "1c84f1309c69": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644112037385-9QT8334WCCKESS1XKVYX/IMG_1611.JPG",
+      "file": "/watercolor/collection/1c84f1309c69.webp"
+    },
+    "67242c458660": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644112051486-1KEDOELANLV35P5855R3/IMG_2237.PNG",
+      "file": "/watercolor/collection/67242c458660.webp"
+    },
+    "1d325e66bc69": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644111499329-J6PWUIEOYYOF18CS09T3/IMG_2535.JPG",
+      "file": "/watercolor/collection/1d325e66bc69.webp"
+    },
+    "416639e52dc0": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644111505593-KMY96ENPMG36ETEU49TK/IMG_2412.JPG",
+      "file": "/watercolor/collection/416639e52dc0.webp"
+    },
+    "9e6e78851be6": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644111507995-NN51IQNM7JUZTX0VPPCK/IMG_2525.JPG",
+      "file": "/watercolor/collection/9e6e78851be6.webp"
+    },
+    "b742512a707b": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644111508447-RW4TC9OCS06TDNGDDD55/IMG_0995.JPG",
+      "file": "/watercolor/collection/b742512a707b.webp"
+    },
+    "e11518551ad5": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644111518932-GG0XOVYUHCQ26ZOWJI9L/IMG_1856.JPG",
+      "file": "/watercolor/collection/e11518551ad5.webp"
+    },
+    "e42964237fad": {
+      "url": "https://images.squarespace-cdn.com/content/v1/5c3188f88f51303994b308db/1644111521858-R8U5GZFDYQ0KXTZ6ET7J/3823AB28-E621-4DED-B1C6-7EC931DF060C.jpg",
+      "file": "/watercolor/collection/e42964237fad.webp"
+    }
+  }
+}

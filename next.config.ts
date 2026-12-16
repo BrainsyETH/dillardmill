@@ -23,17 +23,28 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/the-sebastian", destination: "/sebastian", permanent: true },
-      {
-        source: "/floating",
-        destination: "/the-area/floating-outfitters",
-        permanent: true,
-      },
-      { source: "/rates", destination: "/lodging", permanent: true },
-      {
-        source: "/local-attractions",
-        destination: "/the-area",
-        permanent: true,
-      },
+      { source: "/rates", destination: "/booking-request", permanent: true },
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/home-maple", destination: "/", permanent: true },
+      { source: "/accommodations", destination: "/lodging", permanent: true },
+      { source: "/pine-valley-gear", destination: "/gear", permanent: true },
+      // Older forms and bookmarked searches still carry a party or dates.
+      // Only those requests should skip the illustrated editorial pages.
+      ...[
+        ["/lodging", "/availability"],
+        ["/booking-request", "/inquire"],
+        ["/cozycottage", "/lodging/cozy-cottage"],
+        ["/airstream", "/lodging/original-airstream"],
+        ["/sebastian", "/lodging/the-sebastian"],
+        ["/book-the-farm", "/lodging/book-the-farm"],
+      ].flatMap(([source, destination]) =>
+        ["checkIn", "checkOut", "guests", "pets", "unit"].map((key) => ({
+          source,
+          destination,
+          has: [{ type: "query" as const, key }],
+          permanent: false,
+        })),
+      ),
       {
         source: "/units/cozy-cottage",
         destination: "/cozycottage",

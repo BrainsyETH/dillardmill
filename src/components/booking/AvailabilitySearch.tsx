@@ -10,7 +10,7 @@ export default function AvailabilitySearch({
   const [checkIn, setCheckIn] = useState(initial.checkIn || "");
   return (
     <form
-      action="/lodging"
+      action="/availability"
       method="get"
       aria-label="Find a stay"
       className="border-y border-brand-sand py-6 my-8"
@@ -81,7 +81,7 @@ export default function AvailabilitySearch({
         Dates are optional. Search by group size, or add dates for availability
         and your total.
         {Object.values(initial).some(Boolean) && (
-          <Link className="underline ml-3" href="/lodging">
+          <Link className="underline ml-3" href="/availability">
             Clear search
           </Link>
         )}
