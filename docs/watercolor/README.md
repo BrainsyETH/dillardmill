@@ -5,7 +5,7 @@ The watercolor map is the homepage of the Next.js application on app.dillardmill
 ## Editing the site
 
 - The handlers in `src/app/(site)` use `src/lib/watercolor/site.ts` to render complete HTML documents at build time. The layout on these routes comes from the shared header, footer and page fragments in `src/lib/watercolor`. Only commit trusted, reviewed HTML. The shared navigation also appears around the React forms, directions and booking pages.
-- For a new page, add a fragment, metadata in `src/lib/watercolor/pages.json`, the matching route, a menu link in `footer.html` and an entry in the search index `public/watercolor/pages.json`. Journal URLs come from the manifest. Check the sitemap and the search results after editing.
+- For a new page, add a fragment, metadata in `src/lib/watercolor/pages.json`, the matching route, a menu link in `footer.html` and an entry in the search index `public/watercolor/pages.json`. Journal URLs come from the manifest. Check the sitemap and the search results after editing. Gear, product and H4H pages stay accessible from search and direct links. Keep them out of shared menus and footers.
 - The map, fonts, styles, gallery thumbnails, photographs, illustrations, trail maps and printable checklist live in `public/watercolor`. The source inventory in [content-sources.json](content-sources.json) records the December 16, 2026 migration, including three photo substitutions. Several source URLs may resolve to one local file.
 - Use `npm test` for the route, source coverage, image, link and map checks. Run `node scripts/verify-watercolor.mjs` for just the map. To compare the inventory with a fresh copy of the public `/api/map-markers` response, pass the JSON file path to that command. Run `npm run typecheck` and `npm run build` before publishing.
 
@@ -43,3 +43,17 @@ Use the same photograph for each directory thumbnail and full-size reveal. When 
 | Dillard Mill | 4 | [Mill at sunset](https://www.dillardmill.com/dillardmill), IMG_3001, also on the live map. |
 
 Instagram stills 501 ([meadow](https://www.instagram.com/reel/DbJvy7gOlEZ/)) and 502–503 ([tub and covered deck](https://www.instagram.com/reel/Da-2yZ_RT31/)) use the venue’s July 23 and July 19 posts. These dates identify posts. Capture dates are unknown. The public [Facebook page](https://www.facebook.com/PineValleyDM) exposed branding only. No Facebook album photos could be verified. July flood footage and a November trailer repair post do not show finished guest spaces. Confirm any subsequent changes with the owner before replacing those views.
+
+## Owner gallery additions · December 16, 2026
+
+The full-size WebPs are unmodified owner photos. The 256 px and 640 px copies are for the tour and gallery thumbnails respectively. The lightbox retains each full composition. Display adjustments are in `tour.css`. Keep these additional photos separate from the paired watercolor references.
+
+| Catalog | Source | Gallery |
+| --- | --- | --- |
+| 601 | IMG_9158.webp | The barn loft and open dance floor facing the stage |
+| 602 | IMG_9187.webp | Wagon wheels and farm tools under the lights downstairs in the barn |
+| 603 | IMG_9152.webp | A dog resting by the stage in the barn loft |
+| 604 | IMG_9336.webp | The silver Sherman from the covered deck |
+| 605 | IMG_9335.webp | The Sherman’s queen bed seen from the galley |
+| 606 | IMG_9327.webp | The Argosy’s queen bed beside the curved windows |
+| 607 | IMG_9328.webp | Looking through the Argosy’s galley toward the two twin beds |

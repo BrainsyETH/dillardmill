@@ -233,3 +233,10 @@ body.inside :is(.continuation,.base){display:none}
 .locator .vicinity img{width:100%;height:auto}
 .pv-eddy-badge{height:64px;width:min(100%,255px);display:block}
 .page-leaf{mask-image:linear-gradient(0deg,#000 70%,transparent 100%)}
+
+/* Keep each set of room photographs with its listing. */
+.venue>.trailer-photos,.venue>.barn-photos{margin-top:clamp(24px,3vw,46px)}
+@media(max-width:1020px){
+ .venue .trailer-photos,.venue .barn-photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trailer-photos .print:nth-child(3n+1),.barn-photos .print:first-child{grid-column:1/-1;aspect-ratio:16/9}
+}

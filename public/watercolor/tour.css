@@ -325,3 +325,17 @@ dialog::backdrop{background:#26291070;backdrop-filter:blur(4px)}
   #overview:not(.wide-map) .label{height:26px}
   #overview:not(.wide-map) .place{font-size:clamp(.91rem,2.5vw,1.03rem)}
 }
+
+/* Owner photos use the same light balance in the tour, galleries and viewer.
+   Limit focal positioning to thumbnails so the viewer shows the full frame. */
+img[src*="/barn-dance-floor"]{filter:brightness(1.13) saturate(.93)}
+img[src*="/barn-wagon-wheels"]{filter:brightness(1.04) sepia(.09)}
+img[src*="/barn-stage"]{filter:brightness(1.09) saturate(.88)}
+img[src*="/sherman-deck"]{filter:brightness(1.06) saturate(.95)}
+img[src*="/sherman-bed"]{filter:brightness(1.08) saturate(.89)}
+img[src*="/argosy-queen"]{filter:brightness(1.06) saturate(.93)}
+img[src*="/argosy-twins"]{filter:brightness(1.04) contrast(1.02)}
+:is(.print,#extras) img[src*="/barn-stage"]{object-position:50% 67%}
+:is(.print,#extras) img[src*="/barn-wagon-wheels"]{object-position:50% 47%}
+:is(.print,#extras) img[src*="/sherman-bed"]{object-position:50% 43%}
+:is(.print,#extras) img[src*="/argosy-twins"]{object-position:50% 63%}

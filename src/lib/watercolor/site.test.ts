@@ -34,7 +34,20 @@ describe("Guest site", () => {
       expect(page.includes('name="robots" content="noindex"')).toBe(path === "/search");
       expect(page).not.toMatch(/\b40 (?:private )?acres|2 double beds/i);
       const menu = page.match(/<dialog id="guide"[\s\S]*?<\/dialog>/)?.[0];
-      for (const url of pages) expect(menu, path).toContain('href="' + url + '"');
+      const footer = page.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
+      expect(footer, path).toBeDefined();
+      for (const url of pages) {
+        if (url === "/h4h" || url === "/gear" || url.startsWith("/gear/")) {
+          for (const section of [menu, footer]) {
+            expect(section, path).not.toContain('href="' + url + '"');
+          }
+        } else {
+          expect(menu, path).toContain('href="' + url + '"');
+        }
+      }
+      expect(menu + " " + footer, path).not.toMatch(
+        /Pine Valley Gear|Hammocks for the Homeless|\bH[4F]H\b/i,
+      );
       for (const [, url] of page.matchAll(/(?:src|href|action)="(\/[^"]*)"/g)) {
         const target = url.split(/[?#]/)[0];
         if (target === "/icon.png") {
@@ -52,6 +65,25 @@ describe("Guest site", () => {
       const grid = "/watercolor/collection/" + file.split("/").pop()?.replace(".webp", "-grid.webp");
       expect(statSync("public" + file).size).toBeGreaterThan(0);
       expect(assets.has(file) || assets.has(grid), file).toBe(true);
+    }
+  });
+
+  it("shows each new photo once under the right stay or gathering filter", async () => {
+    const photos = await render("/photos");
+    const listings = [
+      ["/book-the-farm", "3", ["barn-dance-floor", "barn-wagon-wheels", "barn-stage"]],
+      ["/sherman-argosy", "2", ["sherman-bed", "sherman-deck", "argosy-queen", "argosy-twins"]],
+    ] as const;
+    for (const [path, topic, keys] of listings) {
+      const listing = await render(path);
+      for (const key of keys) {
+        const link = 'href="/watercolor/images/' + key + '.webp"';
+        expect(photos).toContain('data-topic="' + topic + '" ' + link);
+        for (const page of [photos, listing]) {
+          expect(page.split(link), key).toHaveLength(2);
+          expect(page).toContain('/watercolor/collection/' + key + '-grid.webp');
+        }
+      }
     }
   });
 
