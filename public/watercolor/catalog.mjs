@@ -238,5 +238,12 @@ export const photos = {
   428: ["photo-428","Looking across the dining room"],
   501: ["airstream-meadow-july","The Original Airstream across the meadow at sunset"],
   502: ["airstream-bath-july","The outdoor tub overlooking the pasture"],
-  503: ["airstream-porch-july","The covered deck at the Original Airstream"]
+  503: ["airstream-porch-july","The covered deck at the Original Airstream"],
+  601: ["barn-dance-floor","The barn loft and open dance floor facing the stage"],
+  602: ["barn-wagon-wheels","Wagon wheels and farm tools under the lights downstairs in the barn"],
+  603: ["barn-stage","A dog resting by the stage in the barn loft"],
+  604: ["sherman-deck","The silver Sherman from the covered deck"],
+  605: ["sherman-bed","The Sherman’s queen bed seen from the galley"],
+  606: ["argosy-queen","The Argosy’s queen bed beside the curved windows"],
+  607: ["argosy-twins","Looking through the Argosy’s galley toward the two twin beds"]
 };
