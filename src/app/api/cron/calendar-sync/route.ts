@@ -12,9 +12,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const [sync, expiry] = await Promise.all([syncAllExternalCalendars(), expireRequests()]);
+  const failed = sync.filter((r) => !r.success);
   return NextResponse.json({
     synced: sync.filter((r) => r.success).length,
-    failed: sync.filter((r) => !r.success),
+    failed,
     expiredRequests: expiry.expired,
-  });
+  }, { status: failed.length ? 503 : 200 });
 }

@@ -78,7 +78,7 @@ export default async function Lodging({
     try {
       if ((await farmOnlyRanges(params.checkIn, params.checkOut)).length) restriction = farmOnlyMessage;
     } catch {
-      restriction = "We can’t check individual dates right now. Please contact the hosts.";
+      restriction = "Weekends are set aside for the farm. We can’t verify weekend openings right now. Try Sunday through Thursday, or contact your hosts.";
     }
   }
   const candidates = restriction
