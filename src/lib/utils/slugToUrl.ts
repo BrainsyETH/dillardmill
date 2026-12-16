@@ -12,3 +12,8 @@ export function getUnitUrl(slug: string): string {
 
   return slugMap[slug] || `/lodging/${slug}`;
 }
+
+// Native quote and inquiry panels are distinct from editorial stay URLs.
+export function getReservationUrl(slug: string): string {
+  return `/lodging/${encodeURIComponent(slug)}`;
+}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getUnitBySlug } from "@/lib/stays/queries";
 import { AvailabilityCalendar } from "@/components/booking/AvailabilityCalendar";
-import { getUnitUrl } from "@/lib/utils/slugToUrl";
+import { getReservationUrl } from "@/lib/utils/slugToUrl";
 export const metadata = {
   title: "Stay availability | Pine Valley",
   robots: { index: false },
@@ -18,7 +18,7 @@ export default async function Page({
       <div className="p-6">
         <h1 className="text-2xl">Choose a stay</h1>
         <p className="mt-3">
-          <Link className="text-link" href="/lodging" target="_top">
+          <Link className="text-link" href="/availability" target="_top">
             See Pine Valley stays ↗
           </Link>
         </p>
@@ -35,7 +35,7 @@ export default async function Page({
           </p>
           <a
             className="btn btn-primary"
-            href={`${getUnitUrl(slug!)}#stay-request`}
+            href={`${getReservationUrl(slug!)}#stay-request`}
             target="_top"
           >
             Ask about dates

@@ -1,0 +1,94 @@
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const guide = $('guide'), viewer = $('viewer');
+  $('menu').addEventListener('click', () => {
+    guide.showModal();
+    guide.scrollTop = 0;
+  });
+  for (const dialog of [guide,viewer]) {
+    dialog.querySelector('[data-dismiss]').onclick = () => dialog.close();
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog && e.clientX > dialog.getBoundingClientRect().right) dialog.close();
+      if (e.target.closest('a')) dialog.close();
+    });
+  }
+  // Reference images start in watercolor on both the map and individual pages.
+  for (const figure of document.querySelectorAll('.comparison')) {
+    const toggle = figure.querySelector('[data-reveal]');
+    const picture = figure.querySelector('.actual');
+    const controls = figure.querySelectorAll('[data-mode]');
+    const set = async photo => {
+      const value = String(photo);
+      toggle.setAttribute('aria-pressed', value);
+      toggle.setAttribute('aria-label', 'Show ' + (photo ? 'watercolor' : 'photograph') + ' of ' + toggle.dataset.label);
+      controls.forEach(b => b.setAttribute('aria-pressed',String((b.dataset.mode === 'photo') === photo)));
+      if (photo) {
+        picture.loading = 'eager';
+        try { await picture.decode(); } catch { return set(false); }
+      }
+      if (toggle.getAttribute('aria-pressed') === value) figure.classList.toggle('show-photo',photo);
+    };
+    toggle.onclick = () => set(toggle.getAttribute('aria-pressed') !== 'true');
+    controls.forEach(b => b.onclick = () => set(b.dataset.mode === 'photo'));
+  }
+  const topics = document.querySelectorAll('[data-pick]');
+  topics.forEach(b => b.onclick = () => {
+    topics.forEach(x => x.setAttribute('aria-pressed',String(x === b)));
+    document.querySelectorAll('[data-topic]').forEach(a => {
+      a.hidden = b.dataset.pick !== '0' && b.dataset.pick !== a.dataset.topic;
+    });
+  });
+  let collection = [], position = 0, touch = null;
+  function frame(index) {
+    position = (index + collection.length) % collection.length;
+    const image = collection[position];
+    $('folio-image').src = image.href;
+    $('folio-image').alt = image.dataset.caption;
+    $('folio-caption').textContent = image.dataset.caption;
+    $('folio-index').textContent = collection.length > 1 ? (position + 1) + ' / ' + collection.length : '';
+    viewer.querySelectorAll('[data-next],[data-prev]').forEach(b => b.hidden = collection.length === 1);
+  }
+  const albums = Array.from(document.querySelectorAll('[data-album]'));
+  albums.forEach(a => a.onclick = e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    collection = albums.filter(n => n.dataset.album === a.dataset.album && !n.hidden && n.getClientRects().length);
+    frame(collection.indexOf(a));
+    viewer.showModal();
+  });
+  viewer.querySelector('[data-next]').onclick = () => frame(position+1);
+  viewer.querySelector('[data-prev]').onclick = () => frame(position-1);
+  viewer.addEventListener('keydown',e => {
+    if (e.key === 'ArrowLeft') frame(position-1);
+    if (e.key === 'ArrowRight') frame(position+1);
+  });
+  viewer.addEventListener('touchstart',e => touch = e.touches.length === 1 ? e.touches[0].clientX : null,{passive:true});
+  viewer.addEventListener('touchend',e => {
+    if (touch === null) return;
+    const dx = e.changedTouches[0].clientX - touch;
+    if (Math.abs(dx) > 50) frame(position + (dx < 0 ? 1 : -1));
+    touch = null;
+  },{passive:true});
+  if ($('query')) {
+    const input = $('query'), results = $('results');
+    input.value = new URLSearchParams(location.search).get('q') || '';
+    const plain = str => str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    fetch('/watercolor/pages.json').then(r=>r.json()).then(pages => {
+      function display() {
+        const term = plain(input.value.trim());
+        const matches = pages.filter(([,t,v]) => term.split(/\s+/).every(w => plain(t+' '+v).includes(w)));
+        matches.sort((a,b) => Number(plain(b[1]).includes(term))-Number(plain(a[1]).includes(term)));
+        $('results-count').textContent = matches.length ? matches.length + (matches.length === 1 ? ' page' : ' pages') : 'No matches. Try a place or activity.';
+        results.replaceChildren(...matches.map(([url,title]) => {
+          const a = document.createElement('a');
+          a.textContent = title;
+          a.href = url;
+          return a;
+        }));
+      }
+      display();
+      input.addEventListener('input', display);
+    }).catch(()=>$('results-count').textContent = 'Search is unavailable. Please use the menu.');
+  }
+})();

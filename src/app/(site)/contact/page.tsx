@@ -37,7 +37,7 @@ export default function Contact() {
         <p className="mt-8 text-sm">
           Planning a group weekend?{" "}
           <Link
-            href="/booking-request?unit=book-the-farm"
+            href="/inquire?unit=book-the-farm"
             className="underline underline-offset-4"
           >
             Tell us about your dates and group.

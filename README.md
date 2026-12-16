@@ -16,15 +16,15 @@ A modern Next.js website for Pine Valley Airbnb vacation rentals near Dillard Mi
 
 ## Project Status
 
-Replacing the Squarespace site at dillardmill.com.
+The guest site on app.dillardmill.com opens with the watercolor property map. The primary domain and store still use Squarespace.
+
+- [Watercolor guest pages, tours, sources and editing instructions](docs/watercolor/README.md)
 
 - How booking, calendars, admin and setup work: [`docs/BOOKING-ENGINE.md`](docs/BOOKING-ENGINE.md)
-- Guest-facing design and imported content: [`docs/GUEST-EXPERIENCE.md`](docs/GUEST-EXPERIENCE.md)
+- Previous guest experience and integration history in [`docs/GUEST-EXPERIENCE.md`](docs/GUEST-EXPERIENCE.md)
 - Decisions and launch status: [`docs/MIGRATION-AUDIT.md`](docs/MIGRATION-AUDIT.md)
 
-Content (descriptions, photos, journal posts) lives in `src/lib/content/` and
-`public/images/`. Business data (stays, prices, taxes, policies) is edited in
-`/admin`.
+Illustrated pages and media live in `src/lib/watercolor/` and `public/watercolor/`. The booking engine uses `src/lib/content/`, `public/images/`, and business data managed in `/admin`.
 
 ## Getting Started
 
