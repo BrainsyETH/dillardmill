@@ -126,9 +126,14 @@ export function UnitDetail({
           )}
         </p>
       </div>
-      <GalleryGrid images={unitPhotos(unit)} compact />
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] gap-10 xl:gap-20 mt-10 lg:mt-14">
+      {/* On wide screens the request panel starts beside the photographs, so
+          the price and dates are on the first screen. On a phone the order is
+          unchanged: photographs, the stay, then the panel. */}
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] gap-10 xl:gap-16">
         <div>
+          <div className="mb-10 lg:mb-14">
+            <GalleryGrid images={unitPhotos(unit)} compact />
+          </div>
           <h2 className="section-title mb-6">
             {farm ? "A weekend with everyone." : "Settle in."}
           </h2>
@@ -207,7 +212,7 @@ export function UnitDetail({
             </p>
           )}
         </div>
-        <aside id="stay-request" ref={panel} className="scroll-mt-28 min-w-0">
+        <aside id="stay-request" ref={panel} className="scroll-mt-28 min-w-0 lg:self-start">
           <Suspense fallback={<p>Loading request form…</p>}>
             <RequestPanel unit={unit} canInquire={canInquire} responseHours={responseHours} />
           </Suspense>
@@ -218,14 +223,34 @@ export function UnitDetail({
           ← Browse all stays
         </Link>
       </div>
+      {/* Shown at every width once the panel is out of view. It scrolls back
+          to the panel without changing the address, which belongs to the
+          request's current step. */}
       {!panelVisible && (
-        <div className="fixed bottom-0 inset-x-0 z-30 bg-brand-cream border-t border-brand-sand p-3 flex justify-between items-center gap-4 lg:hidden shadow-sm">
-          <span className="text-sm pl-2">{unit.name}</span>
-          <a href="#stay-request" className="btn btn-primary shrink-0">
-            {unit.directBookingEnabled === false
-              ? "Ask about dates"
-              : "Check dates"}
-          </a>
+        <div className="fixed bottom-0 inset-x-0 z-30 bg-brand-cream border-t border-brand-sand shadow-sm">
+          <div className="page-shell py-3 flex justify-between items-center gap-4">
+            <span className="text-sm">
+              {unit.name}
+              {unit.directBookingEnabled !== false && unit.basePrice > 0 && (
+                <span className="text-brand-stone">
+                  {" "}
+                  · From ${unit.basePrice.toLocaleString("en-US")} / night
+                </span>
+              )}
+            </span>
+            <a
+              href="#stay-request"
+              className="btn btn-primary shrink-0"
+              onClick={(e) => {
+                e.preventDefault();
+                panel.current?.scrollIntoView({ block: "start" });
+              }}
+            >
+              {unit.directBookingEnabled === false
+                ? "Ask about dates"
+                : "Check dates"}
+            </a>
+          </div>
         </div>
       )}
     </div>

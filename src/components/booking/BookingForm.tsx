@@ -8,7 +8,7 @@ import { GuestSelector } from "./GuestSelector";
 import { SquarePayment, type CardHandle } from "./SquarePayment";
 import type { Quote } from "@/lib/booking/pricing";
 import type { GuestPolicies } from "@/lib/booking/service";
-import { isIsoDate } from "@/lib/booking/dates";
+import { isIsoDate, todayAtProperty } from "@/lib/booking/dates";
 
 interface BookingFormProps {
   unit: {
@@ -47,6 +47,49 @@ const pretty = (iso: string) => {
 };
 
 type Step = "dates" | "details" | "payment";
+
+// Each step has its own address, so the browser's Back and Forward buttons
+// move between steps and a reload returns to the same one.
+const STEP_HASH: Record<Step, string> = {
+  dates: "#stay-request",
+  details: "#stay-details",
+  payment: "#stay-review",
+};
+// Any other fragment (a skip link, say) is not about the request: null.
+const stepFromHash = (hash: string): Step | null =>
+  hash === STEP_HASH.details
+    ? "details"
+    : hash === STEP_HASH.payment
+      ? "payment"
+      : hash === "" || hash === STEP_HASH.dates
+        ? "dates"
+        : null;
+
+// What the guest has entered so far, kept for this browser tab only so a
+// reload or a trip to another page does not wipe it. Card details are never
+// stored: they stay inside Square's own form.
+interface Draft {
+  from: string;
+  checkIn?: string;
+  checkOut?: string;
+  guests: number;
+  pets: number;
+  guestName: string;
+  guestEmail: string;
+  guestPhone: string;
+  message: string;
+  accepted: boolean;
+}
+function readDraft(key: string): Partial<Draft> {
+  try {
+    const value = JSON.parse(window.sessionStorage.getItem(key) || "{}");
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}
+const text = (value: unknown, max: number) =>
+  typeof value === "string" ? value.slice(0, max) : "";
 
 export function BookingForm({
   unit,
@@ -96,6 +139,37 @@ export function BookingForm({
   // Set when Continue or Send is pressed too early, so the reason can be shown.
   const [tried, setTried] = useState<Step | null>(null);
   const fieldId = useId();
+
+  const goToStep = useCallback((next: Step, how: "push" | "replace") => {
+    if (stepFromHash(window.location.hash) !== next) {
+      if (how === "push") window.history.pushState(null, "", STEP_HASH[next]);
+      else
+        window.history.replaceState(window.history.state, "", STEP_HASH[next]);
+    }
+    // Returning to a later step opens it at the top, like arriving on it.
+    // The first entry keeps the browser's own scroll memory for the page.
+    window.history.scrollRestoration = next === "dates" ? "auto" : "manual";
+    setStep(next);
+  }, []);
+  // The in-form Back button retraces the history entry Continue added, so the
+  // browser's own Back button and this one always agree.
+  const goBack = (previous: Step) => {
+    if (step !== "dates" && stepFromHash(window.location.hash) === step)
+      window.history.back();
+    else setStep(previous);
+  };
+  useEffect(() => {
+    const sync = () => {
+      const target = stepFromHash(window.location.hash);
+      if (target) setStep(target);
+    };
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
+    };
+  }, []);
   const [calendarKey, setCalendarKey] = useState(0);
 
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -117,6 +191,96 @@ export function BookingForm({
   const [error, setError] = useState<string | null>(null);
   // One idempotency key per attempt so a double-click can't authorize twice.
   const attemptKey = useRef<string>("");
+
+  const draftKey = `pv-booking-draft:${slug}`;
+  const [restored, setRestored] = useState(false);
+  const linkedDates = isIsoDate(initialCheckIn);
+  const maxGuests = unit.maxGuests || 1;
+  // Runs once in the browser: the server cannot see this tab's saved draft.
+  useEffect(() => {
+    const draft = readDraft(draftKey);
+    // A draft saved on this exact address is a reload or a return visit, so it
+    // wins. Arriving from a new search keeps that search's dates and group.
+    if (draft.from === window.location.search || !linkedDates) {
+      const savedCheckIn =
+        isIsoDate(draft.checkIn) && draft.checkIn >= todayAtProperty()
+          ? draft.checkIn
+          : undefined;
+      if (savedCheckIn || draft.from !== undefined) {
+        setCheckIn(savedCheckIn);
+        setCheckOut(
+          savedCheckIn &&
+            isIsoDate(draft.checkOut) &&
+            draft.checkOut > savedCheckIn
+            ? draft.checkOut
+            : undefined,
+        );
+      }
+      const savedGuests = Number(draft.guests);
+      if (
+        Number.isInteger(savedGuests) &&
+        savedGuests >= 1 &&
+        savedGuests <= maxGuests
+      )
+        setGuests(savedGuests);
+      const savedPets = Number(draft.pets);
+      if (Number.isInteger(savedPets) && savedPets >= 0 && savedPets <= maxPets)
+        setPets(savedPets);
+    }
+    setGuestName(text(draft.guestName, 200));
+    setGuestEmail(text(draft.guestEmail, 320));
+    setGuestPhone(text(draft.guestPhone, 40));
+    setMessage(text(draft.message, 2000));
+    setAccepted(draft.accepted === true);
+    const start = stepFromHash(window.location.hash) ?? "dates";
+    if (start !== "dates") window.history.scrollRestoration = "manual";
+    setStep(start);
+    setRestored(true);
+  }, [draftKey, linkedDates, maxGuests, maxPets]);
+  useEffect(() => {
+    if (!restored) return;
+    const draft: Draft = {
+      from: window.location.search,
+      checkIn,
+      checkOut,
+      guests,
+      pets,
+      guestName,
+      guestEmail,
+      guestPhone,
+      message,
+      accepted,
+    };
+    try {
+      window.sessionStorage.setItem(draftKey, JSON.stringify(draft));
+    } catch {
+      // Private browsing or a full store: the form still works without it.
+    }
+  }, [
+    restored,
+    draftKey,
+    checkIn,
+    checkOut,
+    guests,
+    pets,
+    guestName,
+    guestEmail,
+    guestPhone,
+    message,
+    accepted,
+  ]);
+  // A later step with no dates or no price has nothing to show: a shared link,
+  // a finished request, or dates that were taken meanwhile. Start at the dates.
+  const stranded =
+    restored &&
+    step !== "dates" &&
+    (!checkIn ||
+      !checkOut ||
+      quoteState === "error" ||
+      quoteState === "unavailable");
+  useEffect(() => {
+    if (stranded) goToStep("dates", "replace");
+  }, [stranded, goToStep]);
 
   const onDatesChange = useCallback(
     (ci: string | undefined, co: string | undefined) => {
@@ -267,6 +431,11 @@ export function BookingForm({
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
+        try {
+          window.sessionStorage.removeItem(draftKey);
+        } catch {
+          // Nothing saved, nothing to clear.
+        }
         router.push(
           `/booking/confirmation/${encodeURIComponent(data.confirmationCode)}`,
         );
@@ -282,7 +451,7 @@ export function BookingForm({
         setCheckIn(undefined);
         setCheckOut(undefined);
         setCalendarKey((k) => k + 1);
-        setStep("dates");
+        goToStep("dates", "replace");
       } else {
         setError(
           data.error ?? "Something went wrong. Your card was not charged.",
@@ -453,7 +622,7 @@ export function BookingForm({
                 if (!checkIn || !checkOut) return setTried("dates");
                 setError(null);
                 setTried(null);
-                setStep("details");
+                goToStep("details", "push");
               }}
               className="btn btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -467,6 +636,10 @@ export function BookingForm({
           </div>
         )}
 
+        {step !== "dates" && !quote && (
+          <p className="text-sm text-brand-stone">Loading your request…</p>
+        )}
+
         {step === "details" && quote && (
           <form
             className="space-y-4"
@@ -475,7 +648,7 @@ export function BookingForm({
               e.preventDefault();
               if (!firstDetailError) {
                 setTried(null);
-                return setStep("payment");
+                return goToStep("payment", "push");
               }
               // Say what is missing under each field and go to the first one.
               setTried("details");
@@ -561,7 +734,7 @@ export function BookingForm({
             <div className="flex gap-3">
               <button
                 type="button"
-                onClick={() => setStep("dates")}
+                onClick={() => goBack("dates")}
                 className="btn btn-outline flex-1"
               >
                 Back
@@ -597,7 +770,7 @@ export function BookingForm({
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => setStep("details")}
+                onClick={() => goBack("details")}
                 className="btn btn-outline flex-1"
               >
                 Back
