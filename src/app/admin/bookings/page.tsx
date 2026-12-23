@@ -4,6 +4,8 @@ import { expireRequests } from "@/lib/booking/service";
 import { formatCents } from "@/lib/booking/pricing";
 import { BookingActions } from "@/components/admin/BookingActions";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { formatStay } from "@/lib/booking/dates";
+import { timeLeft } from "@/lib/admin/format";
 
 export const metadata = { title: "Bookings | Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -31,15 +33,6 @@ const day = (d: string | Date) => {
     timeZone: "UTC",
   });
 };
-
-function timeLeft(expires: string | null) {
-  if (!expires) return null;
-  const ms = new Date(expires).getTime() - Date.now();
-  if (ms <= 0) return "expiring now";
-  const h = Math.floor(ms / 3600_000);
-  const m = Math.floor((ms % 3600_000) / 60_000);
-  return `${h}h ${m}m left to respond`;
-}
 
 function BookingCard({ b, focus }: { b: BookingRow; focus: boolean }) {
   const q = b.quote;
@@ -115,8 +108,8 @@ function BookingCard({ b, focus }: { b: BookingRow; focus: boolean }) {
       </p>
       {b.booking_status === "requested" && (
         <p className="text-sm">
-          <strong>{timeLeft(b.expires_at)}.</strong> Check these dates on the
-          other platforms listing this stay before approving.
+          <strong>{timeLeft(b.expires_at)} left to respond.</strong> Check these
+          dates on the other platforms listing this stay before approving.
         </p>
       )}
       {b.decision_note && (
@@ -126,6 +119,9 @@ function BookingCard({ b, focus }: { b: BookingRow; focus: boolean }) {
         id={b.id}
         status={b.booking_status}
         refundableCents={b.total_amount - b.refunded_amount}
+        guestName={b.guest_name}
+        total={formatCents(b.total_amount)}
+        stay={`${b.unit_name}, ${formatStay(b.check_in, b.check_out)}`}
       />
     </article>
   );

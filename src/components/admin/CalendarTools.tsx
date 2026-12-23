@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-async function call(url: string, method: string, body?: unknown) {
+export async function call(url: string, method: string, body?: unknown) {
   const res = await fetch(url, {
     method,
     headers: { "Content-Type": "application/json" },

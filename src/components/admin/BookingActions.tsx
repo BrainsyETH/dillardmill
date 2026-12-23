@@ -2,11 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatStay } from "@/lib/booking/dates";
 
 interface Props {
   id: string;
   status: string;
   refundableCents: number;
+  guestName: string;
+  /** Formatted booking total, e.g. "$377.04". */
+  total: string;
+  /** "Cozy Cottage, Thu, Dec 24 → Sun, Dec 27 (3 nights)" */
+  stay: string;
 }
 
 interface BlockForReview {
@@ -18,9 +24,16 @@ interface BlockForReview {
   summary: string | null;
 }
 
-type Mode = "idle" | "decline" | "cancel";
+type Mode = "idle" | "approve" | "decline" | "cancel" | "confirm-cancel";
 
-export function BookingActions({ id, status, refundableCents }: Props) {
+export function BookingActions({
+  id,
+  status,
+  refundableCents,
+  guestName,
+  total,
+  stay,
+}: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +63,8 @@ export function BookingActions({ id, status, refundableCents }: Props) {
           setBlocks(data.blocks ?? []);
           setBlocksConfirmed(false);
         }
+        // Back to the buttons, where the new check box and message appear.
+        setMode((m) => (m === "approve" ? "idle" : m));
         throw new Error(data.error || "Action failed");
       }
       setMode("idle");
@@ -89,7 +104,8 @@ export function BookingActions({ id, status, refundableCents }: Props) {
             <ul className="space-y-1">
               {blocks.map((b) => (
                 <li key={b.key}>
-                  <strong>{b.stay}</strong> — {b.platform}: {b.start} → {b.end}
+                  <strong>{b.stay}</strong> — {b.platform}:{" "}
+                  {formatStay(b.start, b.end)}
                   {b.summary ? (
                     <span className="text-brand-stone"> ({b.summary})</span>
                   ) : null}
@@ -130,12 +146,12 @@ export function BookingActions({ id, status, refundableCents }: Props) {
             <button
               disabled={busy || needsBlockConfirmation || needsHandCheck}
               onClick={() => {
-                if (confirm("Approve this request and charge the card?"))
-                  approve();
+                setError(null);
+                setMode("approve");
               }}
               className="btn btn-primary"
             >
-              {busy ? "Working…" : "Approve & charge"}
+              {calendarDown ? "Approve anyway" : "Approve & charge"}
             </button>
             <button
               disabled={busy}
@@ -145,12 +161,46 @@ export function BookingActions({ id, status, refundableCents }: Props) {
               Decline
             </button>
           </div>
+        ) : mode === "approve" ? (
+          <div
+            role="group"
+            aria-label="Confirm approval"
+            className="border border-brand-forest bg-white p-4 space-y-3"
+          >
+            <p>
+              Charge <strong>{total}</strong> to <strong>{guestName}</strong>{" "}
+              and confirm {stay}?
+            </p>
+            {calendarDown && (
+              <p className="text-sm text-brand-stone">
+                The calendars that could not be refreshed are not re-checked;
+                this goes on your hand check.
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button
+                disabled={busy}
+                onClick={approve}
+                className="btn btn-primary"
+              >
+                {busy ? "Charging…" : `Charge ${total} and confirm`}
+              </button>
+              <button
+                disabled={busy}
+                onClick={() => setMode("idle")}
+                className="text-link min-h-11"
+              >
+                Not yet
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="space-y-2">
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Optional message to the guest"
+              aria-label="Optional message to the guest"
               className="field"
               rows={2}
             />
@@ -179,12 +229,67 @@ export function BookingActions({ id, status, refundableCents }: Props) {
   }
 
   if (status === "confirmed") {
+    const refundCents = Math.round(Number(refund) * 100);
+    const refundOk =
+      refund.trim() !== "" &&
+      Number.isFinite(refundCents) &&
+      refundCents >= 0 &&
+      refundCents <= refundableCents;
+    const refundText = `$${(refundCents / 100).toFixed(2)}`;
     return (
       <div className="space-y-3">
         {mode === "idle" ? (
           <button onClick={() => setMode("cancel")} className="btn btn-outline">
             Cancel booking…
           </button>
+        ) : mode === "confirm-cancel" ? (
+          <div
+            role="group"
+            aria-label="Confirm cancellation"
+            className="border border-red-200 bg-white p-4 space-y-3"
+          >
+            <p>
+              Cancel the booking for <strong>{guestName}</strong>
+              {refundCents > 0 ? (
+                <>
+                  {" "}
+                  and refund <strong>{refundText}</strong>
+                </>
+              ) : (
+                <>
+                  {" "}
+                  with <strong>no refund</strong>
+                </>
+              )}
+              ? This opens the dates again and emails the guest.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button
+                disabled={busy}
+                onClick={() =>
+                  act({
+                    action: "cancel",
+                    refundCents,
+                    note: note || undefined,
+                  })
+                }
+                className="btn btn-primary"
+              >
+                {busy
+                  ? "Working…"
+                  : refundCents > 0
+                    ? `Cancel and refund ${refundText}`
+                    : "Cancel with no refund"}
+              </button>
+              <button
+                disabled={busy}
+                onClick={() => setMode("cancel")}
+                className="text-link min-h-11"
+              >
+                Back
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="space-y-3">
             <label className="block text-sm">
@@ -195,11 +300,13 @@ export function BookingActions({ id, status, refundableCents }: Props) {
                 <span className="text-brand-stone">$</span>
                 <input
                   type="number"
+                  inputMode="decimal"
                   min={0}
                   step="0.01"
                   max={refundableCents / 100}
                   value={refund}
                   onChange={(e) => setRefund(e.target.value)}
+                  aria-invalid={!refundOk}
                   className="field max-w-[10rem]"
                 />
               </span>
@@ -208,34 +315,30 @@ export function BookingActions({ id, status, refundableCents }: Props) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Optional message to the guest"
+              aria-label="Optional message to the guest"
               className="field"
               rows={2}
             />
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <button
-                disabled={busy}
                 onClick={() => {
-                  const cents = Math.round(Number(refund) * 100);
-                  if (
-                    confirm(
-                      `Cancel and refund $${(cents / 100).toFixed(2)}? This frees the dates.`,
-                    )
-                  ) {
-                    act({
-                      action: "cancel",
-                      refundCents: cents,
-                      note: note || undefined,
-                    });
-                  }
+                  if (!refundOk)
+                    return setError(
+                      `Enter a refund between $0 and $${(refundableCents / 100).toFixed(2)}.`,
+                    );
+                  setError(null);
+                  setMode("confirm-cancel");
                 }}
                 className="btn btn-primary"
               >
-                {busy ? "Working…" : "Cancel & refund"}
+                Cancel &amp; refund…
               </button>
               <button
-                disabled={busy}
-                onClick={() => setMode("idle")}
-                className="text-link text-sm"
+                onClick={() => {
+                  setError(null);
+                  setMode("idle");
+                }}
+                className="text-link min-h-11"
               >
                 Back
               </button>

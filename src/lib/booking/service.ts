@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 import { quoteStay, type Quote } from "./pricing";
-import { todayAtProperty } from "./dates";
+import { formatStay, todayAtProperty } from "./dates";
 import { getBookableUnit, getBookingSettings } from "./units";
 import { getInventoryUnits } from "./inventory";
 import {
@@ -82,6 +82,14 @@ export type ServiceResult<T> =
       quote?: Quote;
       blocks?: BlockForReview[];
     };
+
+/** "Airbnb and Hipcamp" from ["airbnb", "hipcamp", "airbnb"]. */
+function platformNames(sources: string[]) {
+  const names = [...new Set(sources)].map((s) => PLATFORM[s] ?? s);
+  return names.length > 1
+    ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+    : (names[0] ?? "");
+}
 
 const PLATFORM: Record<string, string> = {
   airbnb: "Airbnb",
@@ -174,10 +182,10 @@ export async function requestBooking(
     .map((r) => r.source);
   const syncNote =
     syncResults.length === 0
-      ? "No external calendars are configured for this unit — check Airbnb manually."
+      ? "No calendar links are connected for this stay, so nothing was checked automatically."
       : failedSyncs.length
-        ? `Warning: could not refresh ${failedSyncs.join(", ")} calendar just now — check it manually before approving.`
-        : `Calendars (${syncResults.map((r) => r.source).join(", ")}) were refreshed at request time and showed these dates open.`;
+        ? `Warning: could not refresh ${platformNames(failedSyncs)} just now. Check ${failedSyncs.length > 1 ? "those calendars" : "that calendar"} by hand before approving.`
+        : `The ${platformNames(syncResults.map((r) => r.source))} ${new Set(syncResults.map((r) => r.source)).size > 1 ? "calendars were" : "calendar was"} refreshed when the request arrived and showed these dates open.`;
 
   if (
     !(await isRangeFree(
@@ -340,7 +348,7 @@ export async function approveBooking(
     booking.id,
   );
   const describe = (r: (typeof overlapping)[number]) =>
-    `${stayName.get(r.unitId) ?? "Another stay"} — ${PLATFORM[r.source] ?? r.source}${r.kind === "reservation" ? " reservation" : ""}, ${r.start} → ${r.end}`;
+    `${stayName.get(r.unitId) ?? "Another stay"} — ${PLATFORM[r.source] ?? r.source}${r.kind === "reservation" ? " reservation" : ""}, ${formatStay(r.start, r.end)}`;
 
   // Reservations, website bookings and admin blocks are always conflicts.
   const hard = overlapping.filter((r) => r.kind !== "block");

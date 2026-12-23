@@ -178,7 +178,9 @@ decision notes in `MIGRATION-AUDIT.md`.
 8. **Scheduled job:** set `CRON_SECRET`; on Vercel Pro change the schedule in
    `vercel.json` to `*/15 * * * *` (or keep the daily Vercel job and add
    repository secrets `SITE_URL` and `CRON_SECRET` for the GitHub Actions
-   schedule). It imports connected calendars and expires unanswered requests.
+   schedule). It imports connected calendars, expires unanswered requests, and
+   emails you one reminder when a request has six hours or less left (needs
+   migration 005; only as prompt as this schedule).
 9. **Backups:** booking and payment records live in Neon; confirm the plan's
    restore window or add a scheduled `pg_dump` to storage you control.
 10. **End-to-end test in sandbox:** request → approve → cancel with refund;

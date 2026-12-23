@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import type { BookingRow } from "@/lib/db/bookings";
 import { formatCents } from "@/lib/booking/pricing";
 import type { GuestMessageInput } from "@/lib/inquiries";
+import { formatDay } from "@/lib/booking/dates";
 
 let resendClient: Resend | null = null;
 
@@ -38,6 +39,22 @@ function prettyDate(iso: string) {
     timeZone: "UTC",
   });
 }
+
+/** "Thu, Dec 24, 5:48 PM Central" */
+function deadline(expires: string | null) {
+  if (!expires) return "the deadline";
+  return `${new Date(expires).toLocaleString("en-US", {
+    timeZone: "America/Chicago",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  })} Central`;
+}
+
+const reviewLink = (b: BookingRow) =>
+  `${SITE()}/admin/bookings?focus=${encodeURIComponent(b.id)}`;
 
 function stayTable(b: BookingRow) {
   const rows: [string, string][] = [
@@ -127,17 +144,34 @@ export function sendRequestReceived(b: BookingRow, responseHours: number) {
 export function sendOwnerNewRequest(b: BookingRow, syncNote: string) {
   return send(
     ADMIN(),
-    `Action needed: booking request for ${b.unit_name} (${b.check_in} → ${b.check_out})`,
+    `Action needed: booking request for ${b.unit_name} (${formatDay(b.check_in)} → ${formatDay(b.check_out)})`,
     layout(
       "New booking request",
       `<p><strong>${escapeHtml(b.guest_name)}</strong> · ${escapeHtml(b.guest_email)} · ${escapeHtml(b.guest_phone ?? "")}</p>
        ${stayTable(b)}
        ${b.special_requests ? `<p><em>Message:</em> ${escapeHtml(b.special_requests)}</p>` : ""}
        <p style="color:#9C5A3C">${escapeHtml(syncNote)}</p>
-       <p>Check the Airbnb calendar for these dates, then approve or decline before
-       ${b.expires_at ? escapeHtml(new Date(b.expires_at).toLocaleString("en-US", { timeZone: "America/Chicago" })) : "the deadline"} (Central).
+       <p>Check the other platforms that list this stay for these dates, then approve or decline before
+       <strong>${escapeHtml(deadline(b.expires_at))}</strong>.
        After that the request is declined automatically and the card hold released.</p>
-       <p><a href="${SITE()}/admin/bookings?focus=${encodeURIComponent(b.id)}">Review in admin →</a></p>`,
+       <p><a href="${reviewLink(b)}">Review in admin →</a></p>`,
+    ),
+    b.guest_email,
+  );
+}
+
+/** Sent once, when a request is still unanswered close to its deadline. */
+export function sendOwnerRequestReminder(b: BookingRow, timeLeft: string) {
+  return send(
+    ADMIN(),
+    `Reminder: ${timeLeft} left to answer ${b.guest_name}'s request for ${b.unit_name}`,
+    layout(
+      "A booking request is about to expire",
+      `<p><strong>${escapeHtml(b.guest_name)}</strong> is still waiting for an answer. If nothing happens by
+       <strong>${escapeHtml(deadline(b.expires_at))}</strong>, the request is declined automatically,
+       the card hold is released and the guest is told it expired.</p>
+       ${stayTable(b)}
+       <p><a href="${reviewLink(b)}">Approve or decline →</a></p>`,
     ),
     b.guest_email,
   );

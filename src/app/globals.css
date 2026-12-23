@@ -372,3 +372,123 @@
   color: var(--color-cream);
   text-decoration-thickness: 2px;
 }
+
+/* Owner calendar: one row per stay, one column per night. */
+.board {
+  --board-name: 5.75rem;
+  scroll-padding-left: var(--board-name);
+}
+@media (min-width: 640px) {
+  .board {
+    --board-name: 9rem;
+  }
+}
+.board-grid {
+  display: grid;
+  width: max-content;
+  grid-auto-rows: 2.75rem;
+}
+.board-corner,
+.board-name {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  grid-column: 1;
+  background: #fff;
+  border-right: 1px solid var(--color-sand);
+}
+.board-name {
+  display: flex;
+  align-items: center;
+  padding: 0 0.6rem;
+  font-size: 0.875rem;
+  line-height: 1.15;
+  border-top: 1px solid var(--color-sand);
+}
+.board-month {
+  border-left: 1px solid var(--color-sand);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+}
+.board-month > span {
+  position: sticky;
+  left: calc(var(--board-name) + 0.5rem);
+  padding: 0 0.5rem;
+  white-space: nowrap;
+}
+.board-day {
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  padding-top: 0.35rem;
+  color: var(--color-stone);
+  border-left: 1px solid color-mix(in srgb, var(--color-sand) 55%, transparent);
+}
+.board-today {
+  color: var(--color-charcoal);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--color-copper);
+}
+.board-cell {
+  border-top: 1px solid var(--color-sand);
+  border-left: 1px solid color-mix(in srgb, var(--color-sand) 55%, transparent);
+}
+.board-weekend {
+  background: color-mix(in srgb, var(--color-sand) 38%, #fff);
+}
+button.board-cell {
+  cursor: pointer;
+}
+button.board-cell:hover {
+  background: color-mix(in srgb, var(--color-sage) 30%, #fff);
+}
+.board-picked,
+button.board-picked:hover {
+  background: color-mix(in srgb, var(--color-copper) 28%, #fff);
+  box-shadow: inset 0 0 0 2px var(--color-copper);
+}
+.board button:focus-visible {
+  outline: 2px solid var(--color-charcoal);
+  outline-offset: -2px;
+}
+.board-bar {
+  z-index: 1;
+  margin: 0.4rem 2px;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  line-height: 1;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  /* Keeps the tap area the full row height while the bar stays slim. */
+  background-clip: padding-box;
+}
+.board-bar > span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.board-bar-open {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-charcoal);
+  z-index: 2;
+}
+.board-striped {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    rgb(255 255 255 / 0.38) 5px 8px
+  );
+}
+.board-shared {
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--color-stone) 38%, transparent) 5px 6px
+  );
+  border: 1px solid color-mix(in srgb, var(--color-stone) 45%, transparent);
+}

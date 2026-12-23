@@ -67,6 +67,7 @@ export interface BookingRow {
   decision_note: string | null;
   refund_id: string | null;
   refunded_amount: number;
+  reminder_sent_at?: string | null;
 }
 
 /** Normalize a raw row: DATE columns as 'YYYY-MM-DD', counters as numbers. */
@@ -229,6 +230,27 @@ export async function listExpiredRequests() {
     WHERE booking_status = 'requested' AND expires_at < now()
   `;
   return rows(result);
+}
+
+/**
+ * Requests close to their deadline that the owner has not been reminded
+ * about: the last `hours`, or the last half of a shorter window. Marks them
+ * as reminded in the same statement, so overlapping runs send one email.
+ */
+export async function claimRequestsNeedingReminder(hours = 6) {
+  const result = await sql`
+    UPDATE bookings SET reminder_sent_at = now()
+    WHERE booking_status = 'requested' AND reminder_sent_at IS NULL
+      AND expires_at > now()
+      AND expires_at - now() <= LEAST(make_interval(hours => ${hours}), (expires_at - created_at) / 2)
+    RETURNING *
+  `;
+  return rows(result);
+}
+
+/** The reminder email did not go out; let the next run try again. */
+export async function releaseReminderClaim(id: string) {
+  await sql`UPDATE bookings SET reminder_sent_at = NULL WHERE id = ${id} AND booking_status = 'requested'`;
 }
 
 /** Holds abandoned mid-authorization (browser closed, function timeout). */
