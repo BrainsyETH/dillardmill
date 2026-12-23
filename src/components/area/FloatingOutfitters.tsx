@@ -16,7 +16,7 @@ function Tag({ tag }: { tag: OutfitterTag }) {
       : 'bg-brand-sand text-brand-copper-dark';
   return (
     <span
-      className={`rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${styles}`}
+      className={`rounded px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${styles}`}
     >
       {tag.label}
     </span>
@@ -25,6 +25,9 @@ function Tag({ tag }: { tag: OutfitterTag }) {
 
 function OutfitterCard({ outfitter }: { outfitter: Outfitter }) {
   const contact = outfitter.phone ?? outfitter.email;
+  const contactHref = outfitter.phone
+    ? `tel:${outfitter.phone.replace(/\D/g, '')}`
+    : `mailto:${outfitter.email}`;
 
   return (
     <div className="grid grid-cols-1 gap-3 rounded-lg border border-brand-sand bg-white p-3.5 transition-colors hover:border-brand-forest hover:shadow-sm sm:grid-cols-[1fr_auto]">
@@ -35,17 +38,24 @@ function OutfitterCard({ outfitter }: { outfitter: Outfitter }) {
             <Tag key={tag.label} tag={tag} />
           ))}
         </div>
-        <div className="mt-1 text-xs text-brand-stone">
+        <div className="mt-1 text-sm text-brand-stone">
           {outfitter.address}
-          {contact ? ` · ${contact}` : ''}
+          {contact && (
+            <>
+              {' · '}
+              <a className="inline-block py-2 -my-2 underline underline-offset-2" href={contactHref}>
+                {contact}
+              </a>
+            </>
+          )}
         </div>
-        <div className="mt-1 text-[11px] leading-relaxed text-brand-copper-dark">
+        <div className="mt-1 text-sm leading-relaxed text-brand-copper-dark">
           {outfitter.services}
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5 sm:min-w-[130px]">
-        <span className="self-start rounded-full bg-brand-sage/15 px-2.5 py-1 text-center text-[11px] font-semibold whitespace-nowrap text-brand-forest sm:self-stretch">
+        <span className="self-start rounded-full bg-brand-sage/15 px-2.5 py-1 text-center text-[13px] font-semibold whitespace-nowrap text-brand-forest sm:self-stretch">
           {outfitter.driveTime}
         </span>
         <div className="flex gap-1.5">
@@ -53,16 +63,16 @@ function OutfitterCard({ outfitter }: { outfitter: Outfitter }) {
             href={buildDirectionsUrl(outfitter.destination)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex flex-1 items-center justify-center gap-1 rounded-md bg-brand-forest px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#233826]"
+            className="inline-flex flex-1 items-center justify-center gap-1 rounded-md bg-brand-forest px-3 min-h-11 text-sm font-medium text-white transition-colors hover:bg-[#233826]"
           >
-            📍 Directions
+            Directions
           </a>
           {outfitter.website && (
             <a
               href={outfitter.website}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-md border border-brand-sand px-3 py-1.5 text-[11px] font-medium text-brand-copper-dark transition-colors hover:bg-brand-sand/50"
+              className="inline-flex items-center justify-center rounded-md border border-brand-sand px-4 min-h-11 text-sm font-medium text-brand-copper-dark transition-colors hover:bg-brand-sand/50"
             >
               Site
             </a>

@@ -56,6 +56,9 @@ describe("Guest site", () => {
           for (const section of [menu, footer]) {
             expect(section, path).not.toContain('href="' + url + '"');
           }
+        } else if (url === "/thoughts" || url.startsWith("/thoughts/")) {
+          expect(menu, path).not.toContain('href="' + url + '"');
+          expect(footer, path).toContain('href="/thoughts"');
         } else {
           expect(menu, path).toContain('href="' + url + '"');
         }
@@ -63,6 +66,8 @@ describe("Guest site", () => {
       expect(menu + " " + footer, path).not.toMatch(
         /Pine Valley Gear|Hammocks for the Homeless|\bH[4F]H\b/i,
       );
+      expect(page.match(/<a\b[^>]*>Plan a stay<\/a>/)?.[0], path).toContain('href="/book-the-farm"');
+      for (const [, url] of page.matchAll(/(\/watercolor\/\S+-m\.webp) 960w/g)) assets.add(url);
       for (const [, url] of page.matchAll(/(?:src|href|action)="(\/[^"]*)"/g)) {
         const target = url.split(/[?#]/)[0];
         if (target === "/icon.png") {

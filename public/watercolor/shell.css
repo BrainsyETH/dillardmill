@@ -140,3 +140,25 @@ html:has(.guest-service #guide[open]){overflow:hidden}
   header .inquire.link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
   header .inquire.link:after{bottom:calc(50% - .76em)}
 }
+
+/* Menu: five main destinations, then the details. */
+.mainlinks a{padding:.1em 0}
+.menulists a{color:#4b5128}
+.find button{display:grid;place-items:center;min-width:44px;min-height:44px}
+.find svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+#guide .contactlinks{gap:0}
+#guide .contactlinks a{padding:10px 0}
+
+@media(max-width:760px){
+ /* Leave room for "Plan a stay" beside the centered name. */
+ .pagehead .brand span,.inside header .brand span{font-size:clamp(1.55rem,7.7vw,3.45rem)}
+ .pagehead .brand small,.inside header .brand small{font-size:clamp(.56rem,1.9vw,.75rem);letter-spacing:.2em}
+ .pagehead .inquire,.inside header .inquire{font-size:1.12rem}
+ .flowers::before,.sprig::before{background-image:url(images/stationery-m.webp)}
+ /* Links that stand alone get a finger-sized target. */
+ .textlink:not(p *,li *,.viewbar *){padding-block:10px}
+ .acts,.venue .acts{gap:6px 24px}
+ .base .contactlinks{gap:0 26px}
+ .base nav{gap:0 20px;margin-top:10px}
+ .base nav a,.base nav .textlink{padding-block:10px}
+}

@@ -4,6 +4,8 @@ import { clamp, mapFrame, mapLabel, showMapName } from "./map-layout.mjs";
 
 const $ = id => document.getElementById(id);
 const img = key => '/watercolor/images/' + key + '.webp';
+// Phones get the 960 px copy of each scene. The gallery always opens the full image.
+const scene = key => img(matchMedia('(max-width:760px)').matches ? key + '-m' : key);
 const overview=$('overview'), visit=$('visit'), contents=$('contents'), gallery=$('gallery');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 let stopped=reduce.matches, route=-1, pending=0, asPhoto=false, picture=0, wipeFrame, pan=0, limit=0, retry, ignoreClick=false;
@@ -29,7 +31,7 @@ function load(key) {
     const p=new Promise((res,rej)=>{
       photo.onload=()=>res(photo);
       photo.onerror=()=>{loaded.delete(key);rej(new Error(key));};
-      photo.src=img(key);
+      photo.src=scene(key);
     });
     loaded.set(key,p);
   }
@@ -49,6 +51,12 @@ function link(to,name,container,preview) {
 let filter='all',zoom=1,panY=0,limitY=0,layout,drag;
 const menuEntries=[];
 function matches(s){return !!s.type && (filter==='all'||filter===s.type);}
+// Previous and next follow the map's current filter, so a tour of the stays has only stays.
+function step(i,by){
+  const all=stops.filter(s=>s.type), shown=all.filter(matches);
+  const list=shown.includes(stops[i])?shown:all, at=list.indexOf(stops[i]);
+  return {stop:at<0?undefined:list[at+by],at,total:list.length};
+}
 function showMenu(){
   contents.showModal();contents.scrollTop=0;
 }
@@ -188,7 +196,7 @@ $('aerial').onclick=()=>{
   const active=!overview.classList.contains('aerial');
   contents.close();go(-1);toggleAerial(active);
 };
-for(const el of [$('places'),$('related'),document.querySelector('.brand'),$('spots'),$('next'),document.querySelector('.mapLink')]){
+for(const el of [$('places'),$('related'),document.querySelector('.brand'),$('spots'),$('previous'),$('next'),document.querySelector('.mapLink')]){
   el.addEventListener('click',e=>{
     const a=e.target.closest('a');
     if(!a||a.pathname!==location.pathname||a.target==='_blank'||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -210,7 +218,7 @@ for(const el of [$('places'),$('related'),document.querySelector('.brand'),$('sp
     go(i);
   });
 }
-$('begin').onclick=()=>go(0);
+$('begin').onclick=()=>go(stops.findIndex(matches));
 function go(i){
   const hash=i<0?'#map':'#'+stops[i].id;
   if(location.hash!==hash)history.pushState(null,'',hash);
@@ -242,23 +250,14 @@ function setupDetails(s,i){
     facts.append(info);
   }
   function action(url,word){
-    const a=document.createElement('a');a.textContent=word;a.className='link';a.href=url;
+    const a=document.createElement('a');a.textContent=word;a.className=related.children.length||!s.type?'link':'outline';a.href=url;
     if(url.startsWith('https:')){a.target='_blank';a.rel='noopener';}
     related.append(a);
   }
-  if(s.listing)action(new URL(s.listing).pathname,s.id==='mill'?'About the mill':'View listing');
+  if(s.listing)action(new URL(s.listing).pathname,s.id==='mill'?'About the mill':'View stay');
   if(s.airbnb)action(s.airbnb,'Airbnb');
-  if(s.bath==='shared-barn')action('#showers','Hippy Showers');
-  if(s.group)action('#'+s.group,s.group==='cabins'?'Both cabins':'All four trailers');
   if(!s.type)for(const unit of places.filter(u=>u.group===s.id))action('#'+unit.id,unit.name);
-  if(s.id==='courtyard')action('#store','General Store');
-  if(s.id==='store')action('#courtyard','View the courtyard');
-  if(s.id==='showers')action('#barn','The Barn');
-  if(s.id==='barn'){
-    action('/book-the-farm#barn-details','Weddings at the barn');
-    action('/booking-request','Rates');
-    action('#showers','Hippy Showers');
-  }
+  if(s.id==='barn')action('/book-the-farm#barn-details','Weddings at the barn');
   if(s.id==='creek')action('/our-place/','Farm details');
   $('extras').replaceChildren();
   s.extras.slice(0,4).forEach(([id,desc],n)=>{
@@ -273,13 +272,20 @@ function setupDetails(s,i){
     }
     $('extras').append(b);
   });
-  const next=places[i+1];
-  $('next').hidden=!s.type;
-  $('next').href=next?'#'+next.id:document.querySelector('.inquire').href;
-  $('next').target='_self';$('next').rel='noopener';
-  $('next').textContent=next?'Next · '+next.name:'Inquire about a date';
-  $('previous').hidden=!s.type||i===0;
-  $('previous').onclick=()=>go(i-1);
+  const paging=document.querySelector('.paging');
+  paging.hidden=!s.type;
+  if(!s.type)return;
+  const before=step(i,-1).stop,{stop:after,at,total}=step(i,1);
+  $('previous').hidden=!before;
+  if(before)turn('previous','#'+before.id,before.name);
+  $('count').textContent=(at+1)+' / '+total;
+  if(after)turn('next','#'+after.id,after.name);
+  else turn('next','/book-the-farm','Book the Farm');
+}
+function turn(id,href,name){
+  const a=$(id);
+  a.href=href;a.querySelector('span').textContent=name;
+  a.setAttribute('aria-label',(id==='next'?'Next: ':'Previous: ')+name);
 }
 
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -326,9 +332,9 @@ async function routeTo(i,instant=false){
   document.title=s.name+' · Pine Valley at Dillard Mill';
   $('intro').textContent=s.intro;
   $('stage').style.setProperty('--ratio',s.ratio);
-  $('paint').src=img(s.art);$('paint').alt=s.view+' in watercolor';
+  $('paint').src=scene(s.art);$('paint').alt=s.view+' in watercolor';
   $('lamps').hidden=s.id!=='courtyard';
-  $('groundPhoto').src=img(s.image);$('groundPhoto').alt=s.view;
+  $('groundPhoto').src=scene(s.image);$('groundPhoto').alt=s.view;
   showPhoto(false,true);
   setupDetails(s,i);
   overview.hidden=true;overview.classList.remove('leaving');toggleAerial(false);
@@ -336,7 +342,8 @@ async function routeTo(i,instant=false){
   void visit.offsetWidth;
   if(!instant)visit.classList.add('arrive');
   window.scrollTo(0,0);$('name').focus({preventScroll:true});
-  if(stops[i+1] && !navigator.connection?.saveData)warm(stops[i+1].art);
+  const next=step(i,1).stop;
+  if(next && !navigator.connection?.saveData)warm(next.art);
 }
 // Keep the camera still during the reveal so the original scene stays recognizable.
 let reveal=0,change=0;
@@ -405,8 +412,8 @@ document.addEventListener('keydown',e=>{
     if(e.key==='ArrowLeft')enlarge(picture-1);
   }else if(route>=0){
     if(e.key==='Escape')go(-1);
-    if(e.key==='ArrowRight')go(route>=places.length-1?-1:route+1);
-    if(e.key==='ArrowLeft')go(route>=places.length?-1:route-1);
+    if(e.key==='ArrowRight')go(stops.indexOf(step(route,1).stop));
+    if(e.key==='ArrowLeft')go(stops.indexOf(step(route,-1).stop));
   }
 });
 if(location.hash)fromURL();

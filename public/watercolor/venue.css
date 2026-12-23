@@ -247,3 +247,13 @@ body.inside :is(.continuation,.base){display:none}
 #barn-details .planning p{padding-bottom:1em}
 .page-booking-request .host-question{margin:18px auto 0;text-align:center;font-size:1rem}
 .page-booking-request .host-question .textlink{display:inline-flex;align-items:center;min-height:44px}
+.pv-out-loc a{color:inherit;text-decoration:underline;text-underline-offset:.2em;display:inline-block;padding:4px 0}
+@media(max-width:760px){
+ .pv-chip,.pv-cap-lbl,.venue .trailfacts dt{font-size:.82rem}
+ .pv-out-btn{padding:10px 0}
+ .pv-out-loc a{padding:8px 0}
+ .page-photos .chooser button{min-width:32px}
+ .venue .comparison figcaption button,.viewbar button{min-height:44px}
+ .archive summary,.locator .textlink{padding-block:10px}
+ .venue .locator .textlink{margin-top:6px}
+}

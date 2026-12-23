@@ -22,7 +22,7 @@ assert.equal(bathhouse.image,'lean-to');
 assert.equal(bathhouse.art,'showers-entrance');
 assert.equal(visible.filter(s=>s.bath==='shared-barn').length,4);
 for(const s of stops){
-  check(s.art);
+  check(s.art);check(s.art+'-m');check(s.image+'-m');
   assert.equal(new Set([s.photo,...s.gallery]).size,s.gallery.length+1,s.name+' repeats a photo');
   if(s.bath==='shared-barn'){
     assert(s.gallery.slice(0,4).includes(bathhouse.photo),s.name+' needs the current entrance');
