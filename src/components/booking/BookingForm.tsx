@@ -231,7 +231,12 @@ export function BookingForm({
     setGuestEmail(text(draft.guestEmail, 320));
     setGuestPhone(text(draft.guestPhone, 40));
     setMessage(text(draft.message, 2000));
-    setAccepted(draft.accepted === true);
+    // Agreeing covered the stay it was ticked for; a different search is a
+    // new request and asks again.
+    setAccepted(
+      draft.accepted === true &&
+        (draft.from === window.location.search || !linkedDates),
+    );
     const start = stepFromHash(window.location.hash) ?? "dates";
     if (start !== "dates") window.history.scrollRestoration = "manual";
     setStep(start);
@@ -269,6 +274,36 @@ export function BookingForm({
     message,
     accepted,
   ]);
+  // The price on screen is for exactly what is selected now. While a new
+  // price loads, the old one stays in `quote` but must not be shown as the
+  // total or sent: Back, a change, then Forward can arrive mid-load.
+  const quoteCurrent =
+    quoteState === "ok" &&
+    !!quote &&
+    quote.checkIn === checkIn &&
+    quote.checkOut === checkOut &&
+    quote.guests === guests &&
+    quote.pets === pets &&
+    guests <= maxGuests;
+  const currentQuote = quoteCurrent ? quote : null;
+
+  const detailErrors = {
+    name: guestName.trim().length >= 2 ? "" : "Enter your full name.",
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim())
+      ? ""
+      : "Enter an email address, like name@example.com.",
+    phone:
+      guestPhone.replace(/\D/g, "").length >= 7
+        ? ""
+        : "Enter a phone number, including the area code.",
+    accept: accepted
+      ? ""
+      : "Tick this box to agree to the cancellation policy and house rules.",
+  };
+  const firstDetailError = (
+    Object.keys(detailErrors) as (keyof typeof detailErrors)[]
+  ).find((key) => detailErrors[key]);
+
   // A later step with no dates or no price has nothing to show: a shared link,
   // a finished request, or dates that were taken meanwhile. Start at the dates.
   const stranded =
@@ -276,11 +311,24 @@ export function BookingForm({
     step !== "dates" &&
     (!checkIn ||
       !checkOut ||
+      guests > maxGuests ||
       quoteState === "error" ||
       quoteState === "unavailable");
   useEffect(() => {
     if (stranded) goToStep("dates", "replace");
-  }, [stranded, goToStep]);
+  }, [stranded, step, goToStep]);
+  // The review step is only for a request that could be sent. The browser's
+  // Forward button can land here after a field was cleared or the agreement
+  // unticked, so send the guest back to the details with the reason showing.
+  const detailsMissing =
+    restored && step === "payment" && !stranded && !!firstDetailError;
+  const showDetailErrors = useCallback(() => {
+    setTried("details");
+    goToStep("details", "replace");
+  }, [goToStep]);
+  useEffect(() => {
+    if (detailsMissing) showDetailErrors();
+  }, [detailsMissing, showDetailErrors]);
 
   const onDatesChange = useCallback(
     (ci: string | undefined, co: string | undefined) => {
@@ -358,22 +406,6 @@ export function BookingForm({
     );
   }
 
-  const detailErrors = {
-    name: guestName.trim().length >= 2 ? "" : "Enter your full name.",
-    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim())
-      ? ""
-      : "Enter an email address, like name@example.com.",
-    phone:
-      guestPhone.replace(/\D/g, "").length >= 7
-        ? ""
-        : "Enter a phone number, including the area code.",
-    accept: accepted
-      ? ""
-      : "Tick this box to agree to the cancellation policy and house rules.",
-  };
-  const firstDetailError = (
-    Object.keys(detailErrors) as (keyof typeof detailErrors)[]
-  ).find((key) => detailErrors[key]);
   const shown = (key: keyof typeof detailErrors) =>
     tried === "details" ? detailErrors[key] : "";
 
@@ -395,7 +427,8 @@ export function BookingForm({
           : "";
 
   async function submit() {
-    if (!quote || !cardRef.current) return;
+    const quote = currentQuote;
+    if (!quote || firstDetailError || !cardRef.current) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -636,11 +669,15 @@ export function BookingForm({
           </div>
         )}
 
-        {step !== "dates" && !quote && (
-          <p className="text-sm text-brand-stone">Loading your request…</p>
+        {step !== "dates" && !currentQuote && (
+          <p className="text-sm text-brand-stone" role="status">
+            {quote
+              ? "Checking the price for your changes…"
+              : "Loading your request…"}
+          </p>
         )}
 
-        {step === "details" && quote && (
+        {step === "details" && currentQuote && (
           <form
             className="space-y-4"
             noValidate
@@ -657,7 +694,7 @@ export function BookingForm({
                 ?.focus();
             }}
           >
-            <StaySummary quote={quote} />
+            <StaySummary quote={currentQuote} />
             <Field
               id={`${fieldId}-name`}
               name="name"
@@ -746,9 +783,34 @@ export function BookingForm({
           </form>
         )}
 
-        {step === "payment" && quote && (
+        {step === "payment" && currentQuote && !firstDetailError && (
           <div className="space-y-4">
-            <StaySummary quote={quote} />
+            <StaySummary quote={currentQuote} />
+            <div className="border-t border-brand-sand pt-3 text-sm">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-medium text-brand-charcoal">
+                  Your details
+                </span>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => goBack("details")}
+                  className="text-link"
+                >
+                  Edit
+                </button>
+              </div>
+              <p className="mt-1 break-words text-brand-charcoal">
+                {guestName.trim()}
+                <br />
+                {guestEmail.trim()}
+                <br />
+                {guestPhone.trim()}
+              </p>
+              <p className="mt-1 text-brand-stone">
+                We reply to this email address, so check it is right.
+              </p>
+            </div>
             <SquarePayment ref={cardRef} onReadyChange={setCardReady} />
             <HumanCheck
               action="booking"
@@ -756,8 +818,8 @@ export function BookingForm({
               attempt={humanAttempt}
             />
             <p className="text-sm leading-relaxed text-brand-charcoal">
-              We place a hold of {money(quote.totalCents)} on your card and
-              reply within {policies?.requestResponseHours ?? responseHours}{" "}
+              We place a hold of {money(currentQuote.totalCents)} on your card
+              and reply within {policies?.requestResponseHours ?? responseHours}{" "}
               hours. You&apos;re charged only when we confirm. If we can&apos;t
               host you, the hold is released.
             </p>
@@ -787,7 +849,7 @@ export function BookingForm({
               >
                 {submitting
                   ? "Sending request…"
-                  : `Request to book · ${money(quote.totalCents)}`}
+                  : `Request to book · ${money(currentQuote.totalCents)}`}
               </button>
             </div>
             <p className="text-xs text-center text-brand-stone">
