@@ -226,6 +226,8 @@ describe("Guest site", () => {
     expect(rates).toContain('href="/lodging/book-the-farm#stay-request"');
     expect(rates).not.toContain("Ask for fee");
     expect(rates).toContain("$20 each / day");
+    expect(rates).toContain("Included for weddings");
+    expect(farm).toContain("Included for weddings; for other gatherings, ask us for a price.");
     const mill = await render("/dillardmill");
     for (const link of ["historic-site/dillard-mill-state-historic-site",
       ...["dillard-mill", "trail", "fishing", "picnicking"].map((p) => "park/dillard-mill-hs/" + p)]) {

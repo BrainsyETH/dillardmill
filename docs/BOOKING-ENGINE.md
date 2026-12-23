@@ -219,7 +219,7 @@ Sebastian $129.
 
 The Farm's group rate lives in `src/lib/booking/farm-rates.ts` and feeds the
 Rates page, the estimates on Book the Farm and Weddings, and the request form.
-The barn is included; day guests are $20 each per day, 100 people at most. The booking
+The barn is included for weddings and quoted for other gatherings; day guests are $20 each per day, 100 people at most. The booking
 engine has one extra-guest fee per stay, so it cannot charge the camping tier
 (guests 31–50) correctly: keep the Farm on inquiries until it can.
 

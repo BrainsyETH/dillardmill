@@ -14,7 +14,7 @@ export const FARM_TIERS = [
 ];
 export const FARM_MAX_GUESTS = FARM_TIERS[FARM_TIERS.length - 1].upTo;
 
-/** Each day guest, per day. The barn itself comes with the farm. */
+/** Each day guest, per day. The barn is included for weddings only. */
 export const FARM_DAY_GUEST = 20;
 /** Everyone at an event, overnight and day guests together. */
 export const FARM_EVENT_MAX = 100;
