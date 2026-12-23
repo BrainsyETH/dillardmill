@@ -350,3 +350,50 @@ img[src*="/argosy-twins"]{filter:brightness(1.04) contrast(1.02)}
 #spots .place:focus-visible{z-index:4}
 #overview .wedding-link{font-size:clamp(1.19rem,1.49vw,1.58rem)}
 #overview:not(.wide-map) .wedding-link,#overview.aerial .wedding-link{display:none}
+
+/* Tour stops: the view switch and the way back sit together under the picture.
+   Previous and next are the only ways onward, always in the same place. */
+#visit figcaption{display:flex;align-items:center;justify-content:center;gap:1.6rem;margin-top:14px}
+#visit .switch{margin:0}
+#visit .mapLink{order:0;margin:0;gap:7px;min-height:44px;padding-left:1.6rem;border-left:1px solid #62694255;font:var(--script);font-size:1.4rem;color:var(--rust);white-space:nowrap}
+#visit .mapLink:hover{color:var(--ink)}
+#related{align-items:center;gap:8px 24px;margin:20px 0 0}
+#related .outline{font-size:1.3rem;min-height:46px}
+#related .link{display:inline-flex;align-items:center;min-height:44px}
+.paging{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;border-top:1px solid #62694255;padding-top:8px}
+.paging a{display:flex;align-items:center;gap:5px;min-height:48px;font:var(--script);line-height:1.05;color:var(--ink)}
+@media(hover:hover){.paging a:hover{color:var(--rust)}}
+.paging svg{flex:none;width:22px}
+#previous{grid-column:1;justify-self:start;font-size:1.25rem;color:var(--ink)}
+#next{grid-column:3;justify-self:end;text-align:right;padding:0;font-size:1.25rem}
+#count{grid-column:2;font:normal .95rem Jost,sans-serif;color:#606337;white-space:nowrap}
+#contents .tools button,.menuActions button{min-height:44px}
+@media(max-width:820px) and (orientation:portrait),(max-width:720px){
+ #visit{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ #visit figcaption{margin-top:3px;gap:1.1rem}
+ #visit .switch{gap:1.1rem}
+ #visit .switch button,#visit .mapLink{font-size:1.2rem}
+ #visit .mapLink{padding-left:1.1rem}
+ #visit.arrive .story{animation-name:appear}
+ #related{margin:16px auto 0}
+ #extras{margin-bottom:0}
+ .paging{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:4px 5vw env(safe-area-inset-bottom);background:var(--paper)}
+ #previous,#next{min-width:0;font-size:1.14rem}
+ #overview #zoom button,#overview.portrait-map #zoom button{width:44px;height:44px}
+ #overview .entrance #directory{min-height:44px;padding:0 10px}
+}
+@media(max-width:365px){
+ #visit figcaption,#visit .switch{gap:.8rem}
+ #visit .switch button,#visit .mapLink{font-size:1.12rem}
+ #visit .mapLink{padding-left:.8rem}
+ #visit .mapLink svg{display:none}
+}
+@media(max-height:680px) and (orientation:portrait){
+ body:not(.inside,.interior) .brand{top:64px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #stage{min-width:0;max-width:calc((100svh - 150px) * var(--ratio,1.33))}
+ #visit .spread{align-items:start}
+ #visit figcaption{margin-top:4px}
+ #visit h1{margin-top:0}
+}

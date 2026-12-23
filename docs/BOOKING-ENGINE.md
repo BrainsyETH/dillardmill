@@ -210,6 +210,33 @@ website moves from Squarespace to Vercel.
 - After cutover, send a test email to and from a Workspace address and make a
   sandbox booking request to confirm both mail paths.
 
+## Published rates
+
+Nightly rates on the public pages come from **Stays & pricing** and refresh
+within five minutes. Until migration 006 is applied (or without a database)
+they fall back to `src/lib/content/property.ts`: Cottage $149, Airstream and
+Sebastian $129.
+
+The Farm's group rate lives in `src/lib/booking/farm-rates.ts` and feeds the
+Rates page, the estimates on Book the Farm and Weddings, and the request form.
+The barn is included for weddings and quoted for other gatherings; day guests are $20 each per day, 100 people at most. The booking
+engine has one extra-guest fee per stay, so it cannot charge the camping tier
+(guests 31–50) correctly, so the whole property always takes inquiries, whatever
+its online-requests setting says.
+
+Pet fees and limits, seasons that have ended and hidden stays follow **Stays &
+pricing** on every page. In the page files, `<!--stay:slug-->…<!--/stay:slug-->`
+marks a part to drop while that stay is hidden, `no-stay` the reverse, and
+`stay:any` a part that needs at least one individual stay.
+
+## Visitor counts
+
+`public/watercolor/stats.js` uses Vercel Web Analytics (no cookies). Turn it on
+under **Analytics** in the Vercel project, then redeploy. Counted actions:
+*Farm dates*, *Wedding dates*, *Stay search*, *Request sent*, *Inquiry sent*, *Message sent*, *Airbnb*, *Hipcamp*, *Phone*, *Email*.
+Custom events need a paid Vercel plan. Dates, group sizes and booking codes are
+stripped from addresses first. `/admin` is not counted.
+
 ## Local development
 
 `npm run dev` with a `.env.local`. Without `DATABASE_URL` the public pages
@@ -222,6 +249,7 @@ database, run a Neon-compatible HTTP proxy and set `NEON_FETCH_ENDPOINT`
 | Concern | File |
 | --- | --- |
 | Pricing (pure) | `src/lib/booking/pricing.ts` |
+| Published whole-farm rates and estimate | `src/lib/booking/farm-rates.ts` |
 | Calendar selection rules (pure) | `src/lib/booking/calendar.ts` |
 | Request / approve / decline / expire / cancel | `src/lib/booking/service.ts` |
 | Stays, seasons, taxes, settings (Postgres) | `src/lib/stays/repository.ts` |

@@ -18,6 +18,7 @@ export default function SiteLayout({
         {children}
       </main>
       <div dangerouslySetInnerHTML={{ __html: footer }} />
+      <Script src="/watercolor/stats.js" />
       <Script src="/watercolor/venue.js" />
     </div>
   );

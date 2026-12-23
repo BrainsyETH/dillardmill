@@ -7,6 +7,10 @@ The watercolor map is the homepage of the Next.js application on app.dillardmill
 - The handlers in `src/app/(site)` use `src/lib/watercolor/site.ts` to render complete HTML documents at build time. The layout on these routes comes from the shared header, footer and page fragments in `src/lib/watercolor`. Only commit trusted, reviewed HTML. The shared navigation also appears around the React forms, directions and booking pages.
 - For a new page, add a fragment, metadata in `src/lib/watercolor/pages.json`, the matching route, a menu link in `footer.html` and an entry in the search index `public/watercolor/pages.json`. Journal URLs come from the manifest. Check the sitemap and the search results after editing. Gear, product and H4H pages stay accessible from search and direct links. Keep them out of shared menus and footers.
 - The map, fonts, styles, gallery thumbnails, photographs, illustrations, trail maps and printable checklist live in `public/watercolor`. The source inventory in [content-sources.json](content-sources.json) records the December 16, 2026 migration, including three photo substitutions. Several source URLs may resolve to one local file.
+- Phones load a 960 px `-m.webp` copy of each large picture. When replacing a tour scene or a picture with a `srcset`, replace its `-m` copy as well.
+- On tour stops, Previous and Next follow the walking order in `places.mjs`, within the map's current filter. Links in the middle of a stop lead to that place's own page, not to other stops.
+- The illustrated page is the only description of a stay. `/lodging/[slug]` is its request step. Call every link to it "Check dates", and keep "Ask" for questions.
+- The starting price on Book the Farm repeats the first rate in `booking-request.html`. Change both together.
 - Use `npm test` for the route, source coverage, image, link and map checks. Run `node scripts/verify-watercolor.mjs` for just the map. To compare the inventory with a fresh copy of the public `/api/map-markers` response, pass the JSON file path to that command. Run `npm run typecheck` and `npm run build` before publishing.
 
 ## Booking and checkout
@@ -18,6 +22,10 @@ Guest questions use `/inquire` and `/lodging/[slug]#stay-request`. When the data
 Legacy links carrying guest counts, dates, pets or a selected unit redirect to the appropriate form with the query intact. Native quotes and checkout still use the booking engine and its database.
 
 Before any future move of the www domain, review all links back to Squarespace, including the booking form, cart and product pages. Those URLs currently depend on the separate store. No domain change is part of this release.
+
+Things to do replaces Our Place, Local Attractions and The Area; Floating is the only outfitter list. Old addresses redirect in `next.config.ts`. `content-sources.json` keeps the original two pages as a migration record. Our Place’s photographs are now on Photos.
+
+Stay pages, Book the Farm, Weddings, Rates and Before you arrive show the cancellation policy, house rules, check-in times and cleaning fees from `/admin`. A field left empty there shows nothing. `listingPhotos` in `content-sources.json` records the owner's photographs taken from their Airbnb listings.
 
 ## Property and photo notes
 

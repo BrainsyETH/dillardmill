@@ -32,13 +32,18 @@ export const DEFAULT_ZOOM = 16;
 // Drone photo used as the base for the Property Layout view
 export const DRONE_PHOTO_URL = '/property-drone.PNG';
 
+const FARM_AIRBNB = 'https://www.airbnb.com/rooms/44360355';
 const COTTAGE_BEDS = '1 full bed and a futon';
 
-// Older aerial map configurations contain the former cottage layout.
-// Only upgrade the known old value. Preserve newer edits and all map anchors.
+// Older aerial map configurations contain the former cottage layout and the farm's
+// Airbnb link. Only upgrade the known old values. Preserve newer edits and all map anchors.
 export function currentMarker(marker: MapUnit): MapUnit {
   if (marker.id === 'cozy-cottage' && marker.beds?.trim().toLowerCase() === '2 double beds') {
     return { ...marker, beds: COTTAGE_BEDS };
+  }
+  // The farm is booked on this site, so TT Café no longer links to its Airbnb listing.
+  if (marker.id === 'multi-purpose-cafe' && marker.bookingUrl === FARM_AIRBNB) {
+    return { ...marker, bookingUrl: undefined };
   }
   return marker;
 }
@@ -101,7 +106,6 @@ export const mapUnits: MapUnit[] = [
     amenities: ['Commercial Kitchen', 'Full Bath', 'Seats 30', 'A/C', 'Event Space'],
     plumbing: 'full',
     detailUrl: '/dillardmill',
-    bookingUrl: 'https://www.airbnb.com/rooms/44360355',
     coordinates: { lng: -91.2064, lat: 37.7235 },
     layoutPosition: { x: 45, y: 55 },
   },
@@ -164,7 +168,7 @@ export const mapUnits: MapUnit[] = [
     name: 'Hippy Showers',
     type: 'landmark',
     description: 'Shared outdoor shower area for guests.',
-    detailUrl: '/the-area',
+    detailUrl: '/book-the-farm',
     coordinates: { lng: -91.2059, lat: 37.7234 },
     layoutPosition: { x: 48, y: 58 },
   },
@@ -173,7 +177,7 @@ export const mapUnits: MapUnit[] = [
     name: 'Barn',
     type: 'landmark',
     description: 'Shared bathhouse facility with showers and restrooms.',
-    detailUrl: '/the-area',
+    detailUrl: '/weddings',
     coordinates: { lng: -91.2054, lat: 37.7231 },
     layoutPosition: { x: 58, y: 60 },
   },
@@ -182,7 +186,7 @@ export const mapUnits: MapUnit[] = [
     name: 'Huzzah Creek Access',
     type: 'landmark',
     description: 'Trail access point to Huzzah Creek for swimming, fishing, and floating.',
-    detailUrl: '/the-area',
+    detailUrl: '/things-to-do',
     coordinates: { lng: -91.2075, lat: 37.7255 },
     layoutPosition: { x: 15, y: 15 },
   },
@@ -191,7 +195,7 @@ export const mapUnits: MapUnit[] = [
     name: 'Dillard Mill',
     type: 'landmark',
     description: 'Historic 1908 gristmill on Huzzah Creek. Walking distance from the property.',
-    detailUrl: '/the-area',
+    detailUrl: '/dillardmill',
     coordinates: { lng: -91.2082, lat: 37.7260 },
     layoutPosition: { x: 8, y: 10 },
   },

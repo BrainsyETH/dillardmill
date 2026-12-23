@@ -32,7 +32,8 @@ export function toBookable(u: UnitRecord): BookableUnit {
     name: u.name,
     slug: u.slug,
     available: u.listed,
-    directBookingEnabled: u.directBookingEnabled && u.basePriceCents > 0,
+    // The Farm's group tiers can't be priced online, so it only takes inquiries.
+    directBookingEnabled: u.directBookingEnabled && !u.isWholeProperty && u.basePriceCents > 0,
     isWholeProperty: u.isWholeProperty,
     basePrice: dollars(u.basePriceCents),
     seasonalPricing: u.seasons.map((s) => ({

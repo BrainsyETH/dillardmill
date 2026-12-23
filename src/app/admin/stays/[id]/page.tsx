@@ -115,12 +115,19 @@ export default async function EditStay({
             name="listed"
             defaultChecked={unit.listed}
           />
-          <Check
-            label="Accept booking requests online"
-            name="directBookingEnabled"
-            defaultChecked={unit.directBookingEnabled}
-            hint="Guests request dates and authorize a card; you approve each one. Needs a nightly price. When off, the stay page shows an inquiry form."
-          />
+          {unit.isWholeProperty ? (
+            <p className="sm:col-span-2 text-sm text-brand-stone">
+              The whole property takes inquiries only: checkout can’t price its
+              group rates.
+            </p>
+          ) : (
+            <Check
+              label="Accept booking requests online"
+              name="directBookingEnabled"
+              defaultChecked={unit.directBookingEnabled}
+              hint="Guests request dates and authorize a card; you approve each one. Needs a nightly price. When off, the stay page shows an inquiry form."
+            />
+          )}
         </Section>
 
         <Section title="Guests & pets">

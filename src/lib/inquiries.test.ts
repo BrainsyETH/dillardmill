@@ -59,7 +59,7 @@ describe("guest inquiry → API → Postgres → notification", () => {
       {
         unit_slug: "book-the-farm",
         guests: 12,
-        message: "A family reunion for twelve.",
+        message: "Overnight guests: 12\nEstimate shown: $1,800 for 2 nights, 12 guests\nA family reunion for twelve.",
         owner_notified: true,
       },
     ]);
@@ -70,7 +70,7 @@ describe("guest inquiry → API → Postgres → notification", () => {
     const eventDate = addDays(todayAtProperty(), 21);
     const body = { ...message(), eventDate, pets: 2 };
     expect((await send(body)).status).toBe(200);
-    const expected = `Event date: ${eventDate}\nPets: 2\n${body.message}`;
+    const expected = `Event date: ${eventDate}\nOvernight guests: 12\nEstimate shown: $1,800 for 2 nights, 12 guests\nPets: 2\n${body.message}`;
     expect((await db.query("SELECT message FROM guest_messages")).rows).toEqual([
       { message: expected },
     ]);
@@ -78,6 +78,29 @@ describe("guest inquiry → API → Postgres → notification", () => {
       message: expected, checkIn: body.checkIn, checkOut: body.checkOut, guests: 12,
     }));
     expect((await db.query("SELECT id FROM bookings")).rows).toHaveLength(0);
+  });
+  it("tells the owner everything a couple saw on the wedding form", async () => {
+    const eventDate = addDays(todayAtProperty(), 21);
+    const body = { ...message(), event: "wedding", eventDate, guests: 50, dayGuests: 50 };
+    expect((await send(body)).status).toBe(200);
+    const expected = ["Event: Wedding (barn included)", `Event date: ${eventDate}`, "Overnight guests: 50", "Day guests: 50",
+      "Estimate shown: $5,400 for 2 nights, 50 overnight and 50 day guests for one day", body.message].join("\n");
+    expect((await db.query("SELECT message FROM guest_messages")).rows).toEqual([{ message: expected }]);
+    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ message: expected }));
+    await send({ ...message(), event: "other" });
+    expect(notify).toHaveBeenLastCalledWith(expect.objectContaining({
+      message: expect.stringContaining("barn quoted separately"),
+    }));
+  });
+  it("holds every stay to its guest and pet limits", async () => {
+    for (const fields of [
+      { guests: 51 }, { guests: 50, dayGuests: 51 }, { guests: 10, dayGuests: 91 },
+      { unitSlug: "cozy-cottage", guests: 5 }, { unitSlug: "cozy-cottage", guests: 2, pets: 2 },
+      { unitSlug: "cozy-cottage", guests: 2, dayGuests: 3 }, { unitSlug: "cozy-cottage", guests: 2, event: "wedding" },
+      { unitSlug: "original-airstream", guests: 2, pets: 3 },
+    ]) expect((await send({ ...message(), ...fields })).status, JSON.stringify(fields)).toBe(400);
+    expect(notify).not.toHaveBeenCalled();
+    expect((await send({ ...message(), unitSlug: "cozy-cottage", guests: 4, pets: 1 })).status).toBe(200);
   });
   it("rejects invalid pet counts and event dates without sending", async () => {
     for (const fields of [

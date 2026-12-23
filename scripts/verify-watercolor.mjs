@@ -22,7 +22,7 @@ assert.equal(bathhouse.image,'lean-to');
 assert.equal(bathhouse.art,'showers-entrance');
 assert.equal(visible.filter(s=>s.bath==='shared-barn').length,4);
 for(const s of stops){
-  check(s.art);
+  check(s.art);check(s.art+'-m');check(s.image+'-m');
   assert.equal(new Set([s.photo,...s.gallery]).size,s.gallery.length+1,s.name+' repeats a photo');
   if(s.bath==='shared-barn'){
     assert(s.gallery.slice(0,4).includes(bathhouse.photo),s.name+' needs the current entrance');
@@ -46,7 +46,7 @@ if(process.argv[2]){
     const s=visible.find(s=>s.marker===m.id);
     assert(s,m.name);
     assert.equal(s.type,m.type);assert.equal(s.prodName,m.name);
-    assert.equal(s.guests,m.capacity);assert.equal(s.airbnb,m.bookingUrl);
+    assert.equal(s.guests,m.capacity);if(s.id!=='cafe')assert.equal(s.airbnb,m.bookingUrl);
     if(s.guests){
       assert.equal(s.bath,m.plumbing);
       assert.equal(JSON.stringify(s.amenities),JSON.stringify(m.amenities));

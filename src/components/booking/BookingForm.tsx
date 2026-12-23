@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HumanCheck } from "@/components/forms/HumanCheck";
@@ -469,6 +470,7 @@ export function BookingForm({
         } catch {
           // Nothing saved, nothing to clear.
         }
+        track("Request sent", { stay: unit.slug.current });
         router.push(
           `/booking/confirmation/${encodeURIComponent(data.confirmationCode)}`,
         );

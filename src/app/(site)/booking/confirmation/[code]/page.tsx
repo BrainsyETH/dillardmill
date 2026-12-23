@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
 import { getBookingByConfirmation, isOverdueRequest } from '@/lib/db/bookings';
 import { expireRequests } from '@/lib/booking/service';
 import { formatCents } from '@/lib/booking/pricing';
 
 export const metadata = {
   title: 'Your Booking | Pine Valley',
+  referrer: 'no-referrer' as const,
   robots: { index: false, follow: false },
 };
 export const dynamic = 'force-dynamic';
@@ -108,7 +108,11 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
         </div>
 
         <div className="text-center">
-          <Link href="/the-area" className="btn btn-outline">Explore the area</Link>
+          {booking.booking_status === 'confirmed' ? (
+            <a href="/before-you-arrive" className="btn btn-outline">Before you arrive</a>
+          ) : (
+            <a href="/things-to-do" className="btn btn-outline">Things to do</a>
+          )}
         </div>
       </div>
     </div>

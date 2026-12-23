@@ -46,8 +46,7 @@ export const inventory = {
       "Event Space"
     ],
     "bath": "full",
-    "listing": "https://www.dillardmill.com/tt-cafe",
-    "airbnb": "https://www.airbnb.com/rooms/44360355"
+    "listing": "https://www.dillardmill.com/tt-cafe"
   },
   "cottage": {
     "marker": "cozy-cottage",

@@ -18,7 +18,7 @@ beforeAll(async () => {
 });
 
 describe("property data in Postgres", () => {
-  it("seeds the published stays with online requests off and no price", async () => {
+  it("seeds the published stays with online requests off and the owner's nightly rates", async () => {
     const units = await repo.listUnits();
     expect(units.map((u) => u.slug)).toEqual([
       "cozy-cottage",
@@ -26,9 +26,8 @@ describe("property data in Postgres", () => {
       "the-sebastian",
       "book-the-farm",
     ]);
-    expect(
-      units.every((u) => !u.directBookingEnabled && u.basePriceCents === 0),
-    ).toBe(true);
+    expect(units.every((u) => !u.directBookingEnabled)).toBe(true);
+    expect(units.map((u) => u.basePriceCents)).toEqual([14900, 12900, 12900, 0]);
     expect(units.filter((u) => u.isWholeProperty).map((u) => u.slug)).toEqual([
       "book-the-farm",
     ]);

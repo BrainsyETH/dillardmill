@@ -288,6 +288,13 @@
     .page-shell {
       width: calc(100% - 2rem);
     }
+    .eyebrow {
+      font-size: 0.82rem;
+    }
+    /* Taller tap areas for links that stand on their own line. */
+    .text-link:not(p *, li *) {
+      padding-block: 0.65rem;
+    }
   }
 }
 
