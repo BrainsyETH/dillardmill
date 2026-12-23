@@ -221,7 +221,13 @@ The Farm's group rate lives in `src/lib/booking/farm-rates.ts` and feeds the
 Rates page, the estimates on Book the Farm and Weddings, and the request form.
 The barn is included for weddings and quoted for other gatherings; day guests are $20 each per day, 100 people at most. The booking
 engine has one extra-guest fee per stay, so it cannot charge the camping tier
-(guests 31–50) correctly: keep the Farm on inquiries until it can.
+(guests 31–50) correctly, so the whole property always takes inquiries, whatever
+its online-requests setting says.
+
+Pet fees and limits, seasons that have ended and hidden stays follow **Stays &
+pricing** on every page. In the page files, `<!--stay:slug-->…<!--/stay:slug-->`
+marks a part to drop while that stay is hidden, `no-stay` the reverse, and
+`stay:any` a part that needs at least one individual stay.
 
 ## Visitor counts
 

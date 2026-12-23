@@ -4,9 +4,10 @@
 <label>Check in<input type="date" name="checkIn"></label>
 <label>Check out<input type="date" name="checkOut"></label>
 <label>Guests<input type="number" name="guests" inputmode="numeric" min="1" max="50" value="10" required></label>
-<button class="outline">Check dates</button></form>
+<button class="outline">Request dates</button></form>
 <p class="farmprice"><span aria-live="polite">{{farm-estimate}}.</span> <a class="textlink" href="/booking-request">Rates</a></p>
-<p class="stayfees">No cleaning fee · Pets $50 each, up to 5 · Under 2 free</p></section>
+<p class="stayfees">No cleaning fee · {{pets:book-the-farm}} · Under 2 free</p>
+<!--stay:any--><p class="fewguests">Just a few of you? <a class="textlink" href="/lodging#individual">Individual stays{{individual-from}}</a></p><!--/stay:any--></section>
 <section class="pair start"><div class="sheet"><figure class="comparison"><button data-reveal aria-label="Show photograph of Courtyard &amp; Patio" data-label="Courtyard &amp; Patio" aria-pressed="false"><img class="watercolor" src="/watercolor/images/courtyard.webp" srcset="/watercolor/images/courtyard-m.webp 960w, /watercolor/images/courtyard.webp 1448w" sizes="(max-width:760px) 66vw, 60vw" alt="Courtyard &amp; Patio in watercolor" width="1448" height="1086" fetchpriority="high"><img class="actual" src="/watercolor/images/courtyard-view.webp" srcset="/watercolor/images/courtyard-view-m.webp 960w, /watercolor/images/courtyard-view.webp 1500w" sizes="(max-width:760px) 66vw, 60vw" alt="Courtyard &amp; Patio" width="1500" height="1125" fetchpriority="high"></button><figcaption><button data-mode="art" aria-pressed="true">Watercolor</button><button data-mode="photo" aria-pressed="false">Photograph</button></figcaption></figure></div>
 <div class="copy"><p>The perfect place for weddings, birthdays, family reunions and more. Our eight stays have 17 beds. With RV and tent camping, up to 50 guests can stay overnight. The TT Café seats 30 for dinner.</p>
 <ul><li><a href="/watercolor/s/Private-River-Access.png">Private Huzzah Creek access</a></li><li>Onsite pickup and <a href="/floating">shuttles from local outfitters</a></li><li>Walking distance to <a href="/dillardmill">Dillard Mill</a></li><li>Linens and towels provided</li><li>Lawn games, including cornhole and Connect 4</li><li>Storm shelter</li><li>Air conditioning in every indoor stay</li><li>RV pads: one concrete with full service, two grass with limited service</li></ul></div></section>
@@ -64,6 +65,6 @@
 <div class="acts"><a class="outline" href="/weddings">Weddings</a>
 <a class="textlink" href="/#barn">Tour the barn</a></div></div></section>
 <section class="chapter reading folds">{{cancellation}}</section>
-<section class="chapter center"><h2>Book the Farm</h2><div class="acts"><a class="outline" href="#stay-request">Check dates</a>
+<section class="chapter center"><h2>Book the Farm</h2><div class="acts"><a class="outline" href="#stay-request">Request dates</a>
 <a class="textlink" href="/reviews">Guest reviews</a></div></section>
 </main>

@@ -126,6 +126,12 @@ const unitSchema = unitFields.superRefine((u, ctx) => {
       message: "Set a nightly price before turning on online requests.",
     });
   }
+  if (u.directBookingEnabled && u.isWholeProperty) {
+    ctx.addIssue({
+      code: "custom",
+      message: "The whole property takes inquiries only. Turn off online requests first.",
+    });
+  }
   if (u.baseGuests != null && u.baseGuests > u.maxGuests) {
     ctx.addIssue({
       code: "custom",

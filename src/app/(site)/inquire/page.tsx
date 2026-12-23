@@ -3,6 +3,7 @@ import { ReservationOptions } from "@/components/forms/ReservationOptions";
 import Link from "next/link";
 import { GuestMessageForm } from "@/components/forms/GuestMessageForm";
 import { getAllUnits } from "@/lib/stays/queries";
+import { petLimit } from "@/lib/stays/rates";
 export const metadata = { title: "Plan your stay | Pine Valley" };
 export default async function Inquiry({
   searchParams,
@@ -44,9 +45,10 @@ export default async function Inquiry({
           initialCheckOut={str("checkOut")}
           initialGuests={str("guests")}
           initialPets={str("pets")}
+          initialEvent={str("event")}
           initialEventDate={str("eventDate")}
           initialDayGuests={str("dayGuests")}
-          units={units.map((u) => ({ slug: u.slug.current, name: u.name }))}
+          units={units.map((u) => ({ slug: u.slug.current, name: u.name, maxGuests: u.maxGuests, maxPets: petLimit(u) }))}
         />
       ) : (
         <ReservationOptions
@@ -56,6 +58,7 @@ export default async function Inquiry({
           checkOut={str("checkOut")}
           guests={str("guests")}
           pets={str("pets")}
+          event={str("event")}
           eventDate={str("eventDate")}
           dayGuests={str("dayGuests")}
         />

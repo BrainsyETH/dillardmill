@@ -256,7 +256,7 @@ function setupDetails(s,i){
     related.append(a);
   }
   if(s.listing)action(new URL(s.listing).pathname,s.id==='mill'?'About the mill':'View stay');
-  if(s.airbnb)action(s.airbnb,'Airbnb');
+  if(s.airbnb&&new URL(s.listing).pathname in rates)action(s.airbnb,'Airbnb');
   if(!s.type)for(const unit of places.filter(u=>u.group===s.id))action('#'+unit.id,unit.name);
   if(s.id==='barn')action('/weddings','Weddings');
   if(s.id==='creek')action('/things-to-do','Things to do');

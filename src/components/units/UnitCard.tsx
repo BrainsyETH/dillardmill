@@ -24,7 +24,7 @@ export function UnitCard({
   const image = unitPhotos(unit)[0];
   const href = `${getReservationUrl(unit.slug.current)}${searchQuery ? `?${searchQuery}` : ""}`;
   const rate = nightlyRate(unit);
-  const about = getUnitUrl(unit.slug.current);
+  const about = `${getUnitUrl(unit.slug.current)}${searchQuery ? `?${searchQuery}` : ""}`;
   return (
     <article className="flex flex-col">
       <a
@@ -74,7 +74,7 @@ export function UnitCard({
             )}
           </p>
           <Link href={href} className="text-link">
-            {searchQuery?.includes("checkIn=") ? "Request this stay" : "Check dates"}
+            {searchQuery?.includes("checkIn=") ? "Request these dates" : "Request dates"}
             <span className="sr-only"> for {unit.name}</span>
           </Link>
         </div>

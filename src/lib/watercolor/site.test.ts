@@ -7,11 +7,15 @@ import { currentMarker, mapUnits } from "@/lib/map/map-units";
 import nextConfig from "../../../next.config";
 import { FARM_NIGHTS } from "@/lib/booking/farm-rates";
 import { getPolicies } from "@/lib/stays/policies";
-import { getUnitBySlug } from "@/lib/stays/queries";
+import type { RentalUnit } from "@/lib/stays/types";
+import { getAllUnits } from "@/lib/stays/queries";
 import { guestPaths, servePage } from "./site";
 
 vi.mock("@/lib/stays/policies", () => ({ getPolicies: vi.fn(async () => null) }));
-vi.mock("@/lib/stays/queries", () => ({ getUnitBySlug: vi.fn(async () => null) }));
+vi.mock("@/lib/stays/queries", async () => {
+  const { publishedUnits } = await import("@/lib/content/property");
+  return { getAllUnits: vi.fn(async () => publishedUnits) };
+});
 
 const json = (name: string) => JSON.parse(readFileSync(name, "utf8"));
 const search: string[][] = json("public/watercolor/pages.json");
@@ -26,6 +30,10 @@ async function render(path: string) {
   expect(response.headers.get("content-type")).toContain("text/html");
   return response.text();
 }
+
+/** Every stay as /admin has it, with these changes. */
+const stays = (changes: Partial<RentalUnit>) =>
+  vi.mocked(getAllUnits).mockResolvedValue(publishedUnits.map((u) => ({ ...u, ...changes })));
 
 describe("Guest site", () => {
   it("keeps the site inventory, menu, search, files and routes in sync", async () => {
@@ -141,9 +149,9 @@ describe("Guest site", () => {
 
   it("leads each stay with this site's dates and keeps Airbnb for the three individual stays", async () => {
     const order = (page: string) =>
-      [...page.matchAll(/<a class="(outline|textlink)" href="[^"]*">(Check dates|Book via Airbnb|Book via Hipcamp)<\/a>/g)]
+      [...page.matchAll(/<a class="(outline|textlink)" href="[^"]*">(Request dates|Book via Airbnb|Book via Hipcamp)<\/a>/g)]
         .map((m) => m[1] + ":" + m[2]);
-    const row = ["outline:Check dates", "textlink:Book via Airbnb", "textlink:Book via Hipcamp"];
+    const row = ["outline:Request dates", "textlink:Book via Airbnb", "textlink:Book via Hipcamp"];
     for (const slug of ["cozy-cottage", "original-airstream", "the-sebastian"]) {
       expect(order(await render(getUnitUrl(slug))), slug).toEqual([...row, ...row]);
     }
@@ -168,11 +176,12 @@ describe("Guest site", () => {
     const rates = JSON.parse((await render("/")).match(/id="rates">([^<]+)</)![1]);
     expect(Object.keys(rates)).toHaveLength(3);
     for (const path of Object.keys(rates)) expect(catalog).toContain(`"https://www.dillardmill.com${path}"`);
-    vi.mocked(getUnitBySlug).mockResolvedValue({
-      basePrice: 160, seasonalPricing: [{ pricePerNight: 190 }],
-    } as never);
+    const season = (pricePerNight: number, endDate: string) => ({ season: "s", startDate: "2020-01-01", endDate, pricePerNight });
+    stays({ basePrice: 160, seasonalPricing: [season(190, "2099-12-31"), season(89, "2020-02-01")] });
     expect(await render("/cozycottage")).toContain("From $160 / night</div>");
-    vi.mocked(getUnitBySlug).mockResolvedValue(null);
+    stays({ seasonalPricing: [season(89, "2020-02-01")] });
+    expect(await render("/cozycottage")).toContain(">$149 / night</div>");
+    vi.mocked(getAllUnits).mockResolvedValue(publishedUnits);
     for (const path of guestPaths) expect(await render(path), path).not.toContain("{{");
   });
 
@@ -256,17 +265,14 @@ describe("Guest site", () => {
       cancellationPolicy: "Full refund\n\nuntil <7 days> before", houseRules: "No smoking",
       checkInTime: "3 PM", checkOutTime: "11 AM", taxed: true,
     });
-    vi.mocked(getUnitBySlug).mockImplementation(async (slug) => {
-      const stay = publishedUnits.find((u) => u.slug.current === slug);
-      return stay ? { ...stay, cleaningFee: 40, petFee: 50, maxPets: 2 } : null;
-    });
+    stays({ cleaningFee: 40, maxPets: 2 });
     for (const path of paths) expect(await render(path), path).toContain("<p>Full refund</p><p>until &lt;7 days&gt; before</p>");
     expect(await render("/cozycottage")).toContain("$40 cleaning fee · Pets $50 each, up to 2 · Plus tax");
     const arrive = await render("/before-you-arrive");
     expect(arrive).toContain("No smoking");
     expect(arrive).toContain("Check in from 3 PM. Check out by 11 AM.");
     vi.mocked(getPolicies).mockResolvedValue(null);
-    vi.mocked(getUnitBySlug).mockImplementation(async () => null);
+    vi.mocked(getAllUnits).mockResolvedValue(publishedUnits);
   });
 
   it("gives couples the capacity, the price and a request form", async () => {
@@ -275,12 +281,55 @@ describe("Guest site", () => {
       expect(page).toContain(text);
     }
     const form = page.match(/<form class="datebar eventbar"[\s\S]*?<\/form>/)?.[0];
-    for (const name of ["eventDate", "guests", "dayGuests"]) expect(form).toContain(`name="${name}"`);
+    for (const name of ["event", "eventDate", "guests", "dayGuests"]) expect(form).toContain(`name="${name}"`);
+    for (const [line, amount] of [["base", "1,600"], ["tier1", "2,000"], ["tier2", "800"], ["day", "1,000"], ["total", "5,400"]]) {
+      expect(page).toContain(`data-line="${line}">$${amount}<`);
+    }
+  });
+
+  it("lets a guest with dates open a stay's photos instead of redirecting past them", async () => {
+    const withDates = (await nextConfig.redirects!()).filter((r) => r.has?.some((h) => h.key === "checkIn"));
+    expect(withDates.map((r) => r.source)).toEqual(["/booking-request"]);
+  });
+
+  it("follows the pet rules in /admin", async () => {
+    expect(await render("/cozycottage")).toContain("One pet, $50");
+    for (const path of ["/book-the-farm", "/booking-request", "/before-you-arrive", "/tt-cafe"]) {
+      expect(await render(path), path).toContain("Pets $50 each, up to 5");
+    }
+    stays({ petFee: 0, maxPets: 1 });
+    expect(await render("/cozycottage")).toContain("One pet, free");
+    stays({ petsAllowed: false });
+    for (const path of ["/cozycottage", "/book-the-farm"]) {
+      const page = await render(path);
+      expect(page, path).toContain("No pets");
+      expect(page, path).not.toContain("$50");
+    }
+    vi.mocked(getAllUnits).mockResolvedValue(publishedUnits);
+  });
+
+  it("drops the price, cards and booking buttons of a hidden stay", async () => {
+    vi.mocked(getAllUnits).mockResolvedValue(publishedUnits.filter((u) => u.slug.current !== "cozy-cottage"));
+    for (const path of guestPaths) {
+      const page = await render(path);
+      expect(page, path).not.toMatch(/\$149|href="\/lodging\/cozy-cottage|rooms\/29332611|sites\/374668|<!--\/?(no-)?stay/);
+    }
+    const page = await render("/cozycottage");
+    expect(page).toContain("Part of Book the Farm");
+    expect(page).not.toContain('"price"');
+    expect(await render("/lodging")).not.toContain('staycard"><a href="/cozycottage"');
+    expect(Object.keys(JSON.parse((await render("/")).match(/id="rates">([^<]+)</)![1]))).not.toContain("/cozycottage");
+    vi.mocked(getAllUnits).mockResolvedValue(publishedUnits.filter((u) => u.isWholeProperty));
+    expect(await render("/lodging")).not.toContain("Individual stays");
+    expect(await render("/book-the-farm")).not.toContain("Just a few of you?");
+    vi.mocked(getAllUnits).mockResolvedValue(publishedUnits);
+    expect(await render("/cozycottage")).not.toMatch(/<!--|Part of Book the Farm/);
+    expect(await render("/book-the-farm")).toContain("Individual stays from $129 / night");
   });
 
   it("uses one name for checking dates", async () => {
     for (const path of guestPaths) {
-      expect(await render(path), path).not.toMatch(/Plan your weekend|Ask about dates|Find dates|View listing/);
+      expect(await render(path), path).not.toMatch(/Check dates|Plan your weekend|Ask about dates|Find dates|View listing/);
     }
   });
 

@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const unit = await getUnitBySlug(slug);
   if (!unit) return {};
   return {
-    title: `${unit.name} · Check dates | Pine Valley at Dillard Mill`,
+    title: `${unit.name} · Request dates | Pine Valley at Dillard Mill`,
     // Search engines should show the illustrated page, not the request form.
     alternates: { canonical: getUnitUrl(slug) },
   };

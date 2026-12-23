@@ -5,11 +5,12 @@ import { generateVacationRentalSchema } from "@/lib/schema";
 import { generateLocalBusinessStructuredData, siteConfig } from "@/lib/seo";
 import {
   FARM_BASE, FARM_BASE_GUESTS, FARM_DAY_GUEST, FARM_EVENT_MAX, FARM_MAX_GUESTS, FARM_TIERS,
-  farmEstimate, farmEstimateText, wholeDollars,
+  farmEstimate, farmEstimateText, farmLines, wholeDollars,
 } from "@/lib/booking/farm-rates";
 import { getPolicies } from "@/lib/stays/policies";
-import { getUnitBySlug } from "@/lib/stays/queries";
-import { nightlyRate } from "@/lib/stays/rates";
+import { getAllUnits } from "@/lib/stays/queries";
+import { lowestRate, nightlyRate, petRule } from "@/lib/stays/rates";
+import type { RentalUnit } from "@/lib/stays/types";
 import { getUnitUrl } from "@/lib/utils/slugToUrl";
 import { directory, header, footer } from "./shell";
 import pages from "./pages.json";
@@ -28,36 +29,49 @@ const mapHead = `
 
 const paragraphs = (text: string) =>
   text.trim().split(/\n\s*\n/).map((p) => `<p>${escape(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
-const petFee = (fee: number | undefined, max: number) =>
-  max === 1 ? `One pet, ${wholeDollars(fee || PET_FEE)}` : `Pets ${wholeDollars(fee || PET_FEE)} each, up to ${max}`;
 const fold = (title: string, text: string | null | undefined) =>
   text?.trim() ? `<details class="fold"><summary>${title}</summary><div>${paragraphs(text)}</div></details>` : "";
-// Used until /admin has a pet fee: dollars for each pet a stay, and the limits.
-const PET_FEE = 50;
-const MAX_PETS: Record<string, number> = { "cozy-cottage": 1 };
+/**
+ * Keep the parts of a page about stays that are on the website, and drop those
+ * about hidden ones. "any" means any individual stay; "no-" parts are shown
+ * only while the stay is hidden.
+ */
+function keepListed(body: string, stays: RentalUnit[]) {
+  const listed = (key: string) =>
+    stays.some((u) => (key === "any" ? !u.isWholeProperty : u.slug.current === key));
+  const part = /<!--(no-)?stay:([a-z-]+)-->([\s\S]*?)<!--\/\1stay:\2-->/g;
+  const pass = (html: string): string =>
+    html.replace(part, (_, no, key: string, inner: string) => (listed(key) === !no ? pass(inner) : ""));
+  return pass(body);
+}
 
 /**
  * Fill the prices and policies in a page. Nightly rates, fees and policies come
  * from /admin, the farm's rates from farm-rates.ts. A policy that isn't written
  * yet leaves nothing on the page.
  */
-async function fillPrices(body: string) {
+async function fillPrices(file: string, stays: RentalUnit[]) {
+  const body = keepListed(file, stays);
   if (!body.includes("{{")) return body;
   const rates: Record<string, string> = {};
   const fees: Record<string, string> = {};
+  const pets: Record<string, string> = {};
   const policies = /\{\{(fees:|cancellation|house-rules|check-in)/.test(body) ? await getPolicies() : null;
+  const individual = stays.filter((u) => !u.isWholeProperty);
   for (const stay of publishedUnits) {
     const slug = stay.slug.current;
-    if (stay.isWholeProperty || !(body.includes(`:${slug}}}`) || body.includes("{{rates}}"))) continue;
-    const live = await getUnitBySlug(slug);
-    const rate = nightlyRate(live ?? stay);
-    if (rate) rates[slug] = rate;
+    const live = stays.find((u) => u.slug.current === slug);
+    pets[slug] = petRule(live ?? stay);
+    if (stay.isWholeProperty || !live) continue;
+    rates[slug] = nightlyRate(live) ?? "";
     fees[slug] = [
-      live?.cleaningFee && `${wholeDollars(live.cleaningFee)} cleaning fee`,
-      petFee(live?.petFee, (live?.petFee && live.maxPets) || MAX_PETS[slug] || 2),
+      live.cleaningFee && `${wholeDollars(live.cleaningFee)} cleaning fee`,
+      pets[slug],
       policies?.taxed && "Plus tax",
     ].filter(Boolean).join(" · ");
   }
+  const from = lowestRate(individual);
+  const lines = farmLines(FARM_MAX_GUESTS, FARM_EVENT_MAX - FARM_MAX_GUESTS)!;
   const times = [
     policies?.checkInTime && `Check in from ${policies.checkInTime}.`,
     policies?.checkOutTime && `Check out by ${policies.checkOutTime}.`,
@@ -70,6 +84,8 @@ async function fillPrices(body: string) {
     rates: JSON.stringify(Object.fromEntries(
       Object.entries(rates).map(([slug, rate]) => [getUnitUrl(slug), rate]),
     )),
+    "individual-from": from ? ` from ${from}` : "",
+    ...Object.fromEntries(Object.entries(lines).map(([key, n]) => ["farm-line-" + key, wholeDollars(n)])),
     "farm-base": wholeDollars(FARM_BASE),
     "farm-tier-1": wholeDollars(FARM_TIERS[0].perGuest),
     "farm-tier-2": wholeDollars(FARM_TIERS[1].perGuest),
@@ -78,6 +94,8 @@ async function fillPrices(body: string) {
       max: FARM_EVENT_MAX,
       dayGuest: FARM_DAY_GUEST,
       included: FARM_BASE_GUESTS,
+      base: FARM_BASE,
+      firstTier: FARM_TIERS[0].upTo,
       totals: Array.from({ length: FARM_MAX_GUESTS }, (_, i) => farmEstimate(i + 1)),
     })),
     "farm-event-estimate": farmEstimateText(FARM_MAX_GUESTS, FARM_EVENT_MAX - FARM_MAX_GUESTS)!,
@@ -88,7 +106,9 @@ async function fillPrices(body: string) {
   };
   return body.replace(/\{\{([^}]+)\}\}/g, (token, key: string) => {
     const value = key.startsWith("rate:") ? rates[key.slice(5)]
-      : key.startsWith("fees:") ? fees[key.slice(5)] : values[key];
+      
+      : key.startsWith("fees:") ? fees[key.slice(5)]
+      : key.startsWith("pets:") ? pets[key.slice(5)] : values[key];
     if (value === undefined) throw new Error(`Unknown price ${token}`);
     return value;
   });
@@ -113,9 +133,12 @@ export function servePage(path: string) {
       siteConfig.url,
     ).href);
     const unit = publishedUnits.find((stay) => getUnitUrl(stay.slug.current) === path);
-    const body = await fillPrices(file);
-    const live = unit && (await getUnitBySlug(unit.slug.current));
-    const schema = unit ? generateVacationRentalSchema({ ...unit, basePrice: live?.basePrice ?? unit.basePrice }) : generateLocalBusinessStructuredData();
+    const stays = await getAllUnits();
+    const body = await fillPrices(file, stays);
+    const live = unit && stays.find((u) => u.slug.current === unit.slug.current);
+    const schema = unit && live
+      ? generateVacationRentalSchema({ ...unit, basePrice: live.basePrice })
+      : generateLocalBusinessStructuredData();
     const document = `<!doctype html>
 <html lang="en">
 <head>

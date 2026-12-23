@@ -12,6 +12,7 @@ export function GuestMessageForm({
   initialCheckOut = "",
   initialGuests = "",
   initialPets = "",
+  initialEvent = "",
   initialEventDate = "",
   initialDayGuests = "",
   units = [],
@@ -22,14 +23,18 @@ export function GuestMessageForm({
   initialCheckOut?: string;
   initialGuests?: string;
   initialPets?: string;
+  initialEvent?: string;
   initialEventDate?: string;
   initialDayGuests?: string;
-  units?: { slug: string; name: string }[];
+  units?: { slug: string; name: string; maxGuests?: number; maxPets?: number }[];
 }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [stay, setStay] = useState(unitSlug);
   const [guests, setGuests] = useState(initialGuests);
   const [dayGuests, setDayGuests] = useState(initialDayGuests);
+  const selected = units.find((u) => u.slug === stay);
+  const maxPets = selected?.maxPets ?? 5;
+  const [pets, setPets] = useState(initialPets);
   const [error, setError] = useState("");
   const [token, setToken] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -54,14 +59,13 @@ export function GuestMessageForm({
           phone: data.get("phone") || undefined,
           unitSlug: data.get("unitSlug") || undefined,
           pets: data.get("pets") ? Number(data.get("pets")) : undefined,
+          event: data.get("event") || undefined,
           eventDate: data.get("eventDate") || undefined,
+          dayGuests: Number(data.get("dayGuests")) || undefined,
           checkIn: data.get("checkIn") || undefined,
           checkOut: data.get("checkOut") || undefined,
           guests: data.get("guests") ? Number(data.get("guests")) : undefined,
-          message: [
-            Number(data.get("dayGuests")) > 0 && `Day guests: ${data.get("dayGuests")}`,
-            data.get("message"),
-          ].filter(Boolean).join("\n\n"),
+          message: data.get("message"),
           website: data.get("website"),
           turnstileToken: token,
         }),
@@ -169,7 +173,7 @@ export function GuestMessageForm({
                 type="number"
                 name="guests"
                 min={1}
-                max={stay === "book-the-farm" ? FARM_MAX_GUESTS : 100}
+                max={stay === "book-the-farm" ? FARM_MAX_GUESTS : (selected?.maxGuests ?? 100)}
                 required
                 value={guests}
                 onChange={(event) => setGuests(event.target.value)}
@@ -178,9 +182,9 @@ export function GuestMessageForm({
             </label>
             <label className="field-label">
               Pets
-              <select name="pets" defaultValue={initialPets} className="field">
+              <select name="pets" value={Number(pets) <= maxPets ? pets : ""} onChange={(event) => setPets(event.target.value)} className="field">
                 <option value="">Optional</option>
-                {Array.from({ length: 6 }, (_, n) => (
+                {Array.from({ length: maxPets + 1 }, (_, n) => (
                   <option key={n} value={n}>{n || "No pets"}</option>
                 ))}
               </select>
@@ -189,6 +193,14 @@ export function GuestMessageForm({
           {estimate && <p role="status">{estimate}</p>}
           {stay === "book-the-farm" && (
             <div className="grid grid-cols-2 gap-4">
+              <label className="field-label col-span-2">
+                Occasion
+                <select name="event" defaultValue={/^(wedding|other)$/.test(initialEvent) ? initialEvent : ""} className="field">
+                  <option value="">Optional</option>
+                  <option value="wedding">Wedding, barn included</option>
+                  <option value="other">Other gathering</option>
+                </select>
+              </label>
               <label className="field-label">
                 Day guests
                 <input

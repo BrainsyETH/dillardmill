@@ -1,8 +1,8 @@
 // The published rate for renting the whole farm. The Rates page, the estimate
 // on Book the Farm and the request form all read it from here.
 //
-// This is an estimate for guests. Online card requests, when switched on for
-// the Farm in /admin, are priced only by pricing.ts.
+// This is an estimate for guests. The Farm takes inquiries only, because
+// pricing.ts cannot charge these tiers.
 
 export const FARM_NIGHTS = 2;
 export const FARM_BASE = 1600; // dollars, FARM_BASE_GUESTS or fewer
@@ -31,6 +31,15 @@ export function farmEstimate(guests: number): number | null {
     from = upTo;
   }
   return total;
+}
+
+/** What each line of the price list comes to, in dollars. Null as for farmEstimate. */
+export function farmLines(guests: number, dayGuests: number) {
+  const lodging = farmEstimate(guests);
+  if (lodging === null) return null;
+  const upTo30 = farmEstimate(Math.min(guests, FARM_TIERS[0].upTo))!;
+  const day = dayGuests * FARM_DAY_GUEST;
+  return { base: FARM_BASE, tier1: upTo30 - FARM_BASE, tier2: lodging - upTo30, day, total: lodging + day };
 }
 
 /**

@@ -344,3 +344,8 @@ summary.pv-river-head::-webkit-details-marker{display:none}
 .bathlist dt{font-weight:600;color:var(--ink)}
 .bathlist dd{margin:0 0 .7em}
 @media(max-width:760px){.venue .stayfacts,.venue .stayfees{text-align:center}}
+.venue .fewguests{margin-top:14px}
+.eventrates .total .label,.eventrates .total .val{font-weight:600}
+.eventrates .pv-extra-row{flex-wrap:nowrap}
+.eventrates .label{white-space:normal;min-width:0}
+.eventrates .val{white-space:nowrap}

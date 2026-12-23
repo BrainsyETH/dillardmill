@@ -39,6 +39,22 @@
       a.hidden = b.dataset.pick !== '0' && b.dataset.pick !== a.dataset.topic;
     });
   });
+  // Keep a guest's dates, group and pets while they look around the stays.
+  const todayHere = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const asked = new URLSearchParams(location.search), search = new URLSearchParams();
+  for (const [name,form] of [['checkIn',/^\d{4}-\d\d-\d\d$/],['checkOut',/^\d{4}-\d\d-\d\d$/],['guests',/^[1-9]\d?$/],['pets',/^\d$/]]) {
+    if (form.test(asked.get(name) || '')) search.set(name,asked.get(name));
+  }
+  if (!(search.get('checkIn') >= todayHere && search.get('checkOut') > search.get('checkIn'))) {
+    search.delete('checkIn');
+    search.delete('checkOut');
+  }
+  if (String(search)) for (const a of document.querySelectorAll('a[href^="/"]')) {
+    const url = new URL(a.href);
+    if (url.search || !/^\/(cozycottage|airstream|sebastian|book-the-farm|availability|inquire|lodging(\/[a-z-]+)?)$/.test(url.pathname)) continue;
+    url.search = search;
+    a.setAttribute('href',url.pathname + url.search + url.hash);
+  }
   // Dates start today at the property. A check-in needs a later check-out.
   for (const form of document.querySelectorAll('.datebar:not(.eventbar)')) {
     const {checkIn, checkOut, guests} = form.elements;
@@ -46,6 +62,15 @@
     const estimate = document.querySelector('.farmprice span');
     const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const after = iso => new Date(Date.parse(iso) + nights * 864e5).toISOString().slice(0,10);
+    for (const input of [checkIn,checkOut,guests]) {
+      const value = search.get(input.name);
+      if (value && !(input === guests && Number(value) > Number(guests.max))) input.value = value;
+    }
+    if (search.get('pets')) {
+      const pets = document.createElement('input');
+      pets.type = 'hidden'; pets.name = 'pets'; pets.value = search.get('pets');
+      form.append(pets);
+    }
     const sync = () => {
       checkIn.min = today;
       checkOut.min = after(checkIn.value || today);
@@ -66,7 +91,7 @@
   }
   for (const form of document.querySelectorAll('.eventbar')) {
     const {eventDate, guests, dayGuests} = form.elements;
-    const {max, dayGuest, included, totals} = JSON.parse(form.dataset.event);
+    const {max, dayGuest, included, base, firstTier, totals} = JSON.parse(form.dataset.event);
     const estimate = document.querySelector('.farmprice span');
     const sync = () => {
       eventDate.min = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -74,6 +99,9 @@
       dayGuests.max = max - (totals[night - 1] ? night : 1);
       // Without a valid group, show no total rather than a wrong one.
       const ok = totals[night - 1] && Number.isInteger(day) && day >= 0 && night + day <= max;
+      const upToFirst = totals[Math.min(night,firstTier) - 1];
+      const lines = ok && {base, tier1: upToFirst - base, tier2: totals[night - 1] - upToFirst, day: day * dayGuest, total: totals[night - 1] + day * dayGuest};
+      document.querySelectorAll('[data-line]').forEach(n => n.textContent = lines ? '$' + lines[n.dataset.line].toLocaleString('en-US') : '–');
       const party = night > included ? night : 'up to ' + included;
       estimate.textContent = !ok ? 'Up to ' + totals.length + ' overnight and ' + max + ' in all.' :
         '$' + (totals[night - 1] + day * dayGuest).toLocaleString('en-US') + ' for 2 nights, ' +

@@ -12,6 +12,7 @@ type Details = {
   checkOut?: string;
   guests?: string;
   pets?: string;
+  event?: string;
   eventDate?: string;
   dayGuests?: string;
 };
@@ -34,6 +35,7 @@ export function ReservationOptions(details: Details) {
   const [dayGuests, setDayGuests] = useState(
     farm && /^[1-9]\d?$/.test(details.dayGuests ?? "") ? details.dayGuests! : "",
   );
+  const wedding = details.event === "wedding";
   const nights = farm ? FARM_NIGHTS : 1;
   const [copied, setCopied] = useState("");
   const estimate = farm ? farmEstimateText(Number(guests), Number(dayGuests)) : null;
@@ -41,14 +43,15 @@ export function ReservationOptions(details: Details) {
     stay,
     isIsoDate(checkIn) && `Check-in: ${checkIn}`,
     isIsoDate(checkOut) && `Check-out: ${checkOut}`,
+    farm && wedding && "Event: Wedding (barn included)",
     estimate && `Estimate: ${estimate}`,
     farm && eventDate && `Event date: ${eventDate}`,
     guests && `${farm ? "Overnight guests" : "Guests"}: ${guests}`,
     farm && Number(dayGuests) > 0 && `Day guests: ${dayGuests}`,
     pets && /^[0-5]$/.test(pets) && `Pets: ${pets}`,
   ].filter(Boolean).join("\n");
-  const barn = farm && (details.barn || !!eventDate);
-  const subject = barn ? "Farm and barn inquiry" : stay || "Pine Valley stay";
+  const barn = farm && (details.barn || wedding || !!eventDate);
+  const subject = farm && wedding ? "Wedding inquiry" : barn ? "Farm and barn inquiry" : stay || "Pine Valley stay";
   const question = barn
     ? "Could you confirm availability and pricing for our event?"
     : "Could you confirm availability and pricing?";
@@ -68,7 +71,7 @@ export function ReservationOptions(details: Details) {
   const hasDetails = summary && summary !== stay;
   return (
     <div className="space-y-5">
-      <h2 className="text-3xl">Check dates</h2>
+      <h2 className="text-3xl">Request dates</h2>
       <div className="grid grid-cols-2 gap-4">
         <label className="field-label min-w-0">
           Check in
@@ -158,7 +161,7 @@ export function ReservationOptions(details: Details) {
       <p className="text-sm leading-relaxed">
         Your hosts will confirm availability and pricing.
       </p>
-      <a className="btn btn-primary w-full" href={email}>{barn ? "Email about the barn" : "Email your hosts"}</a>
+      <a className="btn btn-primary w-full" href={email}>{farm && wedding ? "Email about your wedding" : barn ? "Email about the barn" : "Email your hosts"}</a>
       <div className="flex flex-wrap gap-x-5 gap-y-3">
         <a href="tel:+13148434321" className="text-link">(314) 843-4321</a>
       </div>

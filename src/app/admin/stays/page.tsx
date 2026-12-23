@@ -62,7 +62,7 @@ export default async function StaysPage({
               <Cell label="Guests">{u.maxGuests}</Cell>
               <Cell label="On website">{u.listed ? "Shown" : "Hidden"}</Cell>
               <Cell label="Online requests">
-                {u.directBookingEnabled ? "On" : "Off"}
+                {u.directBookingEnabled && !u.isWholeProperty ? "On" : "Off"}
               </Cell>
               <Cell label="Airbnb import">
                 {u.airbnbIcalUrl ? "Connected" : "Manual"}

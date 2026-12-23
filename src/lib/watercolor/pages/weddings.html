@@ -1,24 +1,26 @@
 <div class="sprig page-leaf" aria-hidden="true"></div><main id="page" class="venue page-weddings"><section class="titlepage"><h1>Weddings</h1>
 <p class="farmfacts"><span>100 guests</span><span>50 overnight</span><span>Barn included</span></p>
 <form class="datebar eventbar" id="stay-request" action="/lodging/book-the-farm" data-event="{{farm-event}}">
+<input type="hidden" name="event" value="wedding">
 <label>Event date<input type="date" name="eventDate"></label>
 <label>Overnight guests<input type="number" name="guests" inputmode="numeric" min="1" max="50" value="50" required></label>
 <label>Day guests<input type="number" name="dayGuests" inputmode="numeric" min="0" max="50" value="50" required></label>
 <button class="outline">Ask about your date</button></form>
 <p class="farmprice"><span aria-live="polite">{{farm-event-estimate}}.</span></p></section>
+<section class="chapter eventrates"><h2>Pricing</h2>
+<div class="pv-extra-row"><span class="label">First 10 overnight guests, 2 nights</span><span class="val" data-line="base">{{farm-line-base}}</span></div>
+<div class="pv-extra-row"><span class="label">Guests 11–30, {{farm-tier-1}} each</span><span class="val" data-line="tier1">{{farm-line-tier1}}</span></div>
+<div class="pv-extra-row"><span class="label">Guests 31–50, camping, {{farm-tier-2}} each</span><span class="val" data-line="tier2">{{farm-line-tier2}}</span></div>
+<div class="pv-extra-row"><span class="label">Day guests, {{farm-day-guest}} each per day</span><span class="val" data-line="day">{{farm-line-day}}</span></div>
+<div class="pv-extra-row"><span class="label">The barn and cleaning</span><span class="val">Included</span></div>
+<div class="pv-extra-row total"><span class="label">Estimated total</span><span class="val" data-line="total">{{farm-line-total}}</span></div>
+</section>
 <section class="pair start"><div class="sheet"><figure class="comparison"><button data-reveal aria-label="Show photograph of The Barn" data-label="The Barn" aria-pressed="false"><img class="watercolor" src="/watercolor/images/barn-loft.webp" srcset="/watercolor/images/barn-loft-m.webp 960w, /watercolor/images/barn-loft.webp 1448w" sizes="(max-width:760px) 66vw, 60vw" alt="The Barn in watercolor" width="1448" height="1086" fetchpriority="high"><img class="actual" src="/watercolor/images/photo-26.webp" srcset="/watercolor/images/photo-26-m.webp 960w, /watercolor/images/photo-26.webp 1920w" sizes="(max-width:760px) 66vw, 60vw" alt="The Barn" width="1920" height="1440" fetchpriority="high"></button><figcaption><button data-mode="art" aria-pressed="true">Watercolor</button><button data-mode="photo" aria-pressed="false">Photograph</button></figcaption></figure></div>
 <div class="copy"><h2>The Barn</h2><p>A dance floor and stage in the loft, under string lights that follow the curved roof.</p>
 <div class="acts"><a class="textlink" href="/#barn">Tour the barn</a></div></div></section>
 <section class="chapter"><h2>The rest of the farm</h2><div class="staygrid"><article class="staycard"><img class="phototile" src="/watercolor/collection/courtyard-night-grid.webp" alt="" width="1920" height="1440" loading="lazy" decoding="async"><div><h3>The Courtyard</h3><p>Open lawn and big trees beside the barn.</p></div></article>
 <article class="staycard"><img class="phototile" src="/watercolor/collection/photo-21-grid.webp" alt="" width="1920" height="1440" loading="lazy" decoding="async"><div><h3>TT Café</h3><p>Dinner for 30, with a commercial kitchen.</p><div class="acts"><a class="textlink" href="/tt-cafe">See the café</a></div></div></article>
 <article class="staycard"><img class="phototile" src="/watercolor/collection/photo-23-grid.webp" alt="" width="1920" height="1440" loading="lazy" decoding="async"><div><h3>Eight stays</h3><p>17 beds, or up to 50 guests overnight with camping.</p><div class="acts"><a class="textlink" href="/lodging">See the stays</a></div></div></article></div></section>
-<section class="chapter eventrates"><h2>Pricing</h2>
-<div class="pv-extra-row"><span class="label">The farm, 2 nights, up to 10 guests</span><span class="val">{{farm-base}}</span></div>
-<div class="pv-extra-row"><span class="label">Overnight guests 11–30</span><span class="val">{{farm-tier-1}} each</span></div>
-<div class="pv-extra-row"><span class="label">Overnight guests 31–50, camping</span><span class="val">{{farm-tier-2}} each</span></div>
-<div class="pv-extra-row"><span class="label">Day guests</span><span class="val">{{farm-day-guest}} each per day</span></div>
-<div class="pv-extra-row"><span class="label">Cleaning fee</span><span class="val">Included</span></div>
-<div class="pv-extra-row"><span class="label">The barn</span><span class="val">Included</span></div></section>
 <section class="chapter"><h2>The barn and Courtyard</h2><div class="album wide barn-photos"><a href="/watercolor/collection/field-barn.webp" data-album="barn" class="print" aria-label="Enlarge The barn from the field in evening sun" data-caption="The barn from the field in evening sun"><img src="/watercolor/collection/field-barn-grid.webp" alt="The barn from the field in evening sun" width="1920" height="1440" loading="lazy" decoding="async"></a>
 <a href="/watercolor/collection/courtyard-concert.webp" data-album="barn" class="print" aria-label="Enlarge Live music in the Courtyard" data-caption="Live music in the Courtyard"><img src="/watercolor/collection/courtyard-concert-grid.webp" alt="Live music in the Courtyard" width="1920" height="1440" loading="lazy" decoding="async"></a>
 <a href="/watercolor/images/barn-dance-floor.webp" data-album="barn" class="print" aria-label="Enlarge The barn loft and open dance floor facing the stage" data-caption="The barn loft and open dance floor facing the stage"><img src="/watercolor/collection/barn-dance-floor-grid.webp" alt="The barn loft and open dance floor facing the stage" width="2048" height="1536" loading="lazy" decoding="async"></a>

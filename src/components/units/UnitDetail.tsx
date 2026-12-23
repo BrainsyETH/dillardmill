@@ -9,7 +9,7 @@ import {
   stayDetails,
   sleepingArrangement,
 } from "@/lib/content/property";
-import { nightlyRate } from "@/lib/stays/rates";
+import { nightlyRate, petLimit } from "@/lib/stays/rates";
 import { getUnitUrl } from "@/lib/utils/slugToUrl";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { ReservationOptions } from "@/components/forms/ReservationOptions";
@@ -37,6 +37,7 @@ function RequestPanel({
           checkOut={params.get("checkOut") || ""}
           guests={params.get("guests") || ""}
           pets={params.get("pets") || ""}
+          event={params.get("event") || ""}
           eventDate={params.get("eventDate") || ""}
           dayGuests={params.get("dayGuests") || ""}
         />
@@ -46,7 +47,7 @@ function RequestPanel({
   if (unit.directBookingEnabled === false)
     return (
       <div className="booking-panel p-5 sm:p-7">
-        <h2 className="text-3xl mb-4">Check dates</h2>
+        <h2 className="text-3xl mb-4">Request dates</h2>
         <p className="mb-6 text-sm leading-relaxed">
           Send your dates and group size. We’ll reply with availability and a
           quote.
@@ -58,9 +59,10 @@ function RequestPanel({
           initialCheckOut={params.get("checkOut") || ""}
           initialGuests={params.get("guests") || ""}
           initialPets={params.get("pets") || ""}
+          initialEvent={params.get("event") || ""}
           initialEventDate={params.get("eventDate") || ""}
           initialDayGuests={params.get("dayGuests") || ""}
-          units={[{ slug: unit.slug.current, name: unit.name }]}
+          units={[{ slug: unit.slug.current, name: unit.name, maxGuests: unit.maxGuests, maxPets: petLimit(unit) }]}
         />
       </div>
     );
@@ -101,6 +103,7 @@ export function UnitDetail({
   }, []);
   const rate = nightlyRate(unit);
   const about = getUnitUrl(unit.slug.current);
+  const allStays = "/lodging"; // a full page load, so venue.js can keep the guest's dates
   // These stays have an illustrated page with the photographs and the full
   // description, so this one is only the request.
   if (info) {
@@ -252,9 +255,9 @@ export function UnitDetail({
         </aside>
       </div>
       <div className="border-t border-brand-sand mt-14 pt-8">
-        <Link href="/lodging" className="text-link">
+        <a href={allStays} className="text-link">
           ← Browse all stays
-        </Link>
+        </a>
       </div>
       {/* Shown at every width once the panel is out of view. It scrolls back
           to the panel without changing the address, which belongs to the
@@ -279,7 +282,7 @@ export function UnitDetail({
                 panel.current?.scrollIntoView({ block: "start" });
               }}
             >
-              Check dates
+              Request dates
             </a>
           </div>
         </div>

@@ -59,6 +59,7 @@ describe("stay form", () => {
       { directBookingEnabled: "on", basePriceCents: "" },
       /nightly price before/,
     ],
+    [{ directBookingEnabled: "on", isWholeProperty: "on" }, /inquiries only/],
     [{ basePriceCents: "15o" }, /Nightly price/],
     [{ baseGuests: "6" }, /cannot exceed/],
     [{ slug: "Cozy Cottage" }, /Web address/],

@@ -41,7 +41,7 @@ export default function Contact() {
             href="/lodging/book-the-farm#stay-request"
             className="underline underline-offset-4"
           >
-            Check dates
+            Request dates
           </Link>
         </p>
       </div>
@@ -53,7 +53,7 @@ export default function Contact() {
             <h2 className="text-3xl mb-4">Planning a stay?</h2>
             <p className="mb-6">See which stays are open for your dates, or call or email us with your group size and preferred stay.</p>
             <Link href="/availability" className="btn btn-primary">
-              Check dates
+              Request dates
             </Link>
           </section>
         )}

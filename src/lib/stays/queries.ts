@@ -41,7 +41,7 @@ function toDisplay(u: UnitRecord): RentalUnit {
     airbnbUrl: u.airbnbUrl ?? undefined,
     hipcampUrl: u.hipcampUrl ?? undefined,
     vrboUrl: u.vrboUrl ?? undefined,
-    directBookingEnabled: u.directBookingEnabled && u.basePriceCents > 0,
+    directBookingEnabled: u.directBookingEnabled && !u.isWholeProperty && u.basePriceCents > 0,
     isWholeProperty: u.isWholeProperty,
     available: u.listed,
     sortOrder: u.sortOrder,
