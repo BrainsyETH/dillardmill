@@ -30,6 +30,7 @@ jobs:
             echo "::error::Set SITE_URL to the app subdomain and configure CRON_SECRET. No calendars refreshed."
             exit 1
           fi
-          curl --fail-with-body -sS --max-time 90 \
+          curl --fail --silent --show-error --max-time 90 \
             -H "Authorization: Bearer $CRON_SECRET" \
-            "$SITE_URL/api/cron/calendar-sync"
+            "https://app.dillardmill.com/api/cron/calendar-sync" \
+            | jq -e '(.failed | type == "array") and (.failed | length == 0) and (.synced | type == "number")' >/dev/null

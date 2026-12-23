@@ -57,7 +57,14 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
     booking = await getBookingByConfirmation(code);
   }
   if (!booking || !HEADINGS[booking.booking_status]) notFound();
-  const h = HEADINGS[booking.booking_status];
+  const heading = HEADINGS[booking.booking_status];
+  // Don't tell the guest the hold is gone until Square has confirmed it.
+  const holdPending =
+    (booking.booking_status === 'declined' || booking.booking_status === 'expired') &&
+    booking.payment_status === 'authorized';
+  const h = holdPending
+    ? { ...heading, body: 'You were not charged. The hold on your card is being released.' }
+    : heading;
   const firstName = booking.guest_name.split(' ')[0];
 
   return (

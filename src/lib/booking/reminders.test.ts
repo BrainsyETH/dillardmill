@@ -23,7 +23,10 @@ let db: Db;
 const reminder = vi.mocked(email.sendOwnerRequestReminder);
 const HOUR = 3600_000;
 
-/** A request created `ageHours` ago that expires `leftHours` from now. */
+/**
+ * A request created `ageHours` ago that expires `leftHours` from now. Nights
+ * are weekdays (Jan 2 and Jan 6, 2031), which individual stays can always take.
+ */
 async function request(night: number, ageHours: number, leftHours: number) {
   const day = (n: number) =>
     new Date(Date.UTC(2031, 0, 1 + n)).toISOString().slice(0, 10);
@@ -66,7 +69,7 @@ beforeEach(async () => {
 describe("remindOwnerOfWaitingRequests", () => {
   it("reminds once, only in the last six hours of the window", async () => {
     await request(1, 4, 20); // plenty of time left
-    const soon = await request(3, 19, 5);
+    const soon = await request(5, 19, 5);
     expect(await remindOwnerOfWaitingRequests()).toEqual({ reminded: 1 });
     expect(reminder).toHaveBeenCalledTimes(1);
     expect(reminder.mock.calls[0][0].id).toBe(soon);
@@ -79,7 +82,7 @@ describe("remindOwnerOfWaitingRequests", () => {
   it("waits for the second half of a short response window", async () => {
     await request(1, 1, 3); // 4-hour window, 3 hours left
     expect(await remindOwnerOfWaitingRequests()).toEqual({ reminded: 0 });
-    await request(3, 2.5, 1.5); // 4-hour window, 1.5 hours left
+    await request(5, 2.5, 1.5); // 4-hour window, 1.5 hours left
     expect(await remindOwnerOfWaitingRequests()).toEqual({ reminded: 1 });
   });
 
@@ -89,7 +92,7 @@ describe("remindOwnerOfWaitingRequests", () => {
       "UPDATE bookings SET booking_status = 'confirmed' WHERE id = $1",
       [answered],
     );
-    await request(3, 25, -1);
+    await request(5, 25, -1);
     expect(await remindOwnerOfWaitingRequests()).toEqual({ reminded: 0 });
     expect(reminder).not.toHaveBeenCalled();
   });
@@ -100,5 +103,39 @@ describe("remindOwnerOfWaitingRequests", () => {
     expect(await remindOwnerOfWaitingRequests()).toEqual({ reminded: 0 });
     expect(await remindOwnerOfWaitingRequests()).toEqual({ reminded: 1 });
     expect(reminder).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up on a slow email provider and sends the others", async () => {
+    const slow = await request(1, 20, 4);
+    const quick = await request(5, 20, 5);
+    reminder.mockImplementation((b) =>
+      b.id === slow ? new Promise<boolean>(() => {}) : Promise.resolve(true),
+    );
+    const started = Date.now();
+    expect(await remindOwnerOfWaitingRequests({ timeoutMs: 50 })).toEqual({
+      reminded: 1,
+    });
+    expect(Date.now() - started).toBeLessThan(2000);
+    expect(reminder.mock.calls.map(([b]) => b.id).sort()).toEqual(
+      [slow, quick].sort(),
+    );
+
+    // The slow one was never marked, so the next run picks it up.
+    reminder.mockReset();
+    reminder.mockResolvedValue(true);
+    expect(await remindOwnerOfWaitingRequests()).toEqual({ reminded: 1 });
+    expect(reminder.mock.calls[0][0].id).toBe(slow);
+  });
+
+  it("a run that is cut short loses nothing", async () => {
+    const id = await request(1, 20, 4);
+    reminder.mockRejectedValueOnce(new Error("function stopped"));
+    expect(await remindOwnerOfWaitingRequests()).toEqual({ reminded: 0 });
+    const { rows } = await db.query(
+      "SELECT reminder_sent_at FROM bookings WHERE id = $1",
+      [id],
+    );
+    expect(rows).toEqual([{ reminder_sent_at: null }]);
+    expect(await remindOwnerOfWaitingRequests()).toEqual({ reminded: 1 });
   });
 });

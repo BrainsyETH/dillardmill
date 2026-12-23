@@ -10,3 +10,16 @@ export function timeLeft(
   const m = Math.floor((ms % 3600_000) / 60_000);
   return h ? `${h}h ${m}m` : `${m} min`;
 }
+
+/** "Thu, Dec 24, 5:48 PM Central" — the property's own clock. */
+export function formatDeadline(expires: string | Date | null): string | null {
+  if (!expires) return null;
+  return `${new Date(expires).toLocaleString("en-US", {
+    timeZone: "America/Chicago",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  })} Central`;
+}

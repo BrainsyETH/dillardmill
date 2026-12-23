@@ -5,7 +5,7 @@ import { formatCents } from "@/lib/booking/pricing";
 import { BookingActions } from "@/components/admin/BookingActions";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { formatStay } from "@/lib/booking/dates";
-import { timeLeft } from "@/lib/admin/format";
+import { formatDeadline, timeLeft } from "@/lib/admin/format";
 
 export const metadata = { title: "Bookings | Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -34,6 +34,11 @@ const day = (d: string | Date) => {
   });
 };
 
+/** Ended without a charge, but Square has not confirmed the hold is gone. */
+const holdStuck = (b: BookingRow) =>
+  (b.booking_status === "declined" || b.booking_status === "expired") &&
+  b.payment_status === "authorized";
+
 function BookingCard({ b, focus }: { b: BookingRow; focus: boolean }) {
   const q = b.quote;
   return (
@@ -53,6 +58,7 @@ function BookingCard({ b, focus }: { b: BookingRow; focus: boolean }) {
         >
           {STATUS_LABEL[b.booking_status] ?? b.booking_status}
           {b.payment_status === "paid" ? " · paid" : ""}
+          {holdStuck(b) ? " · card hold not released yet" : ""}
           {b.payment_status === "refunded" ? " · refunded" : ""}
           {b.payment_status === "partially_refunded"
             ? " · partly refunded"
@@ -108,8 +114,19 @@ function BookingCard({ b, focus }: { b: BookingRow; focus: boolean }) {
       </p>
       {b.booking_status === "requested" && (
         <p className="text-sm">
-          <strong>{timeLeft(b.expires_at)} left to respond.</strong> Check these
-          dates on the other platforms listing this stay before approving.
+          <strong>
+            {timeLeft(b.expires_at)} left to respond
+            {b.expires_at ? `, until ${formatDeadline(b.expires_at)}` : ""}.
+          </strong>{" "}
+          Check these dates on the other platforms listing this stay before
+          approving.
+        </p>
+      )}
+      {holdStuck(b) && (
+        <p className="text-sm text-red-800">
+          Square did not release the hold on this card. It is retried
+          automatically, and Square drops an unused hold itself within about a
+          week.
         </p>
       )}
       {b.decision_note && (
