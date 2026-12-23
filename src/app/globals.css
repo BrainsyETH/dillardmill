@@ -252,9 +252,18 @@
     font-size: 1.35rem;
     font-weight: 500;
   }
+  /* Past days are dimmed. Only booked or unusable days are struck through,
+     and a day inside the selection is never either. */
   .booking-panel .rdp-disabled {
     opacity: 0.45;
+  }
+  .rdp-root .day-unavailable {
     text-decoration: line-through;
+  }
+  /* Inside the minimum stay: tappable for an explanation, so it keeps
+     readable contrast instead of the disabled opacity. */
+  .rdp-root .day-too-short:not(.rdp-selected) {
+    color: var(--color-stone);
   }
   .booking-panel .rdp-selected {
     font-weight: 600;
