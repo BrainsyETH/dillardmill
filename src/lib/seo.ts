@@ -4,7 +4,10 @@ export const siteConfig = {
   name: "Pine Valley at Dillard Mill",
   description:
     "Vintage trailers, a cozy cottage, and room to gather beside Dillard Mill in the Missouri Ozarks.",
-  // The Squarespace storefront does not serve this app’s pages and assets.
+  // The address that serves this app. The Squarespace storefront on the apex
+  // domain does not serve these pages, so links, previews and the guest-form
+  // security check all use this host. When the domain moves to this app,
+  // change this one line to https://dillardmill.com.
   url: "https://app.dillardmill.com",
   ogImage: "/images/property/819922e5ba54.webp",
   keywords: [

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { verifyHuman } from "./turnstile";
+import { siteConfig } from "@/lib/seo";
+import { allowedHostnames, verifyHuman } from "./turnstile";
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -43,6 +44,25 @@ describe("Turnstile server verification", () => {
       ),
     );
     expect(await verifyHuman("test-token", "booking")).toBeNull();
+  });
+  it("always accepts the address this app is served on, plus the listed hosts", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "test-secret");
+    const host = new URL(siteConfig.url).hostname;
+    const verify = async (hostname: string) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => Response.json({ success: true, action: "booking", hostname })),
+      );
+      return (await verifyHuman("test-token", "booking"))?.status ?? 200;
+    };
+    for (const listed of ["", "dillardmill.com,www.dillardmill.com", " dillardmill.com , "]) {
+      vi.stubEnv("TURNSTILE_ALLOWED_HOSTNAMES", listed);
+      expect(await verify(host), listed).toBe(200);
+      expect(await verify("dillardmill.com"), listed).toBe(200);
+      expect(await verify("attacker.example"), listed).toBe(400);
+      expect(await verify(""), listed).toBe(400);
+    }
+    expect(allowedHostnames()).not.toContain("");
   });
   it("fails closed when Cloudflare is unreachable", async () => {
     vi.stubEnv("TURNSTILE_SECRET_KEY", "test-secret");

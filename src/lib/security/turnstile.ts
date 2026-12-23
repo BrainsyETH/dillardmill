@@ -1,4 +1,24 @@
 import { NextResponse } from "next/server";
+import { siteConfig } from "@/lib/seo";
+
+/**
+ * Hosts a verified token may come from: the address this app is served on,
+ * plus TURNSTILE_ALLOWED_HOSTNAMES (previews, the apex domain) or, when that
+ * is unset, the host in NEXT_PUBLIC_SITE_URL. The app's own address is always
+ * included, so a stale setting cannot switch the guest forms off.
+ */
+export function allowedHostnames(): string[] {
+  const configured = new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://dillardmill.com",
+  ).hostname;
+  return [
+    new URL(siteConfig.url).hostname,
+    ...(process.env.TURNSTILE_ALLOWED_HOSTNAMES || configured)
+      .split(",")
+      .map((host) => host.trim())
+      .filter(Boolean),
+  ];
+}
 
 /** Verify before any database mutation or payment authorization. Fail closed in production. */
 export async function verifyHuman(
@@ -31,12 +51,7 @@ export async function verifyHuman(
       },
     );
     const result = await response.json();
-    const hostname = new URL(
-      process.env.NEXT_PUBLIC_SITE_URL || "https://dillardmill.com",
-    ).hostname;
-    const allowedHosts = (process.env.TURNSTILE_ALLOWED_HOSTNAMES || hostname)
-      .split(",")
-      .map((h) => h.trim());
+    const allowedHosts = allowedHostnames();
     if (
       !response.ok ||
       !result.success ||

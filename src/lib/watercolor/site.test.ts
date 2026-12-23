@@ -1,10 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getReservationUrl, getUnitUrl } from "@/lib/utils/slugToUrl";
 import { publishedUnits } from "@/lib/content/property";
 import { currentMarker, mapUnits } from "@/lib/map/map-units";
-import { guestPaths, servePage } from "./site";
+import { getUnitBySlug } from "@/lib/stays/queries";
+import { guestPaths, leadWithDirectBooking, servePage } from "./site";
+
+vi.mock("@/lib/stays/queries", () => ({ getUnitBySlug: vi.fn(async () => null) }));
 
 const json = (name: string) => JSON.parse(readFileSync(name, "utf8"));
 const search: string[][] = json("public/watercolor/pages.json");
@@ -108,7 +111,8 @@ describe("Guest site", () => {
     expect(await render("/book-the-farm")).toContain("1 full bed and a futon");
     expect(await render("/cozycottage")).toContain("full bed and premium futon sleeper");
     const rates = await render("/booking-request");
-    expect(rates).toContain("https://www.dillardmill.com/booking-request");
+    expect(rates).toContain('href="/availability"');
+    expect(rates).not.toContain("https://www.dillardmill.com/booking-request");
     expect(rates.match(/class="sleeps"/g)).toHaveLength(8);
     for (const path of guestPaths.filter((p) => p.startsWith("/gear/"))) {
       expect(await render(path)).toContain("https://www.dillardmill.com" + path);
@@ -117,6 +121,33 @@ describe("Guest site", () => {
       const page = await render(getUnitUrl(slug.current));
       expect(page).toContain(getReservationUrl(slug.current) + "#stay-request");
     }
+  });
+
+  it("leads a listing with on-site dates only when that stay takes online requests", async () => {
+    const order = (page: string) =>
+      [...page.matchAll(/<a class="(outline|textlink)" href="[^"]*">(Check dates|Ask about dates|Book via Airbnb|Book via Hipcamp)<\/a>/g)]
+        .map((m) => m[1] + ":" + m[2]);
+    for (const slug of ["cozy-cottage", "original-airstream", "the-sebastian"]) {
+      const path = getUnitUrl(slug);
+      const direct = getReservationUrl(slug) + "#stay-request";
+      // Online requests off: the platform listing is the way to book.
+      expect(order(await render(path)), slug).toEqual([
+        "outline:Book via Airbnb", "textlink:Book via Hipcamp", "textlink:Ask about dates",
+        "outline:Book via Airbnb", "textlink:Book via Hipcamp",
+      ]);
+      // Online requests on: both button rows lead with this site's calendar.
+      vi.mocked(getUnitBySlug).mockResolvedValueOnce({ directBookingEnabled: true } as never);
+      const page = await render(path);
+      expect(order(page), slug).toEqual([
+        "outline:Check dates", "textlink:Book via Airbnb", "textlink:Book via Hipcamp",
+        "outline:Check dates", "textlink:Book via Airbnb", "textlink:Book via Hipcamp",
+      ]);
+      expect(page.match(new RegExp(`<a class="outline" href="${direct}">Check dates</a>`, "g")), slug).toHaveLength(2);
+      expect(page).toContain(direct);
+    }
+    // The Farm has no platform listing, so its page is unchanged either way.
+    const farm = readFileSync("src/lib/watercolor/pages/book-the-farm.html", "utf8");
+    expect(leadWithDirectBooking(farm, "book-the-farm")).toBe(farm);
   });
 
   it("updates only the stale cottage configuration on the aerial map", () => {
