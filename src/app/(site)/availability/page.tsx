@@ -7,6 +7,7 @@ import { getAllBookableUnits, getBookingSettings } from "@/lib/booking/units";
 import { conflictingUnits } from "@/lib/booking/inventory";
 import { syncUnitIfStale } from "@/lib/calendar/sync";
 import { isRangeFree } from "@/lib/db/availability";
+import { farmEstimateText } from "@/lib/booking/farm-rates";
 import { quoteStay, type Quote } from "@/lib/booking/pricing";
 import { todayAtProperty } from "@/lib/booking/dates";
 import { groupNeedsFarm, matchesStay, parseStaySearch } from "@/lib/booking/search";
@@ -30,6 +31,7 @@ export default async function Lodging({
     ]),
   );
   const search = parseStaySearch(params);
+  const farmRate = farmEstimateText(search.guests);
   const candidates = search.error
     ? []
     : all.filter((u) => matchesStay(u, search));
@@ -181,7 +183,7 @@ export default async function Lodging({
               with camping, and 30 dinner seats in the TT Café.
             </p>
             <p className="mb-5">
-              Ask us to confirm dates, barn capacity and pricing for your group.
+              {farmRate && `${farmRate}. `}Barn rental is extra.
             </p>
             <div className="flex items-center flex-wrap gap-5">
               <Link href={`${farmUrl}#stay-request`} className="btn btn-primary">

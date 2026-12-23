@@ -1,6 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { todayAtProperty } from "@/lib/booking/dates";
+import { farmEstimateText } from "@/lib/booking/farm-rates";
+import { track } from "@/lib/track";
 import { HumanCheck } from "./HumanCheck";
 
 export function GuestMessageForm({
@@ -24,9 +26,11 @@ export function GuestMessageForm({
 }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [stay, setStay] = useState(unitSlug);
+  const [guests, setGuests] = useState(initialGuests);
   const [error, setError] = useState("");
   const [token, setToken] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const estimate = stay === "book-the-farm" ? farmEstimateText(Number(guests)) : null;
   const submission = useRef("");
   const status = useRef<HTMLDivElement>(null);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -61,6 +65,7 @@ export function GuestMessageForm({
         throw new Error(
           result.error || "Your message could not be saved. Please try again.",
         );
+      track(kind === "inquiry" ? "Inquiry sent" : "Message sent", { stay: stay || "none" });
       setState("sent");
       setTimeout(() => status.current?.focus(), 0);
     } catch (err) {
@@ -160,7 +165,8 @@ export function GuestMessageForm({
                 min={1}
                 max={100}
                 required
-                defaultValue={initialGuests}
+                value={guests}
+                onChange={(event) => setGuests(event.target.value)}
                 className="field"
               />
             </label>
@@ -174,6 +180,7 @@ export function GuestMessageForm({
               </select>
             </label>
           </div>
+          {estimate && <p role="status">{estimate}</p>}
           {stay === "book-the-farm" && (
             <label className="field-label">
               Event date <span className="font-normal">(optional)</span>

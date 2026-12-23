@@ -2,7 +2,7 @@
 // descriptive content from src/lib/content/property.ts.
 //
 // If the database is unreachable or not configured, pages still render from
-// the published content, with no prices and online requests off. Checkout
+// the published content and rates, with online requests off. Checkout
 // itself always reads the database directly (src/lib/booking/units.ts).
 
 import { listUnits, type UnitRecord } from "./repository";
@@ -19,7 +19,7 @@ function toDisplay(u: UnitRecord): RentalUnit {
     name: u.name,
     slug: { _type: "slug", current: u.slug },
     shortDescription: u.shortDescription || content?.description,
-    basePrice: dollars(u.basePriceCents),
+    basePrice: dollars(u.basePriceCents) || (fallback?.basePrice ?? 0),
     seasonalPricing: u.seasons.map((s) => ({
       season: s.name,
       startDate: s.startDate,

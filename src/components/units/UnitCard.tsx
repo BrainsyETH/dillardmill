@@ -7,6 +7,7 @@ import {
   sleepingArrangement,
 } from "@/lib/content/property";
 import { getReservationUrl, getUnitUrl } from "@/lib/utils/slugToUrl";
+import { nightlyRate } from "@/lib/stays/rates";
 import { formatCents, type Quote } from "@/lib/booking/pricing";
 
 export function UnitCard({
@@ -22,6 +23,7 @@ export function UnitCard({
 }) {
   const image = unitPhotos(unit)[0];
   const href = `${getReservationUrl(unit.slug.current)}${searchQuery ? `?${searchQuery}` : ""}`;
+  const rate = nightlyRate(unit);
   const about = getUnitUrl(unit.slug.current);
   return (
     <article className="flex flex-col">
@@ -66,8 +68,8 @@ export function UnitCard({
               </>
             ) : (
               notice ||
-              (unit.basePrice > 0
-                ? `From ${formatCents(unit.basePrice * 100)} / night · fees and tax at checkout`
+              (rate
+                ? `${rate} before fees and tax`
                 : "Ask us about dates and rates")
             )}
           </p>

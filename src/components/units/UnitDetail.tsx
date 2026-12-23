@@ -9,6 +9,7 @@ import {
   stayDetails,
   sleepingArrangement,
 } from "@/lib/content/property";
+import { nightlyRate } from "@/lib/stays/rates";
 import { getUnitUrl } from "@/lib/utils/slugToUrl";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { ReservationOptions } from "@/components/forms/ReservationOptions";
@@ -96,6 +97,7 @@ export function UnitDetail({
     observer.observe(panel.current);
     return () => observer.disconnect();
   }, []);
+  const rate = nightlyRate(unit);
   const about = getUnitUrl(unit.slug.current);
   // These stays have an illustrated page with the photographs and the full
   // description, so this one is only the request.
@@ -112,8 +114,8 @@ export function UnitDetail({
             <p className="flex flex-wrap gap-x-5 gap-y-1">
               {(farm
                 ? ["17 beds", "50 guests with camping", "Dinner for 30"]
-                : [`Sleeps ${unit.maxGuests}`, sleepingArrangement(unit), info.bath]
-              ).map((fact) => (
+                : [rate, `Sleeps ${unit.maxGuests}`, sleepingArrangement(unit), info.bath]
+              ).filter(Boolean).map((fact) => (
                 <span key={fact}>{fact}</span>
               ))}
             </p>
@@ -260,10 +262,10 @@ export function UnitDetail({
           <div className="page-shell py-3 flex justify-between items-center gap-4">
             <span className="text-sm">
               {unit.name}
-              {unit.directBookingEnabled !== false && unit.basePrice > 0 && (
+              {unit.directBookingEnabled !== false && rate && (
                 <span className="text-brand-stone">
                   {" "}
-                  · From ${unit.basePrice.toLocaleString("en-US")} / night
+                  · {rate}
                 </span>
               )}
             </span>

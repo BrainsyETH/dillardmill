@@ -10,6 +10,7 @@ const overview=$('overview'), visit=$('visit'), contents=$('contents'), gallery=
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 let stopped=reduce.matches, route=-1, pending=0, asPhoto=false, picture=0, wipeFrame, pan=0, limit=0, retry, ignoreClick=false;
 const pinElements=[];
+const rates=JSON.parse($('rates').textContent);
 function motion(onHold){
   stopped=onHold;
   document.documentElement.classList.toggle('still',stopped);
@@ -243,7 +244,7 @@ function setupDetails(s,i){
     const line=document.createElement('p');
     const bathing=['original','sebastian'].includes(s.id)?'Indoor toilet · Outdoor bathing':
       s.bath==='full'?'Private bath':'Shared bathhouse';
-    line.textContent=['Sleeps '+s.guests,s.beds,bathing].filter(Boolean).join(' · ');
+    line.textContent=[rates[new URL(s.listing).pathname]||'Part of Book the Farm','Sleeps '+s.guests,s.beds,bathing].filter(Boolean).join(' · ');
     facts.append(line);
     const info=document.createElement('span');
     info.textContent=s.amenities.filter(a=>!['Full Bath','Shared Barn Bathhouse','Airstream','Event Space'].includes(a)).join(' · ');

@@ -1,11 +1,11 @@
 <div class="sprig page-leaf" aria-hidden="true"></div><main id="page" class="venue page-book-the-farm"><section class="titlepage"><h1>Book the Farm</h1>
 <p class="farmfacts"><span>17 beds</span><span>50 guests with camping</span><span>Dinner for 30</span></p>
-<form class="datebar" id="stay-request" action="/lodging/book-the-farm">
+<form class="datebar" id="stay-request" action="/lodging/book-the-farm" data-nights="2" data-estimates="{{farm-estimates}}">
 <label>Check in<input type="date" name="checkIn"></label>
 <label>Check out<input type="date" name="checkOut"></label>
 <label>Guests<input type="number" name="guests" inputmode="numeric" min="1" max="50" value="10" required></label>
 <button class="outline">Check dates</button></form>
-<p class="farmprice">From $1,600 for 2 nights, up to 10 guests. <a class="textlink" href="/booking-request">Rates</a></p></section>
+<p class="farmprice"><span aria-live="polite">{{farm-estimate}}.</span> <a class="textlink" href="/booking-request">Rates</a></p></section>
 <section class="pair start"><div class="sheet"><figure class="comparison"><button data-reveal aria-label="Show photograph of Courtyard &amp; Patio" data-label="Courtyard &amp; Patio" aria-pressed="false"><img class="watercolor" src="/watercolor/images/courtyard.webp" srcset="/watercolor/images/courtyard-m.webp 960w, /watercolor/images/courtyard.webp 1448w" sizes="(max-width:760px) 66vw, 60vw" alt="Courtyard &amp; Patio in watercolor" width="1448" height="1086" fetchpriority="high"><img class="actual" src="/watercolor/images/courtyard-view.webp" srcset="/watercolor/images/courtyard-view-m.webp 960w, /watercolor/images/courtyard-view.webp 1500w" sizes="(max-width:760px) 66vw, 60vw" alt="Courtyard &amp; Patio" width="1500" height="1125" fetchpriority="high"></button><figcaption><button data-mode="art" aria-pressed="true">Watercolor</button><button data-mode="photo" aria-pressed="false">Photograph</button></figcaption></figure></div>
 <div class="copy"><p>The perfect place for weddings, birthdays, family reunions and more. Our eight stays have 17 beds. With RV and tent camping, up to 50 guests can stay overnight. The TT Café seats 30 for dinner.</p>
 <ul><li><a href="/watercolor/s/Private-River-Access.png">Private Huzzah Creek access</a></li><li>Onsite pickup and <a href="/floating">shuttles from local outfitters</a></li><li>Walking distance to <a href="/dillardmill">Dillard Mill</a></li><li>Linens and towels provided</li></ul></div></section>

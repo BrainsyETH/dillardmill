@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { getReservationUrl, getUnitUrl } from "@/lib/utils/slugToUrl";
 import { publishedUnits } from "@/lib/content/property";
 import { currentMarker, mapUnits } from "@/lib/map/map-units";
+import { FARM_NIGHTS } from "@/lib/booking/farm-rates";
 import { getUnitBySlug } from "@/lib/stays/queries";
-import { guestPaths, leadWithDirectBooking, servePage } from "./site";
+import { guestPaths, servePage } from "./site";
 
 vi.mock("@/lib/stays/queries", () => ({ getUnitBySlug: vi.fn(async () => null) }));
 
@@ -128,31 +129,67 @@ describe("Guest site", () => {
     }
   });
 
-  it("leads a listing with on-site dates only when that stay takes online requests", async () => {
+  it("leads each stay with this site's dates and keeps Airbnb for the three individual stays", async () => {
     const order = (page: string) =>
       [...page.matchAll(/<a class="(outline|textlink)" href="[^"]*">(Check dates|Book via Airbnb|Book via Hipcamp)<\/a>/g)]
         .map((m) => m[1] + ":" + m[2]);
+    const row = ["outline:Check dates", "textlink:Book via Airbnb", "textlink:Book via Hipcamp"];
     for (const slug of ["cozy-cottage", "original-airstream", "the-sebastian"]) {
-      const path = getUnitUrl(slug);
-      const direct = getReservationUrl(slug) + "#stay-request";
-      // Online requests off: the platform listing is the way to book.
-      expect(order(await render(path)), slug).toEqual([
-        "outline:Book via Airbnb", "textlink:Book via Hipcamp", "textlink:Check dates",
-        "outline:Book via Airbnb", "textlink:Book via Hipcamp",
-      ]);
-      // Online requests on: both button rows lead with this site's calendar.
-      vi.mocked(getUnitBySlug).mockResolvedValueOnce({ directBookingEnabled: true } as never);
-      const page = await render(path);
-      expect(order(page), slug).toEqual([
-        "outline:Check dates", "textlink:Book via Airbnb", "textlink:Book via Hipcamp",
-        "outline:Check dates", "textlink:Book via Airbnb", "textlink:Book via Hipcamp",
-      ]);
-      expect(page.match(new RegExp(`<a class="outline" href="${direct}">Check dates</a>`, "g")), slug).toHaveLength(2);
-      expect(page).toContain(direct);
+      expect(order(await render(getUnitUrl(slug))), slug).toEqual([...row, ...row]);
     }
-    // The Farm has no platform listing, so its page is unchanged either way.
-    const farm = readFileSync("src/lib/watercolor/pages/book-the-farm.html", "utf8");
-    expect(leadWithDirectBooking(farm, "book-the-farm")).toBe(farm);
+    // The Farm is booked here only.
+    for (const path of guestPaths) expect(await render(path), path).not.toContain('href="https://www.airbnb.com/rooms/44360355"');
+    expect(readFileSync("public/watercolor/catalog.mjs", "utf8")).not.toContain("44360355");
+    expect((await render("/lodging")).match(/Book via Airbnb/g)).toHaveLength(3);
+  });
+
+  it("shows each stay's nightly rate, and the rate in /admin when it differs", async () => {
+    for (const [slug, rate] of [["cozy-cottage", 149], ["original-airstream", 129], ["the-sebastian", 129]] as const) {
+      const page = await render(getUnitUrl(slug));
+      expect(page).toContain(` · $${rate} / night</div>`);
+      expect(page).toContain(`"price":"${rate}"`);
+    }
+    for (const path of ["/", "/lodging"]) {
+      const page = await render(path);
+      expect(page.match(/\$149 \/ night<\/div>/g), path).toHaveLength(1);
+      expect(page.match(/\$129 \/ night<\/div>/g), path).toHaveLength(2);
+    }
+    // The map tour finds each rate by the stay's page address.
+    const catalog = readFileSync("public/watercolor/catalog.mjs", "utf8");
+    const rates = JSON.parse((await render("/")).match(/id="rates">([^<]+)</)![1]);
+    expect(Object.keys(rates)).toHaveLength(3);
+    for (const path of Object.keys(rates)) expect(catalog).toContain(`"https://www.dillardmill.com${path}"`);
+    vi.mocked(getUnitBySlug).mockResolvedValue({
+      basePrice: 160, seasonalPricing: [{ pricePerNight: 190 }],
+    } as never);
+    expect(await render("/cozycottage")).toContain("From $160 / night</div>");
+    vi.mocked(getUnitBySlug).mockResolvedValue(null);
+    for (const path of guestPaths) expect(await render(path), path).not.toContain("{{");
+  });
+
+  it("estimates the farm from the published rates", async () => {
+    const page = await render("/book-the-farm");
+    const estimates = JSON.parse(page.match(/data-estimates="([^"]+)"/)![1].replaceAll("&quot;", '"'));
+    expect(estimates).toHaveLength(50);
+    expect(estimates[23]).toBe("$3,000 for 2 nights, 24 guests");
+    expect(page).toContain(`data-nights="${FARM_NIGHTS}"`);
+    const rates = await render("/booking-request");
+    for (const text of ["$1,600</span>", "$100 <span>/ person", "$40 <span>/ person"]) expect(rates).toContain(text);
+  });
+
+  it("counts visits without dates, group sizes or booking codes", () => {
+    const calls: unknown[][] = [];
+    const window = { va: (...args: unknown[]) => calls.push(args) };
+    const document = { addEventListener() {} };
+    new Function("window", "document", "location", readFileSync("public/watercolor/stats.js", "utf8"))(
+      window, document, { hostname: "localhost" },
+    );
+    const clean = calls[0][1] as (e: { type: string; url: string }) => { url: string };
+    for (const [from, to] of [
+      ["/lodging/cozy-cottage?checkIn=2027-05-07&guests=2#stay-request", "/lodging/cozy-cottage"],
+      ["/booking/confirmation/PV-SECRET1", "/booking/confirmation"],
+      ["/?utm_source=news&email=a@b.c", "/?utm_source=news"],
+    ]) expect(clean({ type: "pageview", url: "https://x.test" + from }).url).toBe("https://x.test" + to);
   });
 
   it("updates only the stale cottage configuration on the aerial map", () => {
@@ -163,6 +200,8 @@ describe("Guest site", () => {
     for (const m of [{ ...old, id: "other" }, { ...old, beds: "New description" }]) {
       expect(currentMarker(m)).toBe(m);
     }
+    const cafe = { ...mapUnits.find((m) => m.id === "multi-purpose-cafe")!, bookingUrl: "https://www.airbnb.com/rooms/44360355" };
+    expect(currentMarker(cafe).bookingUrl).toBeUndefined();
   });
 
   it("separates dinner and lodging limits from barn inquiries and retains the park buttons", async () => {

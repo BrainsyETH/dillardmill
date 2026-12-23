@@ -41,17 +41,21 @@
   });
   // Dates start today at the property. A check-in needs a later check-out.
   for (const form of document.querySelectorAll('.datebar')) {
-    const {checkIn, checkOut} = form.elements;
+    const {checkIn, checkOut, guests} = form.elements;
+    const nights = Number(form.dataset.nights), estimates = JSON.parse(form.dataset.estimates);
+    const estimate = document.querySelector('.farmprice span');
     const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-    const after = iso => new Date(Date.parse(iso) + 864e5).toISOString().slice(0,10);
+    const after = iso => new Date(Date.parse(iso) + nights * 864e5).toISOString().slice(0,10);
     const sync = () => {
       checkIn.min = today;
       checkOut.min = after(checkIn.value || today);
       checkOut.required = !!checkIn.value;
       checkIn.required = !!checkOut.value;
-      if (checkIn.value && checkOut.value && checkOut.value <= checkIn.value) checkOut.value = '';
+      if (checkIn.value && checkOut.value && checkOut.value < checkOut.min) checkOut.value = '';
+      const longer = checkIn.value && checkOut.value > after(checkIn.value);
+      estimate.textContent = (estimates[guests.value - 1] || estimates[0]) + '.' + (longer ? ' We’ll quote a longer stay.' : '');
     };
-    form.addEventListener('change',sync);
+    form.addEventListener('input',sync);
     window.addEventListener('pageshow',sync);
     sync();
     // Leave empty dates out of the address.

@@ -6,6 +6,7 @@ import { formatCents } from '@/lib/booking/pricing';
 
 export const metadata = {
   title: 'Your Booking | Pine Valley',
+  referrer: 'no-referrer' as const,
   robots: { index: false, follow: false },
 };
 export const dynamic = 'force-dynamic';

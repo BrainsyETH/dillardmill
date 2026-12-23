@@ -210,6 +210,26 @@ website moves from Squarespace to Vercel.
 - After cutover, send a test email to and from a Workspace address and make a
   sandbox booking request to confirm both mail paths.
 
+## Published rates
+
+Nightly rates on the public pages come from **Stays & pricing** and refresh
+within five minutes. Until migration 006 is applied (or without a database)
+they fall back to `src/lib/content/property.ts`: Cottage $149, Airstream and
+Sebastian $129.
+
+The Farm's group rate lives in `src/lib/booking/farm-rates.ts` and feeds the
+Rates page, the estimate on Book the Farm and the request form. The booking
+engine has one extra-guest fee per stay, so it cannot charge the camping tier
+(guests 31–50) correctly: keep the Farm on inquiries until it can.
+
+## Visitor counts
+
+`public/watercolor/stats.js` uses Vercel Web Analytics (no cookies). Turn it on
+under **Analytics** in the Vercel project, then redeploy. Counted actions:
+*Farm dates*, *Request sent*, *Inquiry sent*, *Message sent*, *Airbnb*, *Hipcamp*, *Phone*, *Email*.
+Custom events need a paid Vercel plan. Dates, group sizes and booking codes are
+stripped from addresses first. `/admin` is not counted.
+
 ## Local development
 
 `npm run dev` with a `.env.local`. Without `DATABASE_URL` the public pages
@@ -222,6 +242,7 @@ database, run a Neon-compatible HTTP proxy and set `NEON_FETCH_ENDPOINT`
 | Concern | File |
 | --- | --- |
 | Pricing (pure) | `src/lib/booking/pricing.ts` |
+| Published whole-farm rates and estimate | `src/lib/booking/farm-rates.ts` |
 | Calendar selection rules (pure) | `src/lib/booking/calendar.ts` |
 | Request / approve / decline / expire / cancel | `src/lib/booking/service.ts` |
 | Stays, seasons, taxes, settings (Postgres) | `src/lib/stays/repository.ts` |

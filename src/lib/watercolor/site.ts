@@ -3,8 +3,12 @@ import { join } from "node:path";
 import { publishedUnits } from "@/lib/content/property";
 import { generateVacationRentalSchema } from "@/lib/schema";
 import { generateLocalBusinessStructuredData, siteConfig } from "@/lib/seo";
+import {
+  FARM_BASE, FARM_BASE_GUESTS, FARM_MAX_GUESTS, FARM_TIERS, farmEstimateText, wholeDollars,
+} from "@/lib/booking/farm-rates";
 import { getUnitBySlug } from "@/lib/stays/queries";
-import { getReservationUrl, getUnitUrl } from "@/lib/utils/slugToUrl";
+import { nightlyRate } from "@/lib/stays/rates";
+import { getUnitUrl } from "@/lib/utils/slugToUrl";
 import { directory, header, footer } from "./shell";
 import pages from "./pages.json";
 
@@ -20,19 +24,34 @@ const mapHead = `
   <link rel="modulepreload" href="/watercolor/map-layout.mjs">
   <script type="module" src="/watercolor/tour.mjs"></script>`;
 
-/**
- * A stay that takes requests on this site leads with "Check dates", and its
- * Airbnb and Hipcamp listings become text links. A stay without online
- * requests keeps the checked-in order, where the listings are how to book.
- */
-export function leadWithDirectBooking(body: string, slug: string) {
-  const href = `${getReservationUrl(slug)}#stay-request`;
-  return body
-    .replace(`\n<a class="textlink" href="${href}">Check dates</a>`, "")
-    .replace(
-      /<a class="outline" (href="https:\/\/www\.airbnb\.com\/[^"]*")>Book via Airbnb<\/a>/g,
-      `<a class="outline" href="${href}">Check dates</a>\n<a class="textlink" $1>Book via Airbnb</a>`,
-    );
+/** Fill the prices in a page. Nightly rates come from /admin, the farm's from farm-rates.ts. */
+async function fillPrices(body: string) {
+  if (!body.includes("{{")) return body;
+  const rates: Record<string, string> = {};
+  for (const stay of publishedUnits) {
+    const slug = stay.slug.current;
+    if (stay.isWholeProperty || !(body.includes(`{{rate:${slug}}}`) || body.includes("{{rates}}"))) continue;
+    const rate = nightlyRate((await getUnitBySlug(slug)) ?? stay);
+    if (rate) rates[slug] = rate;
+  }
+  const values: Record<string, string> = {
+    // The map tour looks a stay up by the address of its page.
+    rates: JSON.stringify(Object.fromEntries(
+      Object.entries(rates).map(([slug, rate]) => [getUnitUrl(slug), rate]),
+    )),
+    "farm-base": wholeDollars(FARM_BASE),
+    "farm-tier-1": wholeDollars(FARM_TIERS[0].perGuest),
+    "farm-tier-2": wholeDollars(FARM_TIERS[1].perGuest),
+    "farm-estimate": farmEstimateText(FARM_BASE_GUESTS)!,
+    "farm-estimates": escape(JSON.stringify(
+      Array.from({ length: FARM_MAX_GUESTS }, (_, i) => farmEstimateText(i + 1)),
+    )),
+  };
+  return body.replace(/\{\{([^}]+)\}\}/g, (token, key: string) => {
+    const value = key.startsWith("rate:") ? rates[key.slice(5)] : values[key];
+    if (value === undefined) throw new Error(`Unknown price ${token}`);
+    return value;
+  });
 }
 
 // These routes are pre-rendered documents. Only reviewed, checked-in HTML
@@ -54,10 +73,9 @@ export function servePage(path: string) {
       siteConfig.url,
     ).href);
     const unit = publishedUnits.find((stay) => getUnitUrl(stay.slug.current) === path);
-    const direct = unit &&
-      (await getUnitBySlug(unit.slug.current))?.directBookingEnabled === true;
-    const body = direct ? leadWithDirectBooking(file, unit.slug.current) : file;
-    const schema = unit ? generateVacationRentalSchema(unit) : generateLocalBusinessStructuredData();
+    const body = await fillPrices(file);
+    const live = unit && (await getUnitBySlug(unit.slug.current));
+    const schema = unit ? generateVacationRentalSchema({ ...unit, basePrice: live?.basePrice ?? unit.basePrice }) : generateLocalBusinessStructuredData();
     const document = `<!doctype html>
 <html lang="en">
 <head>
@@ -80,6 +98,7 @@ export function servePage(path: string) {
   <link rel="stylesheet" href="/watercolor/shell.css">
   <link rel="stylesheet" href="/watercolor/tour.css">
   <link rel="stylesheet" href="/watercolor/venue.css">
+  <script defer src="/watercolor/stats.js"></script>
   <script defer src="/watercolor/venue.js"></script>${home ? mapHead : ""}
 </head>
 <body${home ? "" : ' class="interior"'}>

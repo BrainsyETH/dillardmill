@@ -62,3 +62,20 @@ describe("migration 003", () => {
     expect(rows[0]).toEqual({ t: null, b: "sanity-unknown" });
   });
 });
+
+describe("migration 006", () => {
+  it("sets the three nightly rates and leaves the Farm and the online switch alone", async () => {
+    const db = await preUnitsDb();
+    await db.exec(migration("003_property_data.sql"));
+    await db.exec(migration("006_nightly_rates.sql"));
+    const { rows } = await db.query(
+      `SELECT slug, base_price_cents AS cents, direct_booking_enabled AS online FROM units ORDER BY slug`,
+    );
+    expect(rows).toEqual([
+      { slug: "book-the-farm", cents: 0, online: false },
+      { slug: "cozy-cottage", cents: 14900, online: false },
+      { slug: "original-airstream", cents: 12900, online: false },
+      { slug: "the-sebastian", cents: 12900, online: false },
+    ]);
+  });
+});

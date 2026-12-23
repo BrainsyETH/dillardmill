@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addDays, isIsoDate, todayAtProperty } from "@/lib/booking/dates";
+import { FARM_NIGHTS, farmEstimateText } from "@/lib/booking/farm-rates";
 
 type Details = {
   stay?: string;
@@ -29,11 +30,14 @@ export function ReservationOptions(details: Details) {
   const [eventDate, setEventDate] = useState(
     isIsoDate(details.eventDate) ? details.eventDate : "",
   );
+  const nights = farm ? FARM_NIGHTS : 1;
   const [copied, setCopied] = useState("");
+  const estimate = farm ? farmEstimateText(Number(guests)) : null;
   const summary = [
     stay,
     isIsoDate(checkIn) && `Check-in: ${checkIn}`,
     isIsoDate(checkOut) && `Check-out: ${checkOut}`,
+    estimate && `Estimate: ${estimate}`,
     farm && eventDate && `Event date: ${eventDate}`,
     guests && `${farm ? "Overnight guests" : "Guests"}: ${guests}`,
     pets && /^[0-5]$/.test(pets) && `Pets: ${pets}`,
@@ -70,7 +74,7 @@ export function ReservationOptions(details: Details) {
             onChange={(e) => {
               setCopied("");
               setCheckIn(e.target.value);
-              if (checkOut && checkOut <= e.target.value) setCheckOut("");
+              if (e.target.value && checkOut && checkOut < addDays(e.target.value, nights)) setCheckOut("");
             }}
             className="field"
           />
@@ -79,7 +83,7 @@ export function ReservationOptions(details: Details) {
           Check out
           <input
             type="date"
-            min={addDays(checkIn || todayAtProperty(), 1)}
+            min={addDays(checkIn || todayAtProperty(), nights)}
             value={checkOut}
             onChange={(e) => {
               setCopied("");

@@ -135,6 +135,11 @@ export function sleepingArrangement(unit: RentalUnit): string {
     : `${unit.bedrooms || 1} bedroom${unit.bedrooms > 1 ? "s" : ""}`;
 }
 // Published property content, for display when the database is unavailable.
+const publishedRates: Record<string, number> = {
+  "cozy-cottage": 149,
+  "original-airstream": 129,
+  "the-sebastian": 129,
+};
 // These records never enable checkout or supply a price to the booking engine.
 export const publishedUnits: RentalUnit[] = Object.entries(detail).map(
   ([slug, d]) => ({
@@ -146,7 +151,7 @@ export const publishedUnits: RentalUnit[] = Object.entries(detail).map(
     bedrooms: 1,
     bathrooms: 1,
     beds: d.beds.map((b) => ({ ...b })),
-    basePrice: 0,
+    basePrice: publishedRates[slug] ?? 0,
     directBookingEnabled: false,
     isWholeProperty: slug === "book-the-farm",
     available: true,
