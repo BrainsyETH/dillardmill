@@ -128,8 +128,9 @@ export function UnitDetail({
       </div>
       {/* On wide screens the request panel starts beside the photographs, so
           the price and dates are on the first screen. On a phone the order is
-          unchanged: photographs, the stay, then the panel. */}
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] gap-10 xl:gap-16">
+          unchanged: photographs, the stay, then the panel. Columns keep their
+          own height, so the bar below can tell when the panel has gone. */}
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:items-start gap-10 xl:gap-16">
         <div>
           <div className="mb-10 lg:mb-14">
             <GalleryGrid images={unitPhotos(unit)} compact />
@@ -212,7 +213,7 @@ export function UnitDetail({
             </p>
           )}
         </div>
-        <aside id="stay-request" ref={panel} className="scroll-mt-28 min-w-0 lg:self-start">
+        <aside id="stay-request" ref={panel} className="scroll-mt-28 min-w-0">
           <Suspense fallback={<p>Loading request form…</p>}>
             <RequestPanel unit={unit} canInquire={canInquire} responseHours={responseHours} />
           </Suspense>
