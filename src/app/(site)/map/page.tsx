@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { PropertyMapDynamic, PropertyLayoutViewDynamic } from '@/components/map';
 
@@ -16,8 +15,8 @@ export default function MapPage() {
       {/* Header bar */}
       <div className="bg-white border-b border-brand-sand px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-          <Link
-            href="/the-area"
+          <a
+            href="/things-to-do"
             aria-label="Back"
             className="-m-3 p-3.5 text-brand-forest hover:text-brand-copper transition-colors flex items-center gap-1 text-sm font-medium flex-shrink-0"
           >
@@ -25,7 +24,7 @@ export default function MapPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
             <span className="hidden sm:inline">Back</span>
-          </Link>
+          </a>
           <h1 className="font-serif text-lg sm:text-xl font-semibold text-brand-forest truncate">
             Property Map
           </h1>

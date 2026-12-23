@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
 import { getBookingByConfirmation, isOverdueRequest } from '@/lib/db/bookings';
 import { expireRequests } from '@/lib/booking/service';
 import { formatCents } from '@/lib/booking/pricing';
@@ -109,7 +108,7 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
         </div>
 
         <div className="text-center">
-          <Link href="/the-area" className="btn btn-outline">Explore the area</Link>
+          <a href="/things-to-do" className="btn btn-outline">Things to do</a>
         </div>
       </div>
     </div>

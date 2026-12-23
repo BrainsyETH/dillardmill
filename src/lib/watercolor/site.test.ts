@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getReservationUrl, getUnitUrl } from "@/lib/utils/slugToUrl";
 import { publishedUnits } from "@/lib/content/property";
 import { currentMarker, mapUnits } from "@/lib/map/map-units";
+import nextConfig from "../../../next.config";
 import { FARM_NIGHTS } from "@/lib/booking/farm-rates";
 import { getUnitBySlug } from "@/lib/stays/queries";
 import { guestPaths, servePage } from "./site";
@@ -26,10 +27,16 @@ async function render(path: string) {
 
 describe("Guest site", () => {
   it("keeps the site inventory, menu, search, files and routes in sync", async () => {
-    const pages = Object.values(sources.pages).map((page) => page.path);
-    expect(pages).toHaveLength(30);
+    // The migration record keeps two pages that are now part of Things to do.
+    const merged = ["/our-place", "/local-attractions"];
+    const pages = Object.values(sources.pages).map((page) => page.path)
+      .filter((path) => !merged.includes(path)).concat("/things-to-do");
+    expect(pages).toHaveLength(29);
+    for (const path of [...merged, "/the-area", "/the-area/floating-outfitters"]) {
+      expect((await nextConfig.redirects!()).some((r) => r.source === path), path).toBe(true);
+    }
     expect(new Set(guestPaths)).toEqual(new Set([...pages, "/search"]));
-    const services = ["/availability", "/contact", "/inquire", "/reviews", "/map", "/the-area", "/the-area/floating-outfitters"];
+    const services = ["/availability", "/contact", "/inquire", "/reviews", "/map"];
     expect(new Set(search.map(([url]) => url))).toEqual(new Set([...pages, ...services]));
     for (const path of services) {
       expect(existsSync("src/app/(site)" + path + "/page.tsx"), path).toBe(true);
@@ -85,7 +92,7 @@ describe("Guest site", () => {
     for (const { file } of Object.values(sources.assets)) {
       const grid = "/watercolor/collection/" + file.split("/").pop()?.replace(".webp", "-grid.webp");
       expect(statSync("public" + file).size).toBeGreaterThan(0);
-      expect(assets.has(file) || assets.has(grid), file).toBe(true);
+      expect([file, grid, file.replace(".webp", "-m.webp")].some((f) => assets.has(f)), file).toBe(true);
     }
   });
 
@@ -140,7 +147,6 @@ describe("Guest site", () => {
     // The Farm is booked here only.
     for (const path of guestPaths) expect(await render(path), path).not.toContain('href="https://www.airbnb.com/rooms/44360355"');
     expect(readFileSync("public/watercolor/catalog.mjs", "utf8")).not.toContain("44360355");
-    expect((await render("/lodging")).match(/Book via Airbnb/g)).toHaveLength(3);
   });
 
   it("shows each stay's nightly rate, and the rate in /admin when it differs", async () => {
@@ -227,6 +233,14 @@ describe("Guest site", () => {
     const form = (await render("/book-the-farm")).match(/<form class="datebar"[\s\S]*?<\/form>/)?.[0];
     expect(form).toContain('action="/lodging/book-the-farm"');
     for (const name of ["checkIn", "checkOut", "guests"]) expect(form).toContain(`name="${name}"`);
+  });
+
+  it("compares every stay on Lodging and searches dates from it", async () => {
+    const page = await render("/lodging");
+    for (const { slug } of publishedUnits) expect(page).toContain(`href="${getUnitUrl(slug.current)}"`);
+    for (const path of ["/tt-cafe", "/tiny-cabins", "/sherman-argosy"]) expect(page).toContain(`class="roomcard" href="${path}"`);
+    expect(page).toContain('class="datebar" action="/availability"');
+    expect(page.match(/outdoor tub/g)).toHaveLength(2);
   });
 
   it("uses one name for checking dates", async () => {

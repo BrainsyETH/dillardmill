@@ -259,7 +259,7 @@ function setupDetails(s,i){
   if(s.airbnb)action(s.airbnb,'Airbnb');
   if(!s.type)for(const unit of places.filter(u=>u.group===s.id))action('#'+unit.id,unit.name);
   if(s.id==='barn')action('/book-the-farm#barn-details','Weddings at the barn');
-  if(s.id==='creek')action('/our-place/','Farm details');
+  if(s.id==='creek')action('/things-to-do','Things to do');
   $('extras').replaceChildren();
   s.extras.slice(0,4).forEach(([id,desc],n)=>{
     const b=document.createElement('button');

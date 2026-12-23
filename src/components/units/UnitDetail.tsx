@@ -211,9 +211,9 @@ export function UnitDetail({
               <Link href="/map" className="text-link">
                 Aerial map &amp; directions ↗
               </Link>
-              <Link href="/our-place" className="text-link">
-                Explore the grounds ↗
-              </Link>
+              <a href="/things-to-do" className="text-link">
+                Things to do
+              </a>
             </div>
           </section>
           {(unit.airbnbUrl || unit.vrboUrl) && (

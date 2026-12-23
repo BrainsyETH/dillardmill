@@ -226,7 +226,7 @@ engine has one extra-guest fee per stay, so it cannot charge the camping tier
 
 `public/watercolor/stats.js` uses Vercel Web Analytics (no cookies). Turn it on
 under **Analytics** in the Vercel project, then redeploy. Counted actions:
-*Farm dates*, *Request sent*, *Inquiry sent*, *Message sent*, *Airbnb*, *Hipcamp*, *Phone*, *Email*.
+*Farm dates*, *Stay search*, *Request sent*, *Inquiry sent*, *Message sent*, *Airbnb*, *Hipcamp*, *Phone*, *Email*.
 Custom events need a paid Vercel plan. Dates, group sizes and booking codes are
 stripped from addresses first. `/admin` is not counted.
 

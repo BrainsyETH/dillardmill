@@ -8,8 +8,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const units = await getAllUnits();
   const routes = new Set([
     ...Object.keys(pages).filter((path) => path !== "/search"),
-    "/the-area",
-    "/the-area/floating-outfitters",
     "/map",
     "/reviews",
     "/contact",

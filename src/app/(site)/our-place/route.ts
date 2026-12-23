@@ -1,4 +1,0 @@
-import { servePage } from "@/lib/watercolor/site";
-
-export const dynamic = "force-static";
-export const GET = servePage("/our-place");

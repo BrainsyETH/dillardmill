@@ -820,7 +820,7 @@ function MarkerEditForm({
           type="text"
           value={marker.detailUrl || ''}
           onChange={(e) => onChange({ detailUrl: e.target.value || undefined })}
-          placeholder={isUnit ? '/cozycottage' : '/the-area'}
+          placeholder={isUnit ? '/cozycottage' : '/things-to-do'}
           className="w-full text-sm border border-gray-300 rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#B87333] focus:border-[#B87333] outline-none"
         />
       </Field>

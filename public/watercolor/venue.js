@@ -42,7 +42,7 @@
   // Dates start today at the property. A check-in needs a later check-out.
   for (const form of document.querySelectorAll('.datebar')) {
     const {checkIn, checkOut, guests} = form.elements;
-    const nights = Number(form.dataset.nights), estimates = JSON.parse(form.dataset.estimates);
+    const nights = Number(form.dataset.nights), estimates = JSON.parse(form.dataset.estimates || 'null');
     const estimate = document.querySelector('.farmprice span');
     const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const after = iso => new Date(Date.parse(iso) + nights * 864e5).toISOString().slice(0,10);
@@ -52,6 +52,7 @@
       checkOut.required = !!checkIn.value;
       checkIn.required = !!checkOut.value;
       if (checkIn.value && checkOut.value && checkOut.value < checkOut.min) checkOut.value = '';
+      if (!estimates) return;
       const longer = checkIn.value && checkOut.value > after(checkIn.value);
       estimate.textContent = (estimates[guests.value - 1] || estimates[0]) + '.' + (longer ? ' We’ll quote a longer stay.' : '');
     };

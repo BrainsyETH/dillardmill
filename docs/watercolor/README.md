@@ -23,6 +23,8 @@ Legacy links carrying guest counts, dates, pets or a selected unit redirect to t
 
 Before any future move of the www domain, review all links back to Squarespace, including the booking form, cart and product pages. Those URLs currently depend on the separate store. No domain change is part of this release.
 
+Things to do replaces Our Place, Local Attractions and The Area; Floating is the only outfitter list. Old addresses redirect in `next.config.ts`. `content-sources.json` keeps the original two pages as a migration record. Our Place’s photographs are now on Photos.
+
 ## Property and photo notes
 
 * The map names, capacity, amenities, links and marker identifiers in `public/watercolor/catalog.mjs` reflect the 14 visible markers on https://app.dillardmill.com/embed/property-layout on December 16, 2026. This is a local snapshot. Changes to production need a fresh check.
