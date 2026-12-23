@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HumanCheck } from "@/components/forms/HumanCheck";
 import { DatePicker } from "./DatePicker";
@@ -76,14 +76,26 @@ export function BookingForm({
   const [pets, setPets] = useState(initialPets);
   const [humanToken, setHumanToken] = useState("");
   const [humanAttempt, setHumanAttempt] = useState(0);
+  const panel = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(step);
+  // A new step starts at the top of the screen. Focusing the heading alone
+  // lets the browser stop wherever it first becomes visible, which on a phone
+  // left the step's fields below the fold.
   useEffect(() => {
-    if (previousStep.current !== step) {
-      previousStep.current = step;
-      heading.current?.focus();
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    heading.current?.focus({ preventScroll: true });
+    if (panel.current) {
+      window.scrollTo({
+        top: panel.current.getBoundingClientRect().top + window.scrollY - 12,
+        behavior: "instant",
+      });
     }
   }, [step]);
+  // Set when Continue or Send is pressed too early, so the reason can be shown.
+  const [tried, setTried] = useState<Step | null>(null);
+  const fieldId = useId();
   const [calendarKey, setCalendarKey] = useState(0);
 
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -110,6 +122,7 @@ export function BookingForm({
     (ci: string | undefined, co: string | undefined) => {
       setCheckIn(ci);
       setCheckOut(co);
+      setTried(null);
     },
     [],
   );
@@ -181,11 +194,41 @@ export function BookingForm({
     );
   }
 
-  const detailsValid =
-    guestName.trim().length >= 2 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim()) &&
-    guestPhone.replace(/\D/g, "").length >= 7 &&
-    accepted;
+  const detailErrors = {
+    name: guestName.trim().length >= 2 ? "" : "Enter your full name.",
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim())
+      ? ""
+      : "Enter an email address, like name@example.com.",
+    phone:
+      guestPhone.replace(/\D/g, "").length >= 7
+        ? ""
+        : "Enter a phone number, including the area code.",
+    accept: accepted
+      ? ""
+      : "Tick this box to agree to the cancellation policy and house rules.",
+  };
+  const firstDetailError = (
+    Object.keys(detailErrors) as (keyof typeof detailErrors)[]
+  ).find((key) => detailErrors[key]);
+  const shown = (key: keyof typeof detailErrors) =>
+    tried === "details" ? detailErrors[key] : "";
+
+  const datesHint =
+    tried !== "dates" || (checkIn && checkOut)
+      ? ""
+      : checkIn
+        ? "Choose your check-out date on the calendar first."
+        : "Choose your check-in and check-out dates on the calendar first.";
+  const needsHumanCheck =
+    !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !humanToken;
+  const sendHint =
+    tried !== "payment" || submitting
+      ? ""
+      : !cardReady
+        ? "The card form is not ready yet. Wait for it to appear, then send your request."
+        : needsHumanCheck
+          ? "The security check has not finished yet. You can send your request once it does."
+          : "";
 
   async function submit() {
     if (!quote || !cardRef.current) return;
@@ -267,24 +310,28 @@ export function BookingForm({
   const stepIndex = steps.findIndex((s) => s.id === step);
 
   return (
-    <div className="booking-panel overflow-hidden">
-      <div className="border-b border-brand-sand p-5 sm:p-6">
-        <div className="font-serif text-2xl font-semibold">
-          {unit.basePrice > 0 ? (
-            <>
-              From {money(Math.round(unit.basePrice * 100))}{" "}
-              <span className="text-base font-normal">/ night</span>
-            </>
-          ) : (
-            "Book your stay"
-          )}
+    <div ref={panel} className="booking-panel overflow-hidden">
+      {/* Later steps carry a one-line stay summary instead, so the fields
+          start near the top of a phone screen. */}
+      {step === "dates" && (
+        <div className="border-b border-brand-sand p-5 sm:p-6">
+          <div className="font-serif text-2xl font-semibold">
+            {unit.basePrice > 0 ? (
+              <>
+                From {money(Math.round(unit.basePrice * 100))}{" "}
+                <span className="text-base font-normal">/ night</span>
+              </>
+            ) : (
+              "Book your stay"
+            )}
+          </div>
+          <div className="text-brand-stone text-sm mt-2">
+            {unit.name}
+            {minStay > 1 ? ` · ${minStay}-night minimum` : ""} · Sleeps{" "}
+            {unit.maxGuests}
+          </div>
         </div>
-        <div className="text-brand-stone text-sm mt-2">
-          {unit.name}
-          {minStay > 1 ? ` · ${minStay}-night minimum` : ""} · Sleeps{" "}
-          {unit.maxGuests}
-        </div>
-      </div>
+      )}
 
       <div className="p-5 sm:p-6 space-y-5">
         <h2 ref={heading} tabIndex={-1} className="text-2xl scroll-mt-28">
@@ -294,11 +341,13 @@ export function BookingForm({
               ? "Your details"
               : "Review and send"}
         </h2>
-        <p className="text-sm leading-relaxed">
-          We’ll reply within {policies?.requestResponseHours ?? responseHours}{" "}
-          hours. Sending a request places a card hold; you’re charged only after
-          we confirm.
-        </p>
+        {step === "dates" && (
+          <p className="text-sm leading-relaxed">
+            We’ll reply within {policies?.requestResponseHours ?? responseHours}{" "}
+            hours. Sending a request places a card hold; you’re charged only
+            after we confirm.
+          </p>
+        )}
         <ol
           className="grid grid-cols-3 gap-2 border-b border-brand-sand pb-4 text-xs"
           aria-label="Booking steps"
@@ -386,16 +435,31 @@ export function BookingForm({
               checkOut={checkOut}
             />
 
+            {datesHint && (
+              <p role="alert" className="text-sm font-medium text-red-800">
+                {datesHint}
+              </p>
+            )}
+            {/* Off only while a price loads, or when the message just above
+                already says why these dates cannot be requested. */}
             <button
               type="button"
-              disabled={quoteState !== "ok" || guests > unit.maxGuests}
+              disabled={
+                !!checkIn &&
+                !!checkOut &&
+                (quoteState !== "ok" || guests > unit.maxGuests)
+              }
               onClick={() => {
+                if (!checkIn || !checkOut) return setTried("dates");
                 setError(null);
+                setTried(null);
                 setStep("details");
               }}
               className="btn btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Continue
+              {checkIn && checkOut && quoteState === "loading"
+                ? "Checking price…"
+                : "Continue"}
             </button>
             <p className="text-xs text-center text-brand-stone">
               You won&apos;t be charged yet.
@@ -406,33 +470,51 @@ export function BookingForm({
         {step === "details" && quote && (
           <form
             className="space-y-4"
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
-              if (detailsValid) setStep("payment");
+              if (!firstDetailError) {
+                setTried(null);
+                return setStep("payment");
+              }
+              // Say what is missing under each field and go to the first one.
+              setTried("details");
+              document
+                .getElementById(`${fieldId}-${firstDetailError}`)
+                ?.focus();
             }}
           >
             <StaySummary quote={quote} />
             <Field
+              id={`${fieldId}-name`}
+              name="name"
               label="Full name"
               value={guestName}
               onChange={setGuestName}
               autoComplete="name"
+              error={shown("name")}
               required
             />
             <Field
+              id={`${fieldId}-email`}
+              name="email"
               label="Email"
               type="email"
               value={guestEmail}
               onChange={setGuestEmail}
               autoComplete="email"
+              error={shown("email")}
               required
             />
             <Field
+              id={`${fieldId}-phone`}
+              name="tel"
               label="Phone"
               type="tel"
               value={guestPhone}
               onChange={setGuestPhone}
               autoComplete="tel"
+              error={shown("phone")}
               required
             />
             <label className="block">
@@ -450,16 +532,31 @@ export function BookingForm({
             </label>
 
             <Policies policies={policies} />
-            <label className="flex items-start gap-3 text-sm">
-              <input
-                type="checkbox"
-                checked={accepted}
-                onChange={(e) => setAccepted(e.target.checked)}
-                className="mt-1"
-                required
-              />
-              <span>I agree to the cancellation policy and house rules.</span>
-            </label>
+            <div>
+              <label className="flex items-start gap-3 text-sm">
+                <input
+                  id={`${fieldId}-accept`}
+                  type="checkbox"
+                  checked={accepted}
+                  onChange={(e) => setAccepted(e.target.checked)}
+                  className="mt-1"
+                  aria-invalid={shown("accept") ? true : undefined}
+                  aria-describedby={
+                    shown("accept") ? `${fieldId}-accept-error` : undefined
+                  }
+                  required
+                />
+                <span>I agree to the cancellation policy and house rules.</span>
+              </label>
+              {shown("accept") && (
+                <p
+                  id={`${fieldId}-accept-error`}
+                  className="mt-1 text-sm text-red-800"
+                >
+                  {shown("accept")}
+                </p>
+              )}
+            </div>
 
             <div className="flex gap-3">
               <button
@@ -469,11 +566,7 @@ export function BookingForm({
               >
                 Back
               </button>
-              <button
-                type="submit"
-                disabled={!detailsValid}
-                className="btn btn-primary flex-1 disabled:opacity-50"
-              >
+              <button type="submit" className="btn btn-primary flex-1">
                 Continue
               </button>
             </div>
@@ -483,19 +576,23 @@ export function BookingForm({
         {step === "payment" && quote && (
           <div className="space-y-4">
             <StaySummary quote={quote} />
-            <div className="rounded-sm bg-brand-cream border border-brand-sand p-4 text-sm text-brand-charcoal">
-              <strong>How booking works:</strong> we place a hold of{" "}
-              {money(quote.totalCents)} on your card and review your request
-              within {policies?.requestResponseHours ?? responseHours} hours.
-              You&apos;re charged only when we confirm. If we can&apos;t host
-              you, the hold is released.
-            </div>
+            <SquarePayment ref={cardRef} onReadyChange={setCardReady} />
             <HumanCheck
               action="booking"
               onToken={setHumanToken}
               attempt={humanAttempt}
             />
-            <SquarePayment ref={cardRef} onReadyChange={setCardReady} />
+            <p className="text-sm leading-relaxed text-brand-charcoal">
+              We place a hold of {money(quote.totalCents)} on your card and
+              reply within {policies?.requestResponseHours ?? responseHours}{" "}
+              hours. You&apos;re charged only when we confirm. If we can&apos;t
+              host you, the hold is released.
+            </p>
+            {sendHint && (
+              <p role="alert" className="text-sm font-medium text-red-800">
+                {sendHint}
+              </p>
+            )}
             <div className="flex gap-3">
               <button
                 type="button"
@@ -507,12 +604,12 @@ export function BookingForm({
               </button>
               <button
                 type="button"
-                disabled={
-                  !cardReady ||
-                  submitting ||
-                  (!!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !humanToken)
-                }
-                onClick={submit}
+                disabled={submitting}
+                onClick={() => {
+                  if (!cardReady || needsHumanCheck) return setTried("payment");
+                  setTried(null);
+                  submit();
+                }}
                 className="btn btn-primary flex-[2] disabled:opacity-50"
               >
                 {submitting
@@ -531,27 +628,41 @@ export function BookingForm({
 }
 
 function Field(props: {
+  id: string;
+  name: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
   type?: string;
   autoComplete?: string;
   required?: boolean;
+  error?: string;
 }) {
   return (
-    <label className="block">
-      <span className="text-sm font-medium text-brand-charcoal">
-        {props.label}
-      </span>
-      <input
-        type={props.type ?? "text"}
-        value={props.value}
-        onChange={(e) => props.onChange(e.target.value)}
-        autoComplete={props.autoComplete}
-        required={props.required}
-        className="mt-1 w-full rounded-sm border border-brand-sand p-3"
-      />
-    </label>
+    <div>
+      <label className="block">
+        <span className="text-sm font-medium text-brand-charcoal">
+          {props.label}
+        </span>
+        <input
+          id={props.id}
+          name={props.name}
+          type={props.type ?? "text"}
+          value={props.value}
+          onChange={(e) => props.onChange(e.target.value)}
+          autoComplete={props.autoComplete}
+          required={props.required}
+          aria-invalid={props.error ? true : undefined}
+          aria-describedby={props.error ? `${props.id}-error` : undefined}
+          className={`mt-1 w-full rounded-sm border p-3 ${props.error ? "border-red-700" : "border-brand-sand"}`}
+        />
+      </label>
+      {props.error && (
+        <p id={`${props.id}-error`} className="mt-1 text-sm text-red-800">
+          {props.error}
+        </p>
+      )}
+    </div>
   );
 }
 
