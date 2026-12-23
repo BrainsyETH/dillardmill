@@ -30,8 +30,8 @@ describe("Guest site", () => {
     // The migration record keeps two pages that are now part of Things to do.
     const merged = ["/our-place", "/local-attractions"];
     const pages = Object.values(sources.pages).map((page) => page.path)
-      .filter((path) => !merged.includes(path)).concat("/things-to-do");
-    expect(pages).toHaveLength(29);
+      .filter((path) => !merged.includes(path)).concat("/things-to-do", "/weddings");
+    expect(pages).toHaveLength(30);
     for (const path of [...merged, "/the-area", "/the-area/floating-outfitters"]) {
       expect((await nextConfig.redirects!()).some((r) => r.source === path), path).toBe(true);
     }
@@ -99,7 +99,7 @@ describe("Guest site", () => {
   it("shows each new photo once under the right stay or gathering filter", async () => {
     const photos = await render("/photos");
     const listings = [
-      ["/book-the-farm", "3", ["barn-dance-floor", "barn-wagon-wheels", "barn-stage"]],
+      ["/weddings", "3", ["barn-dance-floor", "barn-wagon-wheels", "barn-stage"]],
       ["/sherman-argosy", "2", ["sherman-bed", "sherman-deck", "argosy-queen", "argosy-twins"]],
     ] as const;
     for (const [path, topic, keys] of listings) {
@@ -132,7 +132,8 @@ describe("Guest site", () => {
     }
     for (const { slug } of publishedUnits) {
       const page = await render(getUnitUrl(slug.current));
-      expect(page).toContain(getReservationUrl(slug.current) + "#stay-request");
+      const url = getReservationUrl(slug.current);
+      expect(page.includes(url + "#stay-request") || page.includes(`action="${url}"`), url).toBe(true);
     }
   });
 
@@ -218,10 +219,11 @@ describe("Guest site", () => {
     for (const page of [farm, rates]) {
       expect(page).toMatch(/50 guests can stay overnight/i);
       expect(page).toContain("TT Café seats 30 for dinner");
-      expect(page).toContain("barn capacity");
-      expect(page).toContain('href="/lodging/book-the-farm#stay-request"');
     }
-    expect(rates.match(/Ask for fee/g)).toHaveLength(2);
+    expect(farm).toContain('id="stay-request" action="/lodging/book-the-farm"');
+    expect(rates).toContain('href="/lodging/book-the-farm#stay-request"');
+    expect(rates).not.toContain("Ask for fee");
+    expect(rates).toContain("$20 each / day");
     const mill = await render("/dillardmill");
     for (const link of ["historic-site/dillard-mill-state-historic-site",
       ...["dillard-mill", "trail", "fishing", "picnicking"].map((p) => "park/dillard-mill-hs/" + p)]) {
@@ -241,6 +243,15 @@ describe("Guest site", () => {
     for (const path of ["/tt-cafe", "/tiny-cabins", "/sherman-argosy"]) expect(page).toContain(`class="roomcard" href="${path}"`);
     expect(page).toContain('class="datebar" action="/availability"');
     expect(page.match(/outdoor tub/g)).toHaveLength(2);
+  });
+
+  it("gives couples the capacity, the price and a request form", async () => {
+    const page = await render("/weddings");
+    for (const text of ["100 guests", "50 overnight", "$5,400 for 2 nights, 50 overnight and 50 day guests for one day", "$20 each per day"]) {
+      expect(page).toContain(text);
+    }
+    const form = page.match(/<form class="datebar eventbar"[\s\S]*?<\/form>/)?.[0];
+    for (const name of ["eventDate", "guests", "dayGuests"]) expect(form).toContain(`name="${name}"`);
   });
 
   it("uses one name for checking dates", async () => {

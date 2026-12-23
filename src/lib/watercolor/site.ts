@@ -4,7 +4,8 @@ import { publishedUnits } from "@/lib/content/property";
 import { generateVacationRentalSchema } from "@/lib/schema";
 import { generateLocalBusinessStructuredData, siteConfig } from "@/lib/seo";
 import {
-  FARM_BASE, FARM_BASE_GUESTS, FARM_MAX_GUESTS, FARM_TIERS, farmEstimateText, wholeDollars,
+  FARM_BASE, FARM_BASE_GUESTS, FARM_DAY_GUEST, FARM_EVENT_MAX, FARM_MAX_GUESTS, FARM_TIERS,
+  farmEstimate, farmEstimateText, wholeDollars,
 } from "@/lib/booking/farm-rates";
 import { getUnitBySlug } from "@/lib/stays/queries";
 import { nightlyRate } from "@/lib/stays/rates";
@@ -42,6 +43,14 @@ async function fillPrices(body: string) {
     "farm-base": wholeDollars(FARM_BASE),
     "farm-tier-1": wholeDollars(FARM_TIERS[0].perGuest),
     "farm-tier-2": wholeDollars(FARM_TIERS[1].perGuest),
+    "farm-day-guest": wholeDollars(FARM_DAY_GUEST),
+    "farm-event": escape(JSON.stringify({
+      max: FARM_EVENT_MAX,
+      dayGuest: FARM_DAY_GUEST,
+      included: FARM_BASE_GUESTS,
+      totals: Array.from({ length: FARM_MAX_GUESTS }, (_, i) => farmEstimate(i + 1)),
+    })),
+    "farm-event-estimate": farmEstimateText(FARM_MAX_GUESTS, FARM_EVENT_MAX - FARM_MAX_GUESTS)!,
     "farm-estimate": farmEstimateText(FARM_BASE_GUESTS)!,
     "farm-estimates": escape(JSON.stringify(
       Array.from({ length: FARM_MAX_GUESTS }, (_, i) => farmEstimateText(i + 1)),

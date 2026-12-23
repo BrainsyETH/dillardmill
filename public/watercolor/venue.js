@@ -40,7 +40,7 @@
     });
   });
   // Dates start today at the property. A check-in needs a later check-out.
-  for (const form of document.querySelectorAll('.datebar')) {
+  for (const form of document.querySelectorAll('.datebar:not(.eventbar)')) {
     const {checkIn, checkOut, guests} = form.elements;
     const nights = Number(form.dataset.nights), estimates = JSON.parse(form.dataset.estimates || 'null');
     const estimate = document.querySelector('.farmprice span');
@@ -63,6 +63,26 @@
     form.addEventListener('formdata',e => {
       for (const name of ['checkIn','checkOut']) if (!e.formData.get(name)) e.formData.delete(name);
     });
+  }
+  for (const form of document.querySelectorAll('.eventbar')) {
+    const {eventDate, guests, dayGuests} = form.elements;
+    const {max, dayGuest, included, totals} = JSON.parse(form.dataset.event);
+    const estimate = document.querySelector('.farmprice span');
+    const sync = () => {
+      eventDate.min = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      const night = Number(guests.value), day = Number(dayGuests.value);
+      dayGuests.max = max - (totals[night - 1] ? night : 1);
+      // Without a valid group, show no total rather than a wrong one.
+      const ok = totals[night - 1] && Number.isInteger(day) && day >= 0 && night + day <= max;
+      const party = night > included ? night : 'up to ' + included;
+      estimate.textContent = !ok ? 'Up to ' + totals.length + ' overnight and ' + max + ' in all.' :
+        '$' + (totals[night - 1] + day * dayGuest).toLocaleString('en-US') + ' for 2 nights, ' +
+        (day ? party + ' overnight and ' + day + (day === 1 ? ' day guest for one day.' : ' day guests for one day.') : party + ' guests.');
+    };
+    form.addEventListener('input',sync);
+    window.addEventListener('pageshow',sync);
+    sync();
+    form.addEventListener('formdata',e => { if (!e.formData.get('eventDate')) e.formData.delete('eventDate'); });
   }
   let collection = [], position = 0, touch = null;
   function frame(index) {

@@ -177,7 +177,7 @@ export const mapUnits: MapUnit[] = [
     name: 'Barn',
     type: 'landmark',
     description: 'Shared bathhouse facility with showers and restrooms.',
-    detailUrl: '/book-the-farm#barn-details',
+    detailUrl: '/weddings',
     coordinates: { lng: -91.2054, lat: 37.7231 },
     layoutPosition: { x: 58, y: 60 },
   },

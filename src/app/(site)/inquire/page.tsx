@@ -45,6 +45,7 @@ export default async function Inquiry({
           initialGuests={str("guests")}
           initialPets={str("pets")}
           initialEventDate={str("eventDate")}
+          initialDayGuests={str("dayGuests")}
           units={units.map((u) => ({ slug: u.slug.current, name: u.name }))}
         />
       ) : (
@@ -56,6 +57,7 @@ export default async function Inquiry({
           guests={str("guests")}
           pets={str("pets")}
           eventDate={str("eventDate")}
+          dayGuests={str("dayGuests")}
         />
       )}
     </div>

@@ -113,6 +113,12 @@
     "description": "Plan a wedding, reunion, or weekend together with eight stays, shared spaces, and room for camping.",
     "nav": "/book-the-farm"
   },
+  "/weddings": {
+    "file": "weddings",
+    "title": "Weddings · Pine Valley at Dillard Mill",
+    "description": "A barn wedding on 43 private acres in the Ozarks for up to 100 guests, with room for 50 to stay overnight.",
+    "nav": "/weddings"
+  },
   "/sebastian": {
     "file": "sebastian",
     "title": "The Sebastian · Pine Valley at Dillard Mill",

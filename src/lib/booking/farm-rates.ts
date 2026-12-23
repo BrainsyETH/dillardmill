@@ -14,6 +14,11 @@ export const FARM_TIERS = [
 ];
 export const FARM_MAX_GUESTS = FARM_TIERS[FARM_TIERS.length - 1].upTo;
 
+/** Each day guest, per day. The barn itself comes with the farm. */
+export const FARM_DAY_GUEST = 20;
+/** Everyone at an event, overnight and day guests together. */
+export const FARM_EVENT_MAX = 100;
+
 export const wholeDollars = (n: number) => "$" + n.toLocaleString("en-US");
 
 /** Dollars for a two-night stay, or null for a group we don't publish a rate for. */
@@ -28,11 +33,16 @@ export function farmEstimate(guests: number): number | null {
   return total;
 }
 
-/** "$3,000 for 2 nights, 24 guests" */
-export function farmEstimateText(guests: number): string | null {
+/**
+ * "$3,000 for 2 nights, 24 guests", or with day guests for one day,
+ * "$5,400 for 2 nights, 50 overnight and 50 day guests".
+ */
+export function farmEstimateText(guests: number, dayGuests = 0): string | null {
   const total = farmEstimate(guests);
-  if (total === null) return null;
-  return `${wholeDollars(total)} for ${FARM_NIGHTS} nights, ${
-    guests > FARM_BASE_GUESTS ? guests : `up to ${FARM_BASE_GUESTS}`
-  } guests`;
+  if (total === null || !Number.isInteger(dayGuests) || dayGuests < 0) return null;
+  if (guests + dayGuests > FARM_EVENT_MAX) return null;
+  const party = guests > FARM_BASE_GUESTS ? guests : `up to ${FARM_BASE_GUESTS}`;
+  return `${wholeDollars(total + dayGuests * FARM_DAY_GUEST)} for ${FARM_NIGHTS} nights, ${
+    dayGuests ? `${party} overnight and ${dayGuests} day guest${dayGuests === 1 ? "" : "s"} for one day` : `${party} guests`
+  }`;
 }

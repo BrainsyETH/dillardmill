@@ -218,7 +218,8 @@ they fall back to `src/lib/content/property.ts`: Cottage $149, Airstream and
 Sebastian $129.
 
 The Farm's group rate lives in `src/lib/booking/farm-rates.ts` and feeds the
-Rates page, the estimate on Book the Farm and the request form. The booking
+Rates page, the estimates on Book the Farm and Weddings, and the request form.
+The barn is included; day guests are $20 each per day, 100 people at most. The booking
 engine has one extra-guest fee per stay, so it cannot charge the camping tier
 (guests 31–50) correctly: keep the Farm on inquiries until it can.
 
@@ -226,7 +227,7 @@ engine has one extra-guest fee per stay, so it cannot charge the camping tier
 
 `public/watercolor/stats.js` uses Vercel Web Analytics (no cookies). Turn it on
 under **Analytics** in the Vercel project, then redeploy. Counted actions:
-*Farm dates*, *Stay search*, *Request sent*, *Inquiry sent*, *Message sent*, *Airbnb*, *Hipcamp*, *Phone*, *Email*.
+*Farm dates*, *Wedding dates*, *Stay search*, *Request sent*, *Inquiry sent*, *Message sent*, *Airbnb*, *Hipcamp*, *Phone*, *Email*.
 Custom events need a paid Vercel plan. Dates, group sizes and booking codes are
 stripped from addresses first. `/admin` is not counted.
 

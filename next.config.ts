@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
       },
       { source: "/the-sebastian", destination: "/sebastian", permanent: true },
       { source: "/rates", destination: "/booking-request", permanent: true },
+      { source: "/wedding", destination: "/weddings", permanent: true },
       { source: "/our-place", destination: "/things-to-do", permanent: true },
       { source: "/local-attractions", destination: "/things-to-do", permanent: true },
       { source: "/the-area", destination: "/things-to-do", permanent: true },

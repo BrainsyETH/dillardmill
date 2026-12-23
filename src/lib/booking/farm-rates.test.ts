@@ -17,4 +17,11 @@ describe("farm estimate", () => {
     expect(farmEstimateText(6)).toBe("$1,600 for 2 nights, up to 10 guests");
     expect(farmEstimateText(24)).toBe("$3,000 for 2 nights, 24 guests");
   });
+
+  it("adds day guests at $20 for the day, up to 100 people in all", () => {
+    expect(farmEstimateText(50, 50)).toBe("$5,400 for 2 nights, 50 overnight and 50 day guests for one day");
+    expect(farmEstimateText(8, 1)).toBe("$1,620 for 2 nights, up to 10 overnight and 1 day guest for one day");
+    expect(farmEstimateText(50, 51)).toBeNull();
+    expect(farmEstimateText(10, -1)).toBeNull();
+  });
 });

@@ -38,6 +38,7 @@ function RequestPanel({
           guests={params.get("guests") || ""}
           pets={params.get("pets") || ""}
           eventDate={params.get("eventDate") || ""}
+          dayGuests={params.get("dayGuests") || ""}
         />
       </div>
     );
@@ -58,6 +59,7 @@ function RequestPanel({
           initialGuests={params.get("guests") || ""}
           initialPets={params.get("pets") || ""}
           initialEventDate={params.get("eventDate") || ""}
+          initialDayGuests={params.get("dayGuests") || ""}
           units={[{ slug: unit.slug.current, name: unit.name }]}
         />
       </div>

@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { todayAtProperty } from "@/lib/booking/dates";
-import { farmEstimateText } from "@/lib/booking/farm-rates";
+import { FARM_EVENT_MAX, FARM_MAX_GUESTS, farmEstimateText } from "@/lib/booking/farm-rates";
 import { track } from "@/lib/track";
 import { HumanCheck } from "./HumanCheck";
 
@@ -13,6 +13,7 @@ export function GuestMessageForm({
   initialGuests = "",
   initialPets = "",
   initialEventDate = "",
+  initialDayGuests = "",
   units = [],
 }: {
   kind?: "contact" | "inquiry";
@@ -22,15 +23,17 @@ export function GuestMessageForm({
   initialGuests?: string;
   initialPets?: string;
   initialEventDate?: string;
+  initialDayGuests?: string;
   units?: { slug: string; name: string }[];
 }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [stay, setStay] = useState(unitSlug);
   const [guests, setGuests] = useState(initialGuests);
+  const [dayGuests, setDayGuests] = useState(initialDayGuests);
   const [error, setError] = useState("");
   const [token, setToken] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const estimate = stay === "book-the-farm" ? farmEstimateText(Number(guests)) : null;
+  const estimate = stay === "book-the-farm" ? farmEstimateText(Number(guests), Number(dayGuests)) : null;
   const submission = useRef("");
   const status = useRef<HTMLDivElement>(null);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -55,7 +58,10 @@ export function GuestMessageForm({
           checkIn: data.get("checkIn") || undefined,
           checkOut: data.get("checkOut") || undefined,
           guests: data.get("guests") ? Number(data.get("guests")) : undefined,
-          message: data.get("message"),
+          message: [
+            Number(data.get("dayGuests")) > 0 && `Day guests: ${data.get("dayGuests")}`,
+            data.get("message"),
+          ].filter(Boolean).join("\n\n"),
           website: data.get("website"),
           turnstileToken: token,
         }),
@@ -158,12 +164,12 @@ export function GuestMessageForm({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <label className="field-label">
-              Guests
+              {stay === "book-the-farm" ? "Overnight guests" : "Guests"}
               <input
                 type="number"
                 name="guests"
                 min={1}
-                max={100}
+                max={stay === "book-the-farm" ? FARM_MAX_GUESTS : 100}
                 required
                 value={guests}
                 onChange={(event) => setGuests(event.target.value)}
@@ -182,16 +188,30 @@ export function GuestMessageForm({
           </div>
           {estimate && <p role="status">{estimate}</p>}
           {stay === "book-the-farm" && (
-            <label className="field-label">
-              Event date <span className="font-normal">(optional)</span>
-              <input
-                type="date"
-                name="eventDate"
-                min={todayAtProperty()}
-                defaultValue={initialEventDate}
-                className="field"
-              />
-            </label>
+            <div className="grid grid-cols-2 gap-4">
+              <label className="field-label">
+                Day guests
+                <input
+                  type="number"
+                  name="dayGuests"
+                  min={0}
+                  max={FARM_EVENT_MAX - (Number(guests) || 1)}
+                  value={dayGuests}
+                  onChange={(event) => setDayGuests(event.target.value)}
+                  className="field"
+                />
+              </label>
+              <label className="field-label">
+                Event date <span className="font-normal">(optional)</span>
+                <input
+                  type="date"
+                  name="eventDate"
+                  min={todayAtProperty()}
+                  defaultValue={initialEventDate}
+                  className="field"
+                />
+              </label>
+            </div>
           )}
         </>
       )}
@@ -236,12 +256,12 @@ export function GuestMessageForm({
         <textarea
           name="message"
           placeholder={stay === "book-the-farm"
-            ? "Are you planning to use the barn? How many guests will stay overnight or come for the day?"
+            ? "What are you celebrating, and what do you have in mind for the day?"
             : undefined}
           rows={5}
           required
           minLength={5}
-          maxLength={4000}
+          maxLength={3900}
           className="field"
         />
       </label>

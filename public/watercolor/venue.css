@@ -242,9 +242,6 @@ body.inside :is(.continuation,.base){display:none}
 }
 
 #barn-details{scroll-margin-top:24px}
-#barn-details .planning{margin-top:1em;border-block:1px solid var(--line)}
-#barn-details summary{cursor:pointer;color:var(--ink);padding:12px 0;font:var(--script);font-size:1.45rem}
-#barn-details .planning p{padding-bottom:1em}
 .page-booking-request .host-question{margin:18px auto 0;text-align:center;font-size:1rem}
 .page-booking-request .host-question .textlink{display:inline-flex;align-items:center;min-height:44px}
 .pv-out-loc a{color:inherit;text-decoration:underline;text-underline-offset:.2em;display:inline-block;padding:4px 0}
@@ -326,3 +323,12 @@ summary.pv-river-head::-webkit-details-marker{display:none}
 }
 @media(min-width:1021px){.staygrid:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:761px) and (max-width:1020px){.staygrid:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Weddings */
+.eventbar{grid-template-columns:1.2fr 1fr .8fr auto;max-width:860px}
+.eventbar .outline{white-space:nowrap}
+.venue .eventrates{max-width:760px;margin-inline:auto}
+.eventrates h2{text-align:center;margin-bottom:20px}
+@media(max-width:760px){
+ .eventbar{grid-template-columns:1fr 1fr}
+ .eventbar label:first-child,.eventbar .outline{grid-column:1/-1}
+}

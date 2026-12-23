@@ -183,7 +183,7 @@ export default async function Lodging({
               with camping, and 30 dinner seats in the TT Café.
             </p>
             <p className="mb-5">
-              {farmRate && `${farmRate}. `}Barn rental is extra.
+              {farmRate && `${farmRate}. `}The barn is included.
             </p>
             <div className="flex items-center flex-wrap gap-5">
               <Link href={`${farmUrl}#stay-request`} className="btn btn-primary">

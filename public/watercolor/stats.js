@@ -20,7 +20,7 @@
     else if (href.startsWith('mailto:')) count('Email');
   });
   document.addEventListener('submit', e => {
-    if (e.target.matches('.datebar')) count(e.target.id === 'stay-request' ? 'Farm dates' : 'Stay search');
+    if (e.target.matches('.datebar')) count(e.target.matches('.eventbar') ? 'Wedding dates' : e.target.id === 'stay-request' ? 'Farm dates' : 'Stay search');
   });
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
   const script = document.createElement('script');

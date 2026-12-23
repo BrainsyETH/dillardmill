@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { addDays, isIsoDate, todayAtProperty } from "@/lib/booking/dates";
-import { FARM_NIGHTS, farmEstimateText } from "@/lib/booking/farm-rates";
+import { FARM_EVENT_MAX, FARM_NIGHTS, farmEstimateText } from "@/lib/booking/farm-rates";
 
 type Details = {
   stay?: string;
@@ -13,6 +13,7 @@ type Details = {
   guests?: string;
   pets?: string;
   eventDate?: string;
+  dayGuests?: string;
 };
 
 // Shown when the on-site request forms are not available: email and phone only.
@@ -30,9 +31,12 @@ export function ReservationOptions(details: Details) {
   const [eventDate, setEventDate] = useState(
     isIsoDate(details.eventDate) ? details.eventDate : "",
   );
+  const [dayGuests, setDayGuests] = useState(
+    farm && /^[1-9]\d?$/.test(details.dayGuests ?? "") ? details.dayGuests! : "",
+  );
   const nights = farm ? FARM_NIGHTS : 1;
   const [copied, setCopied] = useState("");
-  const estimate = farm ? farmEstimateText(Number(guests)) : null;
+  const estimate = farm ? farmEstimateText(Number(guests), Number(dayGuests)) : null;
   const summary = [
     stay,
     isIsoDate(checkIn) && `Check-in: ${checkIn}`,
@@ -40,12 +44,13 @@ export function ReservationOptions(details: Details) {
     estimate && `Estimate: ${estimate}`,
     farm && eventDate && `Event date: ${eventDate}`,
     guests && `${farm ? "Overnight guests" : "Guests"}: ${guests}`,
+    farm && Number(dayGuests) > 0 && `Day guests: ${dayGuests}`,
     pets && /^[0-5]$/.test(pets) && `Pets: ${pets}`,
   ].filter(Boolean).join("\n");
   const barn = farm && (details.barn || !!eventDate);
   const subject = barn ? "Farm and barn inquiry" : stay || "Pine Valley stay";
   const question = barn
-    ? "Could you confirm availability, barn capacity and pricing, including any day visitors?"
+    ? "Could you confirm availability and pricing for our event?"
     : "Could you confirm availability and pricing?";
   const email = "mailto:pinevalley@dillardmill.com?subject=" +
     encodeURIComponent(subject) + "&body=" +
@@ -108,6 +113,23 @@ export function ReservationOptions(details: Details) {
             ))}
           </select>
         </label>
+        {farm && (
+          <label className="field-label min-w-0">
+            Day guests
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={FARM_EVENT_MAX - (Number(guests) || 1)}
+              value={dayGuests}
+              onChange={(e) => {
+                setCopied("");
+                setDayGuests(e.target.value);
+              }}
+              className="field"
+            />
+          </label>
+        )}
         {farm && (
           <label className="field-label min-w-0">
             Event date
