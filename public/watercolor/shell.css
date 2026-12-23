@@ -162,3 +162,13 @@ html:has(.guest-service #guide[open]){overflow:hidden}
  .base nav{gap:0 20px;margin-top:10px}
  .base nav a,.base nav .textlink{padding-block:10px}
 }
+
+/* The booking pages use the same type and buttons as the illustrated pages. */
+.guest-service{font-family:Lora,Georgia,serif}
+.guest-service .btn{font:var(--script);font-size:1.32rem;border-radius:0}
+.guest-service main :is(h2,h3){font:var(--display);font-size:clamp(1.9rem,3vw,2.9rem)}
+.guest-service .booking-panel{background:#fffaf0;border-color:var(--line)}
+.guest-service .booking-panel h2{font-size:2rem}
+.guest-service .field{border-radius:0;border-color:#62694280;background:#fffdf5}
+.guest-service .field{font-weight:400}
+@media(max-width:760px){.guest-service .field[type=date]{padding-inline:8px;font-family:Jost,sans-serif}}

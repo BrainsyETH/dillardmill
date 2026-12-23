@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { isIsoDate, todayAtProperty } from "@/lib/booking/dates";
+import { addDays, isIsoDate, todayAtProperty } from "@/lib/booking/dates";
 
 type Details = {
   stay?: string;
@@ -16,7 +16,13 @@ type Details = {
 
 // Shown when the on-site request forms are not available: email and phone only.
 export function ReservationOptions(details: Details) {
-  const { stay, farm, checkIn, checkOut, pets } = details;
+  const { stay, farm, pets } = details;
+  const [checkIn, setCheckIn] = useState(
+    isIsoDate(details.checkIn) ? details.checkIn : "",
+  );
+  const [checkOut, setCheckOut] = useState(
+    isIsoDate(details.checkOut) ? details.checkOut : "",
+  );
   const [guests, setGuests] = useState(
     details.guests && /^([1-9]|[1-4][0-9]|50)$/.test(details.guests) ? details.guests : "",
   );
@@ -53,11 +59,54 @@ export function ReservationOptions(details: Details) {
   const hasDetails = summary && summary !== stay;
   return (
     <div className="space-y-5">
-      <h2 className="text-3xl">{farm ? "Ask about the farm" : "Request a stay"}</h2>
-      {farm && (
-        <div className="space-y-4">
-          <label className="field-label">
-            Event date (optional)
+      <h2 className="text-3xl">Check dates</h2>
+      <div className="grid grid-cols-2 gap-4">
+        <label className="field-label min-w-0">
+          Check in
+          <input
+            type="date"
+            min={todayAtProperty()}
+            value={checkIn}
+            onChange={(e) => {
+              setCopied("");
+              setCheckIn(e.target.value);
+              if (checkOut && checkOut <= e.target.value) setCheckOut("");
+            }}
+            className="field"
+          />
+        </label>
+        <label className="field-label min-w-0">
+          Check out
+          <input
+            type="date"
+            min={addDays(checkIn || todayAtProperty(), 1)}
+            value={checkOut}
+            onChange={(e) => {
+              setCopied("");
+              setCheckOut(e.target.value);
+            }}
+            className="field"
+          />
+        </label>
+        <label className="field-label min-w-0">
+          {farm ? "Overnight guests" : "Guests"}
+          <select
+            value={guests}
+            onChange={(e) => {
+              setCopied("");
+              setGuests(e.target.value);
+            }}
+            className="field"
+          >
+            <option value="">Still planning</option>
+            {Array.from({ length: 50 }, (_, i) => (
+              <option key={i + 1} value={i + 1}>{i + 1}</option>
+            ))}
+          </select>
+        </label>
+        {farm && (
+          <label className="field-label min-w-0">
+            Event date
             <input
               type="date"
               min={todayAtProperty()}
@@ -69,25 +118,8 @@ export function ReservationOptions(details: Details) {
               className="field"
             />
           </label>
-          <label className="field-label">
-            Overnight guests
-            <select
-              value={guests}
-              onChange={(e) => {
-                setCopied("");
-                setGuests(e.target.value);
-              }}
-              className="field"
-            >
-              <option value="">Still planning</option>
-              {Array.from({ length: 50 }, (_, i) => (
-                <option key={i + 1} value={i + 1}>{i + 1}</option>
-              ))}
-            </select>
-          </label>
-          <p className="text-sm">Include any day visitors in your message so we can confirm barn capacity and fees.</p>
-        </div>
-      )}
+        )}
+      </div>
       {hasDetails && (
         <div className="border-y border-brand-sand py-4 space-y-2">
           <p className="whitespace-pre-line select-text">{summary}</p>
@@ -98,9 +130,7 @@ export function ReservationOptions(details: Details) {
         </div>
       )}
       <p className="text-sm leading-relaxed">
-        {!farm ? "Send your dates and group size by email. Your hosts will confirm availability and pricing." : hasDetails
-          ? "Email us with these details filled in. Your hosts will confirm availability and pricing."
-          : "Send your dates and group size by email. Your hosts will confirm availability and pricing."}
+        Your hosts will confirm availability and pricing.
       </p>
       <a className="btn btn-primary w-full" href={email}>{barn ? "Email about the barn" : "Email your hosts"}</a>
       <div className="flex flex-wrap gap-x-5 gap-y-3">

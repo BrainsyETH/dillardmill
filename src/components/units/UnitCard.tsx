@@ -6,7 +6,7 @@ import {
   stayDetails,
   sleepingArrangement,
 } from "@/lib/content/property";
-import { getReservationUrl } from "@/lib/utils/slugToUrl";
+import { getReservationUrl, getUnitUrl } from "@/lib/utils/slugToUrl";
 import { formatCents, type Quote } from "@/lib/booking/pricing";
 
 export function UnitCard({
@@ -22,10 +22,11 @@ export function UnitCard({
 }) {
   const image = unitPhotos(unit)[0];
   const href = `${getReservationUrl(unit.slug.current)}${searchQuery ? `?${searchQuery}` : ""}`;
+  const about = getUnitUrl(unit.slug.current);
   return (
     <article className="flex flex-col">
-      <Link
-        href={href}
+      <a
+        href={about}
         tabIndex={-1}
         aria-hidden="true"
         className="relative block aspect-[4/3] bg-brand-sand overflow-hidden"
@@ -39,15 +40,15 @@ export function UnitCard({
             className="object-cover"
           />
         )}
-      </Link>
+      </a>
       <div className="pt-5 flex flex-col flex-1">
         <p className="text-xs uppercase tracking-widest text-brand-stone mb-2">
           Sleeps {unit.maxGuests} · {sleepingArrangement(unit)}
         </p>
         <h3 className="text-3xl">
-          <Link href={href} className="hover:underline underline-offset-4">
+          <a href={about} className="hover:underline underline-offset-4">
             {unit.name}
-          </Link>
+          </a>
         </h3>
         <p className="text-sm mt-2 text-brand-stone">
           {stayDetails(unit.slug.current)?.bath ||
@@ -71,8 +72,8 @@ export function UnitCard({
             )}
           </p>
           <Link href={href} className="text-link">
-            View {unit.name.replace(/^The /, "")}{" "}
-            <span aria-hidden="true">↗</span>
+            {searchQuery?.includes("checkIn=") ? "Request this stay" : "Check dates"}
+            <span className="sr-only"> for {unit.name}</span>
           </Link>
         </div>
       </div>

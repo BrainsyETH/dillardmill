@@ -130,14 +130,14 @@ describe("Guest site", () => {
 
   it("leads a listing with on-site dates only when that stay takes online requests", async () => {
     const order = (page: string) =>
-      [...page.matchAll(/<a class="(outline|textlink)" href="[^"]*">(Check dates|Ask about dates|Book via Airbnb|Book via Hipcamp)<\/a>/g)]
+      [...page.matchAll(/<a class="(outline|textlink)" href="[^"]*">(Check dates|Book via Airbnb|Book via Hipcamp)<\/a>/g)]
         .map((m) => m[1] + ":" + m[2]);
     for (const slug of ["cozy-cottage", "original-airstream", "the-sebastian"]) {
       const path = getUnitUrl(slug);
       const direct = getReservationUrl(slug) + "#stay-request";
       // Online requests off: the platform listing is the way to book.
       expect(order(await render(path)), slug).toEqual([
-        "outline:Book via Airbnb", "textlink:Book via Hipcamp", "textlink:Ask about dates",
+        "outline:Book via Airbnb", "textlink:Book via Hipcamp", "textlink:Check dates",
         "outline:Book via Airbnb", "textlink:Book via Hipcamp",
       ]);
       // Online requests on: both button rows lead with this site's calendar.
@@ -181,6 +181,18 @@ describe("Guest site", () => {
     for (const link of ["historic-site/dillard-mill-state-historic-site",
       ...["dillard-mill", "trail", "fishing", "picnicking"].map((p) => "park/dillard-mill-hs/" + p)]) {
       expect(mill).toContain(`href="https://mostateparks.com/${link}"`);
+    }
+  });
+
+  it("starts a farm request from the dates on Book the Farm", async () => {
+    const form = (await render("/book-the-farm")).match(/<form class="datebar"[\s\S]*?<\/form>/)?.[0];
+    expect(form).toContain('action="/lodging/book-the-farm"');
+    for (const name of ["checkIn", "checkOut", "guests"]) expect(form).toContain(`name="${name}"`);
+  });
+
+  it("uses one name for checking dates", async () => {
+    for (const path of guestPaths) {
+      expect(await render(path), path).not.toMatch(/Plan your weekend|Ask about dates|Find dates|View listing/);
     }
   });
 

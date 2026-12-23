@@ -185,10 +185,10 @@ export default async function Lodging({
             </p>
             <div className="flex items-center flex-wrap gap-5">
               <Link href={`${farmUrl}#stay-request`} className="btn btn-primary">
-                {farm.directBookingEnabled ? "View stay request" : "Ask about the farm"}
+                {search.hasDates ? "Request the Farm" : "Check dates"}
               </Link>
-              <a href="/booking-request" className="text-link" target="_blank" rel="noopener">
-                Farm rates ↗
+              <a href="/booking-request" className="text-link">
+                Rates
               </a>
             </div>
           </div>

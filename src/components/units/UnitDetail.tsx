@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { RentalUnit } from "@/lib/stays/types";
@@ -8,6 +9,7 @@ import {
   stayDetails,
   sleepingArrangement,
 } from "@/lib/content/property";
+import { getUnitUrl } from "@/lib/utils/slugToUrl";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { ReservationOptions } from "@/components/forms/ReservationOptions";
 import { GuestMessageForm } from "@/components/forms/GuestMessageForm";
@@ -42,7 +44,7 @@ function RequestPanel({
   if (unit.directBookingEnabled === false)
     return (
       <div className="booking-panel p-5 sm:p-7">
-        <h2 className="text-3xl mb-4">Ask about this stay</h2>
+        <h2 className="text-3xl mb-4">Check dates</h2>
         <p className="mb-6 text-sm leading-relaxed">
           Send your dates and group size. We’ll reply with availability and a
           quote.
@@ -94,6 +96,53 @@ export function UnitDetail({
     observer.observe(panel.current);
     return () => observer.disconnect();
   }, []);
+  const about = getUnitUrl(unit.slug.current);
+  // These stays have an illustrated page with the photographs and the full
+  // description, so this one is only the request.
+  if (info) {
+    const image = unitPhotos(unit)[0];
+    return (
+      <div className="page-shell pt-6 pb-16">
+        <a href={about} className="text-link inline-block mb-5">
+          ← {farm ? "The Farm" : unit.name}
+        </a>
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:items-start gap-7 lg:gap-16">
+          <div>
+            <h1 className="page-title mb-3">{unit.name}</h1>
+            <p className="flex flex-wrap gap-x-5 gap-y-1">
+              {(farm
+                ? ["17 beds", "50 guests with camping", "Dinner for 30"]
+                : [`Sleeps ${unit.maxGuests}`, sleepingArrangement(unit), info.bath]
+              ).map((fact) => (
+                <span key={fact}>{fact}</span>
+              ))}
+            </p>
+            {image && (
+              <div className="relative hidden lg:block aspect-[4/3] mt-8">
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  fill
+                  sizes="55vw"
+                  className="object-cover"
+                />
+              </div>
+            )}
+          </div>
+          <aside id="stay-request" ref={panel} className="scroll-mt-6 min-w-0">
+            <Suspense fallback={<p>Loading…</p>}>
+              <RequestPanel unit={unit} canInquire={canInquire} responseHours={responseHours} />
+            </Suspense>
+            {unit.vrboUrl && (
+              <a href={unit.vrboUrl} className="text-link inline-block mt-5" target="_blank" rel="noopener noreferrer">
+                Book via Vrbo
+              </a>
+            )}
+          </aside>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="page-shell pt-7 pb-16">
       <nav aria-label="Breadcrumb" className="text-sm mb-7">
@@ -106,24 +155,12 @@ export function UnitDetail({
         {unit.name}
       </nav>
       <div className="mb-7">
-        <p className="eyebrow mb-3">
-          {farm ? "Pine Valley, all together" : "Pine Valley at Dillard Mill"}
-        </p>
+        <p className="eyebrow mb-3">Pine Valley at Dillard Mill</p>
         <h1 className="page-title mb-5">{unit.name}</h1>
         <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {farm ? (
-            <>
-              <span>17 beds across 8 stays</span>
-              <span>Up to 50 guests with camping</span>
-              <span>Private and shared bathrooms</span>
-            </>
-          ) : (
-            <>
-              <span>Sleeps {unit.maxGuests}</span>
-              <span>{sleepingArrangement(unit)}</span>
-              <span>{info?.bath || `${unit.bathrooms} bathrooms`}</span>
-            </>
-          )}
+          <span>Sleeps {unit.maxGuests}</span>
+          <span>{sleepingArrangement(unit)}</span>
+          <span>{unit.bathrooms} bathrooms</span>
         </p>
       </div>
       {/* On wide screens the request panel starts beside the photographs, so
@@ -135,42 +172,33 @@ export function UnitDetail({
           <div className="mb-10 lg:mb-14">
             <GalleryGrid images={unitPhotos(unit)} compact />
           </div>
-          <h2 className="section-title mb-6">
-            {farm ? "A weekend with everyone." : "Settle in."}
-          </h2>
+          <h2 className="section-title mb-6">Settle in.</h2>
           <div className="prose-content text-lg">
             <p>{unit.shortDescription}</p>
           </div>
-          {farm ? (
-            <FarmDetails />
-          ) : (
-            <>
-              <section className="mt-9 border-t border-brand-sand pt-8">
-                <h2 className="text-3xl mb-5">The essentials</h2>
-                <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
-                  {(unit.amenities || []).map((a) => (
-                    <li
-                      key={a._id || a.name}
-                      className="pb-3 border-b border-brand-sand text-sm"
-                    >
-                      {a.name}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-              <section className="mt-9">
-                <h2 className="text-3xl mb-4">Before you choose</h2>
-                <p className="leading-relaxed">
-                  {info?.bath.includes("outdoor")
-                    ? "Bathing is outdoors. You have a private indoor toilet and sink; please consider the weather and your comfort with outdoor bathing when choosing your stay."
-                    : "If you have questions about steps, bathroom access, or anything your group needs, talk with us before making a request."}
-                </p>
-                <Link href="/contact" className="text-link inline-block mt-4">
-                  Ask your hosts ↗
-                </Link>
-              </section>
-            </>
-          )}
+          <section className="mt-9 border-t border-brand-sand pt-8">
+            <h2 className="text-3xl mb-5">The essentials</h2>
+            <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
+              {(unit.amenities || []).map((a) => (
+                <li
+                  key={a._id || a.name}
+                  className="pb-3 border-b border-brand-sand text-sm"
+                >
+                  {a.name}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="mt-9">
+            <h2 className="text-3xl mb-4">Before you choose</h2>
+            <p className="leading-relaxed">
+              If you have questions about steps, bathroom access, or anything
+              your group needs, talk with us before making a request.
+            </p>
+            <Link href="/contact" className="text-link inline-block mt-4">
+              Ask your hosts ↗
+            </Link>
+          </section>
           <section className="border-t border-brand-sand pt-8 mt-10">
             <h2 className="text-3xl mb-4">Around Pine Valley</h2>
             <p className="leading-relaxed">
@@ -247,55 +275,11 @@ export function UnitDetail({
                 panel.current?.scrollIntoView({ block: "start" });
               }}
             >
-              {unit.directBookingEnabled === false
-                ? "Ask about dates"
-                : "Check dates"}
+              Check dates
             </a>
           </div>
         </div>
       )}
     </div>
-  );
-}
-function FarmDetails() {
-  return (
-    <>
-      <section className="mt-9 border-t border-brand-sand pt-8">
-        <h2 className="text-3xl mb-5">What’s included</h2>
-        <dl className="space-y-5">
-          <div>
-            <dt className="font-medium">Eight places to sleep</dt>
-            <dd className="mt-1 leading-relaxed">
-              The cottage, Original Airstream, Sebastian, Argosy, Sherman, two
-              tiny cabins, and the “TT” Café’s sleeping space. Add camping for a
-              larger group.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-medium">Places to gather</dt>
-            <dd className="mt-1 leading-relaxed">
-              The TT Café has a kitchen and seats 30 for dinner. Ask us about
-              barn capacity, barn rental and day-visitor fees.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-medium">A mix of bathroom arrangements</dt>
-            <dd className="mt-1 leading-relaxed">
-              Some stays have private plumbing; others use the shared bathhouse.
-              The Original Airstream and Sebastian have outdoor bathing. We’ll
-              help match rooms to your group’s needs.
-            </dd>
-          </div>
-        </dl>
-      </section>
-      <section className="mt-9">
-        <h2 className="text-3xl mb-4">Let’s work out the weekend.</h2>
-        <p className="leading-relaxed">
-          Tell us your dates, how many people will stay overnight, whether
-          anyone will camp, and what you’re planning. We’ll confirm sleeping
-          arrangements, spaces, and the full price together.
-        </p>
-      </section>
-    </>
   );
 }

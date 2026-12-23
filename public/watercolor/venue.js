@@ -39,6 +39,26 @@
       a.hidden = b.dataset.pick !== '0' && b.dataset.pick !== a.dataset.topic;
     });
   });
+  // Dates start today at the property. A check-in needs a later check-out.
+  for (const form of document.querySelectorAll('.datebar')) {
+    const {checkIn, checkOut} = form.elements;
+    const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const after = iso => new Date(Date.parse(iso) + 864e5).toISOString().slice(0,10);
+    const sync = () => {
+      checkIn.min = today;
+      checkOut.min = after(checkIn.value || today);
+      checkOut.required = !!checkIn.value;
+      checkIn.required = !!checkOut.value;
+      if (checkIn.value && checkOut.value && checkOut.value <= checkIn.value) checkOut.value = '';
+    };
+    form.addEventListener('change',sync);
+    window.addEventListener('pageshow',sync);
+    sync();
+    // Leave empty dates out of the address.
+    form.addEventListener('formdata',e => {
+      for (const name of ['checkIn','checkOut']) if (!e.formData.get(name)) e.formData.delete(name);
+    });
+  }
   let collection = [], position = 0, touch = null;
   function frame(index) {
     position = (index + collection.length) % collection.length;

@@ -28,7 +28,7 @@ const mapHead = `
 export function leadWithDirectBooking(body: string, slug: string) {
   const href = `${getReservationUrl(slug)}#stay-request`;
   return body
-    .replace(`\n<a class="textlink" href="${href}">Ask about dates</a>`, "")
+    .replace(`\n<a class="textlink" href="${href}">Check dates</a>`, "")
     .replace(
       /<a class="outline" (href="https:\/\/www\.airbnb\.com\/[^"]*")>Book via Airbnb<\/a>/g,
       `<a class="outline" href="${href}">Check dates</a>\n<a class="textlink" $1>Book via Airbnb</a>`,

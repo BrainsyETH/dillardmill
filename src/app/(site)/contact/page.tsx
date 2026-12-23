@@ -41,7 +41,7 @@ export default function Contact() {
             href="/lodging/book-the-farm#stay-request"
             className="underline underline-offset-4"
           >
-            Tell us about your dates and group.
+            Check dates
           </Link>
         </p>
       </div>

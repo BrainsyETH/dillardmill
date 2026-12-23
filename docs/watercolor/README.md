@@ -9,6 +9,8 @@ The watercolor map is the homepage of the Next.js application on app.dillardmill
 - The map, fonts, styles, gallery thumbnails, photographs, illustrations, trail maps and printable checklist live in `public/watercolor`. The source inventory in [content-sources.json](content-sources.json) records the December 16, 2026 migration, including three photo substitutions. Several source URLs may resolve to one local file.
 - Phones load a 960 px `-m.webp` copy of each large picture. When replacing a tour scene or a picture with a `srcset`, replace its `-m` copy as well.
 - On tour stops, Previous and Next follow the walking order in `places.mjs`, within the map's current filter. Links in the middle of a stop lead to that place's own page, not to other stops.
+- The illustrated page is the only description of a stay. `/lodging/[slug]` is its request step. Call every link to it "Check dates", and keep "Ask" for questions.
+- The starting price on Book the Farm repeats the first rate in `booking-request.html`. Change both together.
 - Use `npm test` for the route, source coverage, image, link and map checks. Run `node scripts/verify-watercolor.mjs` for just the map. To compare the inventory with a fresh copy of the public `/api/map-markers` response, pass the JSON file path to that command. Run `npm run typecheck` and `npm run build` before publishing.
 
 ## Booking and checkout
