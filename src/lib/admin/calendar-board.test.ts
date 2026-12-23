@@ -52,7 +52,7 @@ describe("buildBoard", () => {
       ["block", "Wedding", 5, 2],
     ]);
     expect(farm.free).toEqual([true, true, false, false, true, false, false]);
-    expect(cottage.bars.map((b) => b.kind)).toEqual(["shared", "airbnb"]);
+    expect(cottage.bars.map((b) => b.kind)).toEqual(["airbnb", "shared"]);
     expect(airstream.bars).toMatchObject([
       { kind: "shared", label: "Book the Farm" },
     ]);
@@ -156,5 +156,50 @@ describe("buildBoard", () => {
       ],
     );
     expect(farm.free).toEqual([true, false, false, false, false, false, true]);
+  });
+
+  it("stacks a request and a platform block on the same nights so both show", () => {
+    const [, cottage] = buildBoard(
+      units,
+      [
+        range({ source: "direct", ref: "r1" }),
+        range({ ref: "blk", kind: "block" }),
+        range({ ref: "later", start: "2027-02-06", end: "2027-02-07" }),
+      ],
+      [{ id: "r1", guest_name: "Jordan Rivers", booking_status: "requested" }],
+      FROM,
+      7,
+    );
+    expect(
+      cottage.bars.map((b) => [b.label, b.lane, b.lanes, b.cluster]),
+    ).toEqual([
+      ["Request · Jordan Rivers", 0, 2, 0],
+      ["Airbnb block", 1, 2, 0],
+      ["Airbnb", 0, 1, 1],
+    ]);
+  });
+
+  it("stacks a stay's own booking over the Farm being taken", () => {
+    const [, cottage] = buildBoard(
+      units,
+      [
+        range({ start: "2027-02-02", end: "2027-02-05" }),
+        range({
+          unitId: "farm",
+          source: "block",
+          ref: "b1",
+          start: "2027-02-04",
+          end: "2027-02-07",
+        }),
+      ],
+      [],
+      FROM,
+      7,
+    );
+    expect(cottage.bars.map((b) => [b.kind, b.lane, b.lanes])).toEqual([
+      ["airbnb", 0, 2],
+      ["shared", 1, 2],
+    ]);
+    expect(new Set(cottage.bars.map((b) => b.cluster)).size).toBe(1);
   });
 });

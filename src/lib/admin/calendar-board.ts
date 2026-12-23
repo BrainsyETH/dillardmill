@@ -22,6 +22,14 @@ export interface BoardBar {
   /** First column and number of columns, clipped to the window. */
   col: number;
   span: number;
+  /**
+   * Entries that share nights in one row are stacked rather than drawn over
+   * each other: `lane` of `lanes`, and every bar in the pile has the same
+   * `cluster` so a tap can list them all.
+   */
+  lane: number;
+  lanes: number;
+  cluster: number;
   start: string;
   end: string;
   /** Short text drawn on the bar. */
@@ -131,7 +139,7 @@ export function buildBoard(
 
   return units.map((unit) => {
     const free = Array<boolean>(days).fill(true);
-    const bars: BoardBar[] = [];
+    const bars: Omit<BoardBar, "lane" | "lanes" | "cluster">[] = [];
     // Nights taken through another row, merged where they overlap so the
     // Farm's row shows one bar for "two stays are booked", not a pile.
     const shared: {
@@ -194,14 +202,41 @@ export function buildBoard(
       });
     for (const b of bars)
       for (let i = b.col; i < b.col + b.span; i++) free[i] = false;
-    // Own entries draw over shared ones; earlier starts first.
-    bars.sort(
-      (a, b) =>
-        Number(b.kind === "shared") - Number(a.kind === "shared") ||
-        a.col - b.col,
-    );
-    return { id: unit._id, name: unit.name, bars, free };
+    return { id: unit._id, name: unit.name, bars: stack(bars), free };
   });
+
+  /** Order by start and give overlapping bars their own lane. */
+  function stack(placed: Omit<BoardBar, "lane" | "lanes" | "cluster">[]) {
+    const sorted = [...placed].sort(
+      (a, b) =>
+        a.col - b.col ||
+        Number(a.kind === "shared") - Number(b.kind === "shared") ||
+        b.span - a.span,
+    );
+    const out: BoardBar[] = [];
+    let cluster = -1;
+    let clusterEnd = -1;
+    let laneEnds: number[] = [];
+    let members: BoardBar[] = [];
+    const close = () => members.forEach((b) => (b.lanes = laneEnds.length));
+    for (const bar of sorted) {
+      if (bar.col >= clusterEnd) {
+        close();
+        cluster++;
+        laneEnds = [];
+        members = [];
+      }
+      let lane = laneEnds.findIndex((end) => end <= bar.col);
+      if (lane < 0) lane = laneEnds.length;
+      laneEnds[lane] = bar.col + bar.span;
+      clusterEnd = Math.max(clusterEnd, bar.col + bar.span);
+      const stacked: BoardBar = { ...bar, lane, lanes: 1, cluster };
+      members.push(stacked);
+      out.push(stacked);
+    }
+    close();
+    return out;
+  }
 
   function clip(rangeStart: string, rangeEnd: string) {
     const start = rangeStart < from ? from : rangeStart;

@@ -51,7 +51,8 @@ export function CalendarBoard({
   const scroller = useRef<HTMLDivElement>(null);
   const [sel, setSel] = useState<Selection | null>(null);
   const [note, setNote] = useState("");
-  const [open, setOpen] = useState<{ row: BoardRow; bar: BoardBar } | null>(
+  // The pile of entries that was tapped: every bar sharing those nights.
+  const [open, setOpen] = useState<{ rowId: string; cluster: number } | null>(
     null,
   );
   const [busy, setBusy] = useState(false);
@@ -61,7 +62,11 @@ export function CalendarBoard({
 
   // On a phone the form opens below the grid; bring it into view without
   // moving the row that was just tapped more than needed.
-  const showing = sel ? `block:${sel.unitId}` : open ? open.bar.key : null;
+  const showing = sel
+    ? `block:${sel.unitId}`
+    : open
+      ? `${open.rowId}:${open.cluster}`
+      : null;
   useEffect(() => {
     if (showing)
       panel.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -105,6 +110,11 @@ export function CalendarBoard({
   }, [cols]);
 
   const rowById = (id: string) => rows.find((r) => r.id === id);
+  const openRow = open ? rowById(open.rowId) : undefined;
+  const openBars: BoardBar[] =
+    open && openRow
+      ? openRow.bars.filter((b) => b.cluster === open.cluster)
+      : [];
   const nameOf = (id: string) => rowById(id)?.name ?? "this stay";
 
   function tapDay(row: BoardRow, i: number) {
@@ -182,6 +192,15 @@ export function CalendarBoard({
     <div>
       <div className="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm">
         <span className="text-brand-stone mr-2">Jump to</span>
+        <button
+          type="button"
+          className="min-h-11 px-3 text-link font-semibold"
+          onClick={() =>
+            scroller.current?.scrollTo({ left: 0, behavior: "smooth" })
+          }
+        >
+          Today
+        </button>
         {months.map((m) => (
           <button
             key={m.key}
@@ -250,7 +269,7 @@ export function CalendarBoard({
                   selCols !== null &&
                   i >= selCols.first &&
                   i <= selCols.last;
-                const cls = `board-cell ${c.weekend ? "board-weekend" : ""} ${picked ? "board-picked" : ""}`;
+                const cls = `board-cell ${c.weekend ? "board-weekend" : ""} ${i === 0 ? "board-today-col" : ""} ${picked ? "board-picked" : ""}`;
                 const style = { gridRow: r + 3, gridColumn: i + 2 };
                 return row.free[i] ? (
                   <button
@@ -266,30 +285,37 @@ export function CalendarBoard({
                   <div key={c.iso} className={cls} style={style} />
                 );
               })}
-              {row.bars.map((bar) => (
-                <button
-                  key={bar.key}
-                  type="button"
-                  className={`board-bar ${BAR[bar.kind]} ${bar.platformBlock ? "board-striped" : ""} ${open?.bar.key === bar.key && open.row.id === row.id ? "board-bar-open" : ""}`}
-                  style={{
-                    gridRow: r + 3,
-                    gridColumn: `${bar.col + 2} / span ${bar.span}`,
-                  }}
-                  aria-label={`${row.name}, ${formatStay(bar.start, bar.end)}: ${bar.detail}`}
-                  onClick={() => {
-                    setSel(null);
-                    setDone(null);
-                    setError(null);
-                    setOpen(
-                      open?.bar.key === bar.key && open.row.id === row.id
-                        ? null
-                        : { row, bar },
-                    );
-                  }}
-                >
-                  <span>{bar.label}</span>
-                </button>
-              ))}
+              {row.bars.map((bar) => {
+                const isOpen =
+                  open?.rowId === row.id && open.cluster === bar.cluster;
+                return (
+                  <button
+                    key={bar.key}
+                    type="button"
+                    className={`board-bar ${BAR[bar.kind]} ${bar.platformBlock ? "board-striped" : ""} ${bar.lanes > 1 ? "board-bar-stacked" : ""} ${bar.lanes > 2 ? "board-bar-thin" : ""} ${isOpen ? "board-bar-open" : ""}`}
+                    style={
+                      {
+                        gridRow: r + 3,
+                        gridColumn: `${bar.col + 2} / span ${bar.span}`,
+                        "--lane": bar.lane,
+                        "--lanes": bar.lanes,
+                      } as React.CSSProperties
+                    }
+                    aria-label={`${row.name}, ${formatStay(bar.start, bar.end)}: ${bar.detail}${bar.lanes > 1 ? ". Overlaps another entry on these nights; open to see all." : ""}`}
+                    aria-expanded={isOpen}
+                    onClick={() => {
+                      setSel(null);
+                      setDone(null);
+                      setError(null);
+                      setOpen(
+                        isOpen ? null : { rowId: row.id, cluster: bar.cluster },
+                      );
+                    }}
+                  >
+                    <span>{bar.label}</span>
+                  </button>
+                );
+              })}
             </div>
           ))}
         </div>
@@ -307,40 +333,62 @@ export function CalendarBoard({
           </p>
         )}
 
-        {open ? (
+        {openRow && openBars.length > 0 ? (
           <div className="border border-brand-sand bg-white p-4 text-sm">
-            <p>
-              <strong>{open.row.name}</strong> ·{" "}
-              {formatStay(open.bar.start, open.bar.end)}
-            </p>
-            <p className="mt-1 text-brand-stone">{open.bar.detail}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-              {open.bar.bookingId && (
-                <Link
-                  className="btn btn-outline"
-                  href={`/admin/bookings?view=upcoming&focus=${encodeURIComponent(open.bar.bookingId)}`}
-                >
-                  Open booking
-                </Link>
-              )}
-              {open.bar.blockId && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  className="btn btn-outline"
-                  onClick={() => removeBlock(open.bar.blockId!)}
-                >
-                  {busy ? "Removing…" : "Remove block"}
-                </button>
-              )}
-              <button
-                type="button"
-                className="text-link min-h-11"
-                onClick={() => setOpen(null)}
-              >
-                Close
-              </button>
-            </div>
+            {openBars.length > 1 && (
+              <p className="mb-3 font-semibold">
+                {openBars.length} entries share nights on {openRow.name}. Check
+                they are the same booking.
+              </p>
+            )}
+            <ul className="divide-y divide-brand-sand">
+              {openBars.map((bar) => (
+                <li key={bar.key} className="py-3 first:pt-0">
+                  <p className="flex items-start gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`mt-1 inline-block h-3 w-6 shrink-0 rounded-sm ${BAR[bar.kind]} ${bar.platformBlock ? "board-striped" : ""}`}
+                    />
+                    <span>
+                      <strong>{openRow.name}</strong> ·{" "}
+                      {formatStay(bar.start, bar.end)}
+                      <span className="mt-1 block text-brand-stone">
+                        {bar.detail}
+                      </span>
+                    </span>
+                  </p>
+                  {(bar.bookingId || bar.blockId) && (
+                    <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+                      {bar.bookingId && (
+                        <Link
+                          className="btn btn-outline"
+                          href={`/admin/bookings?view=upcoming&focus=${encodeURIComponent(bar.bookingId)}`}
+                        >
+                          Open booking
+                        </Link>
+                      )}
+                      {bar.blockId && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className="btn btn-outline"
+                          onClick={() => removeBlock(bar.blockId!)}
+                        >
+                          {busy ? "Removing…" : "Remove block"}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="text-link min-h-11"
+              onClick={() => setOpen(null)}
+            >
+              Close
+            </button>
           </div>
         ) : sel ? (
           <form
