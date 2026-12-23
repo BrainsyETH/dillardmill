@@ -5,6 +5,7 @@ import { getAllBookableUnits } from "@/lib/booking/units";
 import { sql } from "@/lib/db/client";
 import { formatDay, formatStay } from "@/lib/booking/dates";
 import { timeLeft } from "@/lib/admin/format";
+import { expireRequests } from "@/lib/booking/service";
 
 const PLATFORM: Record<string, string> = {
   airbnb: "Airbnb",
@@ -18,6 +19,10 @@ export default async function AdminStatus({
 }: {
   className?: string;
 }) {
+  // Don't list a request as waiting once its deadline has passed.
+  await expireRequests().catch((e) =>
+    console.error("expireRequests failed", e),
+  );
   const data = await Promise.all([
     listBookings("action"),
     listBookings("upcoming"),

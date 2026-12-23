@@ -173,8 +173,10 @@ export async function requestBooking(
     };
   }
 
+  // Requests past their deadline already read as free; mark them expired now
+  // (void the hold, tell the guest) so the database lets this request in.
+  await expireRequests();
   // Pull the latest Airbnb/Hipcamp/VRBO calendars before holding the dates.
-  await releaseStaleHolds();
   const inventory = await getInventoryUnits(unit);
   const syncResults = (await Promise.all(inventory.map(syncUnit))).flat();
   const failedSyncs = syncResults

@@ -223,6 +223,11 @@ export async function listBookings(scope: 'action' | 'upcoming' | 'past' | 'all'
   return rows(result);
 }
 
+/** A request the owner did not answer in time, whether or not it has been marked expired yet. */
+export function isOverdueRequest(b: Pick<BookingRow, 'booking_status' | 'expires_at'>, now = Date.now()) {
+  return b.booking_status === 'requested' && !!b.expires_at && new Date(b.expires_at).getTime() <= now;
+}
+
 /** Requests whose approval window has passed. */
 export async function listExpiredRequests() {
   const result = await sql`

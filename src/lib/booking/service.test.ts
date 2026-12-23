@@ -74,10 +74,14 @@ vi.mock("@/lib/booking/units", () => {
 });
 
 const square = vi.hoisted(() => ({
-  authorizeCard: vi.fn<(...args: unknown[]) => Promise<string>>(async () => "sq-payment-1"),
+  authorizeCard: vi.fn<(...args: unknown[]) => Promise<string>>(
+    async () => "sq-payment-1",
+  ),
   capturePayment: vi.fn<(...args: unknown[]) => Promise<void>>(async () => {}),
   voidPayment: vi.fn<(...args: unknown[]) => Promise<void>>(async () => {}),
-  refundPayment: vi.fn<(...args: unknown[]) => Promise<string>>(async () => "sq-refund-1"),
+  refundPayment: vi.fn<(...args: unknown[]) => Promise<string>>(
+    async () => "sq-refund-1",
+  ),
 }));
 vi.mock("@/lib/square/payments", () => square);
 
@@ -335,6 +339,58 @@ describe("owner decisions", () => {
       "expired",
       undefined,
     );
+  });
+
+  it("a request past its deadline stops blocking the dates before any job runs", async () => {
+    const { code } = await requested();
+    expect(
+      await getUnavailableRanges("unit-cottage", d(0), d(60)),
+    ).toHaveLength(1);
+    await db.query(
+      "UPDATE bookings SET expires_at = now() - interval '1 minute'",
+    );
+    // Nothing has marked it expired yet.
+    expect((await status(code)).booking_status).toBe("requested");
+    expect(await getUnavailableRanges("unit-cottage", d(0), d(60))).toEqual([]);
+    const quote = await service.getQuote("cozy-cottage", {
+      checkIn: d(30),
+      checkOut: d(32),
+      guests: 2,
+      pets: 0,
+    });
+    expect(quote).toMatchObject({ ok: true, available: true });
+    // The Farm shares these nights and is free again too.
+    expect(
+      await getUnavailableRanges("unit-farm", d(0), d(60), [
+        "unit-farm",
+        "unit-cottage",
+      ]),
+    ).toEqual([]);
+  });
+
+  it("a new request for those dates releases the overdue one first", async () => {
+    const first = await requested();
+    await db.query(
+      "UPDATE bookings SET expires_at = now() - interval '1 minute'",
+    );
+    square.voidPayment.mockClear();
+    email.sendRequestDeclined.mockClear();
+
+    const second = await request({ guestEmail: "sam@example.com" });
+    expect(second.ok).toBe(true);
+    expect(await status(first.code)).toEqual({
+      booking_status: "expired",
+      payment_status: "voided",
+    });
+    expect(square.voidPayment).toHaveBeenCalledTimes(1);
+    expect(email.sendRequestDeclined).toHaveBeenCalledWith(
+      expect.objectContaining({ confirmation_code: first.code }),
+      "expired",
+      undefined,
+    );
+    // The overdue request can no longer be approved over the new one.
+    const late = await service.approveBooking(first.id);
+    expect(late.ok).toBe(false);
   });
 
   it("cancel refunds the chosen amount and frees the dates", async () => {

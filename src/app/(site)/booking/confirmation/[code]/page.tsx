@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getBookingByConfirmation } from '@/lib/db/bookings';
+import { getBookingByConfirmation, isOverdueRequest } from '@/lib/db/bookings';
+import { expireRequests } from '@/lib/booking/service';
 import { formatCents } from '@/lib/booking/pricing';
 
 export const metadata = {
@@ -48,7 +49,13 @@ const pretty = (d: unknown) => {
 export default async function ConfirmationPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   if (!/^PV-[A-Z0-9]{8}$/.test(code)) notFound();
-  const booking = await getBookingByConfirmation(code);
+  let booking = await getBookingByConfirmation(code);
+  // A guest looking at a request past its deadline should see it expired,
+  // with the card hold released, rather than "waiting" until a job runs.
+  if (booking && isOverdueRequest(booking)) {
+    await expireRequests().catch((e) => console.error('Expiry on view failed', e));
+    booking = await getBookingByConfirmation(code);
+  }
   if (!booking || !HEADINGS[booking.booking_status]) notFound();
   const h = HEADINGS[booking.booking_status];
   const firstName = booking.guest_name.split(' ')[0];

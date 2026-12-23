@@ -181,6 +181,10 @@ decision notes in `MIGRATION-AUDIT.md`.
    schedule). It imports connected calendars, expires unanswered requests, and
    emails you one reminder when a request has six hours or less left (needs
    migration 005; only as prompt as this schedule).
+   Expiry does not wait for it: a request past its deadline stops holding
+   its dates at once, and its card hold is released the next time anyone
+   opens a calendar, that guest opens their request page, or you open
+   `/admin`.
 9. **Backups:** booking and payment records live in Neon; confirm the plan's
    restore window or add a scheduled `pg_dump` to storage you control.
 10. **End-to-end test in sandbox:** request → approve → cancel with refund;
