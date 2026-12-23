@@ -8,7 +8,7 @@ A modern Next.js website for Pine Valley Airbnb vacation rentals near Dillard Mi
 - **React 19** - UI library
 - **TypeScript 5** - Type safety
 - **Tailwind CSS v4** - Styling
-- **Neon** - Postgres for stays, prices, bookings and calendars (schema in `db/migrations/`, apply with `npm run db:migrate`); edited in `/admin`
+- **Supabase** - Postgres for stays, prices, bookings and calendars (schema in `db/migrations/`, apply with `npm run db:migrate`); edited in `/admin`
 - **Square** - Card holds and payments
 - **Resend** - Booking email; owner mail stays on Google Workspace
 - **Framer Motion** - Animations
@@ -31,7 +31,7 @@ Illustrated pages and media live in `src/lib/watercolor/` and `public/watercolor
 ### Prerequisites
 
 - Node.js 20+ installed
-- A Neon Postgres database
+- A Supabase project (Postgres)
 - A Square account (sandbox for testing)
 
 ### Installation
@@ -54,7 +54,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the site.
 
 ## Database Setup
 
-1. Create a Neon project and put its connection string in `DATABASE_URL`
+1. Create a Supabase project and put its transaction pooler address in `DATABASE_URL`
 2. Run `npm run db:migrate` (idempotent; applies `db/migrations/*.sql`)
 
 ## Available Scripts

@@ -10,7 +10,7 @@ content imported from the old site are described in
 | Piece | Service | Notes |
 | --- | --- | --- |
 | Website, API, scheduled jobs | **Vercel (Pro plan)** | Hobby is non-commercial only. Pro also allows the 15-minute calendar job. |
-| Stays, prices, taxes, policies, bookings, calendars, messages | **Neon Postgres** | Schema in `db/migrations/`; edited in `/admin`. |
+| Stays, prices, taxes, policies, bookings, calendars, messages | **Supabase Postgres** | Schema in `db/migrations/`; edited in `/admin`. |
 | Descriptions, photos, journal posts | **Files in this repo** | `src/lib/content/` and `public/images/`. Changes ship with a deploy. |
 | Card holds, charges, refunds | **Square** | |
 | Booking emails | **Resend**, from `bookings@dillardmill.com` | Replies go to the Google Workspace inbox. |
@@ -153,7 +153,11 @@ decision notes in `MIGRATION-AUDIT.md`.
 ## Setup
 
 1. **Vercel Pro**, with the environment variables in `.env.example`.
-2. **Database:** `DATABASE_URL=… npm run db:migrate`. Migrations are
+2. **Database:** `DATABASE_URL` is the Supabase project's **transaction pooler**
+   address (Connect, port 6543), with the password percent-encoded.
+   `DATABASE_URL=… npm run db:migrate`. Tables are private: the public web API
+   can read nothing (migration 008). A migration that adds a table must also
+   run `ALTER TABLE … ENABLE ROW LEVEL SECURITY`. Migrations are
    idempotent and recorded in `schema_migrations`. Migration 003 seeds the
    four published stays with no price and online requests off, and re-points
    any existing bookings, owner blocks and imported rows from old Sanity IDs
@@ -185,7 +189,7 @@ decision notes in `MIGRATION-AUDIT.md`.
    its dates at once, and its card hold is released the next time anyone
    opens a calendar, that guest opens their request page, or you open
    `/admin`.
-9. **Backups:** booking and payment records live in Neon; confirm the plan's
+9. **Backups:** booking and payment records live in Supabase; confirm the plan's
    restore window or add a scheduled `pg_dump` to storage you control.
 10. **End-to-end test in sandbox:** request → approve → cancel with refund;
     request → decline; request → let it expire; an inquiry; email delivery to
@@ -241,8 +245,7 @@ stripped from addresses first. `/admin` is not counted.
 
 `npm run dev` with a `.env.local`. Without `DATABASE_URL` the public pages
 render from the published content (no prices, inquiries only). For a local
-database, run a Neon-compatible HTTP proxy and set `NEON_FETCH_ENDPOINT`
-(ignored in production).
+database, run Postgres and point `DATABASE_URL` at `localhost`.
 
 ## Code map
 

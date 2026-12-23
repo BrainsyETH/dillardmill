@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Apply db/migrations/*.sql to the Neon database in DATABASE_URL, in order,
+// Apply db/migrations/*.sql to the database in DATABASE_URL, in order,
 // recording each in schema_migrations. Each file runs in one transaction.
 //
 //   DATABASE_URL=... npm run db:migrate            # apply pending
@@ -8,10 +8,9 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Pool, neonConfig } from '@neondatabase/serverless';
+import pg from 'pg';
+import { connectionConfig } from '../src/lib/db/connection.mjs';
 import 'dotenv/config';
-
-neonConfig.webSocketConstructor = globalThis.WebSocket;
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'db', 'migrations');
 const dry = process.argv.includes('--dry');
@@ -21,8 +20,8 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const client = await pool.connect();
+const client = new pg.Client(connectionConfig(process.env.DATABASE_URL));
+await client.connect();
 try {
   await client.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
     name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ DEFAULT now())`);
@@ -52,6 +51,5 @@ try {
     }
   }
 } finally {
-  client.release();
-  await pool.end();
+  await client.end();
 }

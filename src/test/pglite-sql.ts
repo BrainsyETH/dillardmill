@@ -1,4 +1,4 @@
-// Test double for the Neon `sql` tagged-template client, backed by PGlite
+// Test double for the `sql` tagged-template client, backed by PGlite
 // (real Postgres compiled to WASM) so constraints and SQL are exercised for real.
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -12,7 +12,7 @@ interface Query {
 }
 
 export async function createTestDb() {
-  // Match Neon's pg-types DATE parser: local calendar midnight, not UTC.
+  // Match pg's DATE parser: local calendar midnight, not UTC.
   const db = new PGlite({
     extensions: { btree_gist },
     parsers: {
@@ -38,7 +38,7 @@ export async function createTestDb() {
       "",
     );
     const query: Query = { text, values };
-    // Lazy like Neon's NeonQueryPromise: runs only when awaited.
+    // Lazy like the real client: runs only when awaited.
     return Object.assign(query, {
       then<T>(
         resolve: (rows: Record<string, unknown>[]) => T,
