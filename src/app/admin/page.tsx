@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { currentAdmin } from "@/lib/admin/require";
+import AdminStatus from "./AdminStatus";
 export const metadata = { title: "Manage Pine Valley" };
 const links = [
   [
@@ -15,7 +16,7 @@ const links = [
   [
     "/admin/calendar",
     "Calendars and blocked dates",
-    "Review sync status, copy export links, and block dates.",
+    "See every stay on one calendar, block dates, and check calendar links.",
   ],
   [
     "/admin/stays",
@@ -66,6 +67,7 @@ export default async function Admin() {
       </div>
       <h1 className="page-title mt-8 mb-10">Manage Pine Valley</h1>
       <div className="grid md:grid-cols-2 gap-x-12">
+        {admin && <AdminStatus className="md:col-span-2" />}
         {links.map(([href, title, description]) => (
           <Link
             href={href}

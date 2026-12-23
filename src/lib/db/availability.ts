@@ -36,6 +36,9 @@ export async function getUnavailableRanges(
      WHERE unit_id = ANY(${relatedUnitIds}::text[])
        AND (${excludeBookingId}::uuid IS NULL OR id <> ${excludeBookingId}::uuid)
        AND booking_status IN ('pending_payment', 'requested', 'confirmed')
+       -- A request past its deadline no longer holds the dates, whether or
+       -- not anything has run yet to mark it expired.
+       AND NOT (booking_status = 'requested' AND expires_at IS NOT NULL AND expires_at <= now())
        AND check_in < ${to} AND check_out > ${from}
     UNION ALL
     SELECT start_date, end_date, 'block', id::text, note, unit_id, NULL

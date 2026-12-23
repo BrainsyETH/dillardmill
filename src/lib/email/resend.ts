@@ -2,6 +2,9 @@ import { Resend } from "resend";
 import type { BookingRow } from "@/lib/db/bookings";
 import { formatCents } from "@/lib/booking/pricing";
 import type { GuestMessageInput } from "@/lib/inquiries";
+import { formatDay } from "@/lib/booking/dates";
+import { formatDeadline } from "@/lib/admin/format";
+import { siteConfig } from "@/lib/seo";
 
 let resendClient: Resend | null = null;
 
@@ -16,8 +19,7 @@ function getResend() {
 
 const FROM = "Pine Valley <bookings@dillardmill.com>";
 const ADMIN = () => process.env.ADMIN_EMAIL || "pinevalley@dillardmill.com";
-const SITE = () =>
-  process.env.NEXT_PUBLIC_SITE_URL || "https://dillardmill.com";
+const SITE = () => process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url;
 
 export function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -38,6 +40,12 @@ function prettyDate(iso: string) {
     timeZone: "UTC",
   });
 }
+
+const deadline = (expires: string | null) =>
+  formatDeadline(expires) ?? "the deadline";
+
+const reviewLink = (b: BookingRow) =>
+  `${SITE()}/admin/bookings?focus=${encodeURIComponent(b.id)}`;
 
 function stayTable(b: BookingRow) {
   const rows: [string, string][] = [
@@ -127,17 +135,34 @@ export function sendRequestReceived(b: BookingRow, responseHours: number) {
 export function sendOwnerNewRequest(b: BookingRow, syncNote: string) {
   return send(
     ADMIN(),
-    `Action needed: booking request for ${b.unit_name} (${b.check_in} → ${b.check_out})`,
+    `Action needed: booking request for ${b.unit_name} (${formatDay(b.check_in)} → ${formatDay(b.check_out)})`,
     layout(
       "New booking request",
       `<p><strong>${escapeHtml(b.guest_name)}</strong> · ${escapeHtml(b.guest_email)} · ${escapeHtml(b.guest_phone ?? "")}</p>
        ${stayTable(b)}
        ${b.special_requests ? `<p><em>Message:</em> ${escapeHtml(b.special_requests)}</p>` : ""}
        <p style="color:#9C5A3C">${escapeHtml(syncNote)}</p>
-       <p>Check the Airbnb calendar for these dates, then approve or decline before
-       ${b.expires_at ? escapeHtml(new Date(b.expires_at).toLocaleString("en-US", { timeZone: "America/Chicago" })) : "the deadline"} (Central).
+       <p>Check the other platforms that list this stay for these dates, then approve or decline before
+       <strong>${escapeHtml(deadline(b.expires_at))}</strong>.
        After that the request is declined automatically and the card hold released.</p>
-       <p><a href="${SITE()}/admin/bookings?focus=${encodeURIComponent(b.id)}">Review in admin →</a></p>`,
+       <p><a href="${reviewLink(b)}">Review in admin →</a></p>`,
+    ),
+    b.guest_email,
+  );
+}
+
+/** Sent once, when a request is still unanswered close to its deadline. */
+export function sendOwnerRequestReminder(b: BookingRow, timeLeft: string) {
+  return send(
+    ADMIN(),
+    `Reminder: ${timeLeft} left to answer ${b.guest_name}'s request for ${b.unit_name}`,
+    layout(
+      "A booking request is about to expire",
+      `<p><strong>${escapeHtml(b.guest_name)}</strong> is still waiting for an answer. If nothing happens by
+       <strong>${escapeHtml(deadline(b.expires_at))}</strong>, the request is declined automatically,
+       the card hold is released and the guest is told it expired.</p>
+       ${stayTable(b)}
+       <p><a href="${reviewLink(b)}">Approve or decline →</a></p>`,
     ),
     b.guest_email,
   );
@@ -167,6 +192,8 @@ export function sendRequestDeclined(
   b: BookingRow,
   reason: "declined" | "expired",
   note?: string | null,
+  /** The card hold could not be released yet; it is retried automatically. */
+  { holdPending = false }: { holdPending?: boolean } = {},
 ) {
   return send(
     b.guest_email,
@@ -181,7 +208,11 @@ export function sendRequestDeclined(
            ? "We weren't able to respond to your request in time, so it has been released."
            : "Unfortunately we can't host you for these dates."
        }
-       The hold on your card has been released and <strong>you have not been charged</strong>.
+       ${
+         holdPending
+           ? "<strong>You have not been charged</strong>, and the hold on your card is being released."
+           : "The hold on your card has been released and <strong>you have not been charged</strong>."
+       }
        Depending on your bank, the pending hold can take a few days to disappear.</p>
        ${note ? `<p>${escapeHtml(note)}</p>` : ""}
        ${stayTable(b)}

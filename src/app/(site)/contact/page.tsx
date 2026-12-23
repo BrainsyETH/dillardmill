@@ -51,10 +51,10 @@ export default function Contact() {
         ) : (
           <section className="booking-panel p-6">
             <h2 className="text-3xl mb-4">Planning a stay?</h2>
-            <p className="mb-6">Send your dates, group size and preferred stay. We’ll get back to you with availability and rates.</p>
-            <a href="https://www.dillardmill.com/booking-request#block-" className="btn btn-primary">
-              Open booking form ↗
-            </a>
+            <p className="mb-6">See which stays are open for your dates, or call or email us with your group size and preferred stay.</p>
+            <Link href="/availability" className="btn btn-primary">
+              Check dates
+            </Link>
           </section>
         )}
       </div>

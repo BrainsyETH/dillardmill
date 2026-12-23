@@ -3,13 +3,16 @@
 
 import { z } from "zod";
 import { quoteStay, type Quote } from "./pricing";
-import { todayAtProperty } from "./dates";
+import { formatStay, todayAtProperty } from "./dates";
 import { getBookableUnit, getBookingSettings } from "./units";
 import { getInventoryUnits } from "./inventory";
 import {
+  claimApproval,
   getBookingById,
   holdBooking,
   listExpiredRequests,
+  listUnreleasedHolds,
+  noteReleaseAttempt,
   markFailed,
   markRequested,
   recordRefund,
@@ -82,6 +85,14 @@ export type ServiceResult<T> =
       quote?: Quote;
       blocks?: BlockForReview[];
     };
+
+/** "Airbnb and Hipcamp" from ["airbnb", "hipcamp", "airbnb"]. */
+function platformNames(sources: string[]) {
+  const names = [...new Set(sources)].map((s) => PLATFORM[s] ?? s);
+  return names.length > 1
+    ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+    : (names[0] ?? "");
+}
 
 const PLATFORM: Record<string, string> = {
   airbnb: "Airbnb",
@@ -165,8 +176,10 @@ export async function requestBooking(
     };
   }
 
+  // Requests past their deadline already read as free; mark them expired now
+  // (void the hold, tell the guest) so the database lets this request in.
+  await expireRequests();
   // Pull the latest Airbnb/Hipcamp/VRBO calendars before holding the dates.
-  await releaseStaleHolds();
   const inventory = await getInventoryUnits(unit);
   const syncResults = (await Promise.all(inventory.map(syncUnit))).flat();
   const failedSyncs = syncResults
@@ -174,10 +187,10 @@ export async function requestBooking(
     .map((r) => r.source);
   const syncNote =
     syncResults.length === 0
-      ? "No external calendars are configured for this unit — check Airbnb manually."
+      ? "No calendar links are connected for this stay, so nothing was checked automatically."
       : failedSyncs.length
-        ? `Warning: could not refresh ${failedSyncs.join(", ")} calendar just now — check it manually before approving.`
-        : `Calendars (${syncResults.map((r) => r.source).join(", ")}) were refreshed at request time and showed these dates open.`;
+        ? `Warning: could not refresh ${platformNames(failedSyncs)} just now. Check ${failedSyncs.length > 1 ? "those calendars" : "that calendar"} by hand before approving.`
+        : `The ${platformNames(syncResults.map((r) => r.source))} ${new Set(syncResults.map((r) => r.source)).size > 1 ? "calendars were" : "calendar was"} refreshed when the request arrived and showed these dates open.`;
 
   if (
     !(await isRangeFree(
@@ -271,6 +284,14 @@ const notFound: AdminResult = {
   code: "not_found",
   error: "Booking not found.",
 };
+const expiredReply: AdminResult = {
+  ok: false,
+  status: 409,
+  code: "expired",
+  error:
+    "This request passed its deadline before it could be approved, and no charge was made. Refresh the page.",
+};
+
 const wrongState = (b: BookingRow): AdminResult => ({
   ok: false,
   status: 409,
@@ -298,12 +319,7 @@ export async function approveBooking(
     booking.expires_at &&
     new Date(booking.expires_at).getTime() <= Date.now()
   ) {
-    return {
-      ok: false,
-      status: 409,
-      code: "expired",
-      error: "This request has expired. Refresh the page.",
-    };
+    return expiredReply;
   }
   const unit = booking.unit_slug
     ? await getBookableUnit(booking.unit_slug)
@@ -340,7 +356,7 @@ export async function approveBooking(
     booking.id,
   );
   const describe = (r: (typeof overlapping)[number]) =>
-    `${stayName.get(r.unitId) ?? "Another stay"} — ${PLATFORM[r.source] ?? r.source}${r.kind === "reservation" ? " reservation" : ""}, ${r.start} → ${r.end}`;
+    `${stayName.get(r.unitId) ?? "Another stay"} — ${PLATFORM[r.source] ?? r.source}${r.kind === "reservation" ? " reservation" : ""}, ${formatStay(r.start, r.end)}`;
 
   // Reservations, website bookings and admin blocks are always conflicts.
   const hard = overlapping.filter((r) => r.kind !== "block");
@@ -387,14 +403,18 @@ export async function approveBooking(
   ].filter(Boolean);
 
   // Claim first so the expiry job cannot void the hold mid-capture.
-  const claimed = await transitionBooking(
+  // The deadline is checked again inside the claim: refreshing calendars
+  // above can take long enough for the request to lapse meanwhile.
+  const claimed = await claimApproval(
     id,
-    "requested",
-    "confirmed",
-    "authorized",
     notes.length ? notes.join(" ") : null,
   );
-  if (!claimed) return wrongState(booking);
+  if (!claimed) {
+    const now = await getBookingById(id);
+    return now?.booking_status === "requested"
+      ? expiredReply
+      : wrongState(now ?? booking);
+  }
   try {
     await capturePayment(claimed.payment_id!);
   } catch (error) {
@@ -430,27 +450,52 @@ async function releaseRequest(
 ): Promise<AdminResult> {
   const booking = await getBookingById(id);
   if (!booking) return notFound;
+  // Claim the request first so an approval cannot capture the card while it
+  // is being released. The payment stays "authorized" until Square confirms.
   const claimed = await transitionBooking(
     id,
     "requested",
     to,
-    "voided",
+    "authorized",
     note ?? null,
   );
   if (!claimed) return wrongState(booking);
-  if (claimed.payment_id) {
+  const released = await releaseHold(claimed);
+  // Say "released" only when it was; otherwise that it is on its way.
+  if (released) await sendRequestDeclined(claimed, to, note);
+  else await sendRequestDeclined(claimed, to, note, { holdPending: true });
+  return {
+    ok: true,
+    booking: { ...claimed, payment_status: released ? "voided" : "authorized" },
+  };
+}
+
+/** Ask Square to drop the hold; record it as released only if Square agrees. */
+async function releaseHold(b: BookingRow): Promise<boolean> {
+  if (b.payment_id) {
     try {
-      await voidPayment(claimed.payment_id);
+      await voidPayment(b.payment_id);
     } catch (error) {
-      // Square voids the hold automatically at its delay deadline anyway.
+      // Left as "authorized" so the next run tries again. Square also drops
+      // an uncaptured hold on its own within about a week.
       console.error(
-        `Void failed for ${claimed.confirmation_code}:`,
+        `Hold release failed for ${b.confirmation_code}:`,
         squareErrorMessage(error),
       );
+      await noteReleaseAttempt(b.id).catch(() => {});
+      return false;
     }
   }
-  await sendRequestDeclined(claimed, to, note);
-  return { ok: true, booking: claimed };
+  await setPaymentStatus(b.id, "voided");
+  return true;
+}
+
+/** Try again for ended requests whose hold Square did not release. */
+export async function retryHoldReleases() {
+  let released = 0;
+  for (const b of await listUnreleasedHolds({ dueForRetry: true }))
+    if (await releaseHold(b)) released++;
+  return { released };
 }
 
 export const declineBooking = (id: string, note?: string | null) =>
@@ -461,6 +506,9 @@ export async function expireRequests() {
   const results = [];
   for (const b of expired) results.push(await releaseRequest(b.id, "expired"));
   await releaseStaleHolds();
+  await retryHoldReleases().catch((e) =>
+    console.error("Retrying hold releases failed", e),
+  );
   return { expired: results.filter((r) => r.ok).length };
 }
 

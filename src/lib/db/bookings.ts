@@ -67,6 +67,7 @@ export interface BookingRow {
   decision_note: string | null;
   refund_id: string | null;
   refunded_amount: number;
+  reminder_sent_at?: string | null;
 }
 
 /** Normalize a raw row: DATE columns as 'YYYY-MM-DD', counters as numbers. */
@@ -222,6 +223,11 @@ export async function listBookings(scope: 'action' | 'upcoming' | 'past' | 'all'
   return rows(result);
 }
 
+/** A request the owner did not answer in time, whether or not it has been marked expired yet. */
+export function isOverdueRequest(b: Pick<BookingRow, 'booking_status' | 'expires_at'>, now = Date.now()) {
+  return b.booking_status === 'requested' && !!b.expires_at && new Date(b.expires_at).getTime() <= now;
+}
+
 /** Requests whose approval window has passed. */
 export async function listExpiredRequests() {
   const result = await sql`
@@ -229,6 +235,71 @@ export async function listExpiredRequests() {
     WHERE booking_status = 'requested' AND expires_at < now()
   `;
   return rows(result);
+}
+
+/**
+ * Requests close to their deadline that the owner has not been reminded
+ * about: the last `hours`, or the last half of a shorter window.
+ */
+export async function listRequestsNeedingReminder(hours = 6, limit = 20) {
+  const result = await sql`
+    SELECT * FROM bookings
+    WHERE booking_status = 'requested' AND reminder_sent_at IS NULL
+      AND expires_at > now()
+      AND expires_at - now() <= LEAST(make_interval(hours => ${hours}), (expires_at - created_at) / 2)
+    ORDER BY expires_at ASC LIMIT ${limit}
+  `;
+  return rows(result);
+}
+
+/**
+ * Recorded only once the email has gone out. A run that is cut short leaves
+ * the request unmarked, so the next run sends it; the cost is a possible
+ * second reminder if two runs overlap, never a missing one.
+ */
+export async function markReminderSent(id: string) {
+  await sql`UPDATE bookings SET reminder_sent_at = now() WHERE id = ${id} AND reminder_sent_at IS NULL`;
+}
+
+/**
+ * Approve a request: the deadline is part of the same statement, so an
+ * approval that was slow to get here cannot confirm a request that has
+ * already lapsed (its dates may have been offered to someone else).
+ */
+export async function claimApproval(id: string, note?: string | null) {
+  const result = await sql`
+    UPDATE bookings
+    SET booking_status = 'confirmed', payment_status = 'authorized',
+        decided_at = now(), decision_note = COALESCE(${note ?? null}, decision_note),
+        updated_at = now()
+    WHERE id = ${id} AND booking_status = 'requested'
+      AND (expires_at IS NULL OR expires_at > now())
+    RETURNING *
+  `;
+  return row(result[0]);
+}
+
+/**
+ * Ended requests whose card hold Square has not yet confirmed as released.
+ * With `dueForRetry`, only those not attempted in the last ten minutes, so a
+ * Square outage is not hammered by every page view.
+ */
+export async function listUnreleasedHolds({ dueForRetry = false, limit = 20 } = {}) {
+  const result = await sql`
+    SELECT * FROM bookings
+    WHERE booking_status IN ('declined', 'expired') AND payment_status = 'authorized'
+      AND payment_id IS NOT NULL
+      -- Square drops an uncaptured hold on its own within a week.
+      AND decided_at > now() - interval '7 days'
+      AND (NOT ${dueForRetry} OR updated_at IS NULL OR updated_at < now() - interval '10 minutes')
+    ORDER BY decided_at ASC LIMIT ${limit}
+  `;
+  return rows(result);
+}
+
+/** Record that a release was just attempted and refused. */
+export async function noteReleaseAttempt(id: string) {
+  await sql`UPDATE bookings SET updated_at = now() WHERE id = ${id}`;
 }
 
 /** Holds abandoned mid-authorization (browser closed, function timeout). */

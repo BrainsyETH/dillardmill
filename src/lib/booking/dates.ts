@@ -82,3 +82,20 @@ export function dbDate(value: unknown): string {
   }
   return String(value).slice(0, 10);
 }
+
+/** "Fri, Feb 6" — and "Fri, Feb 6, 2027" when the year is asked for. */
+export function formatDay(iso: string, withYear = false): string {
+  return new Date(toUtc(String(iso).slice(0, 10))).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: withYear ? 'numeric' : undefined,
+    timeZone: 'UTC',
+  });
+}
+
+/** A stay written the way a host says it: "Fri, Feb 6 → Tue, Feb 9 (3 nights)". */
+export function formatStay(checkIn: string, checkOut: string): string {
+  const nights = nightsBetween(checkIn, checkOut);
+  return `${formatDay(checkIn)} → ${formatDay(checkOut)} (${nights} night${nights === 1 ? '' : 's'})`;
+}

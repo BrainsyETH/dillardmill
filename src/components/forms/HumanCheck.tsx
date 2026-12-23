@@ -24,6 +24,11 @@ export function HumanCheck({
   const callback = useRef(onToken);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  // "Try again" draws the check afresh without reloading the page. If the
+  // script itself never arrived it is requested again; the fragment only gives
+  // the loader a new name for the same file, since it remembers a failed one.
+  const [retry, setRetry] = useState(0);
+  const [scriptRetry, setScriptRetry] = useState(0);
   const onReady = useCallback(() => setReady(true), []);
   const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   useEffect(() => {
@@ -45,19 +50,32 @@ export function HumanCheck({
       },
     });
     return () => window.turnstile?.remove(id);
-  }, [ready, sitekey, action, attempt]);
+  }, [ready, sitekey, action, attempt, retry]);
   if (!sitekey) return null;
   return (
     <div>
       <Script
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+        key={scriptRetry}
+        src={`https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit${scriptRetry ? `#retry-${scriptRetry}` : ""}`}
         onReady={onReady}
         onError={() => setFailed(true)}
       />
       <div ref={container} />
       {failed && (
         <p role="alert" className="text-sm text-red-800">
-          Security check unavailable. Refresh this page or call (314) 843-4321.
+          The security check did not load.{" "}
+          <button
+            type="button"
+            className="underline font-medium min-h-11"
+            onClick={() => {
+              setFailed(false);
+              setRetry((n) => n + 1);
+              if (!ready) setScriptRetry((n) => n + 1);
+            }}
+          >
+            Try again
+          </button>{" "}
+          or call (314) 843-4321. What you have entered stays in place.
         </p>
       )}
     </div>

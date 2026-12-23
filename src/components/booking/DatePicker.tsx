@@ -3,8 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/style.css";
-import { bookedNights, canCheckIn, canCheckOut } from "@/lib/booking/calendar";
+import {
+  bookedNights,
+  canCheckOut,
+  dayState,
+  maxCheckOut,
+} from "@/lib/booking/calendar";
 import { addDays, todayAtProperty } from "@/lib/booking/dates";
+import { MAX_NIGHTS } from "@/lib/booking/pricing";
 
 /** Local Date ↔ ISO calendar date, without UTC shifting. */
 export function toIso(d: Date): string {
@@ -14,6 +20,12 @@ export function fromIso(iso: string): Date {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
+const short = (iso: string) =>
+  fromIso(iso).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
 
 interface DatePickerProps {
   unitSlug: string;
@@ -90,28 +102,64 @@ export function DatePicker({
     }
   }, [loading, booked, checkIn, checkOut, minStay, onChange]);
 
+  // A note about the last tap. It belongs to one selection, so it disappears
+  // as soon as the dates change.
+  const selectionKey = `${checkIn ?? ""}|${checkOut ?? ""}`;
+  const [note, setNote] = useState({ key: "", text: "" });
+  const notice = note.key === selectionKey ? note.text : "";
+
+  const stateOf = (iso: string) =>
+    dayState(iso, booked, minStay, today, choosingCheckOut ? checkIn : undefined);
+  const inSelection = (iso: string) =>
+    Boolean(checkIn && iso >= checkIn && iso <= (checkOut ?? checkIn));
+  // Only days that can be neither end of a stay are switched off. Days that
+  // need an explanation stay tappable so the tap can give one.
   const isDisabled = (date: Date) => {
     const iso = toIso(date);
-    if (choosingCheckOut && checkIn) {
-      // Allow re-picking an earlier check-in while choosing check-out.
-      return (
-        !canCheckOut(iso, checkIn, booked, minStay) &&
-        !canCheckIn(iso, booked, minStay, today)
-      );
-    }
-    return !canCheckIn(iso, booked, minStay, today);
+    const state = stateOf(iso);
+    return (state === "past" || state === "unavailable") && !inSelection(iso);
   };
+  const isUnavailable = (date: Date) => {
+    const iso = toIso(date);
+    return stateOf(iso) === "unavailable" && !inSelection(iso);
+  };
+  const isTooShort = (date: Date) => stateOf(toIso(date)) === "too-short";
 
   const handleDayClick = (date: Date) => {
     const iso = toIso(date);
-    if (
-      choosingCheckOut &&
-      checkIn &&
-      canCheckOut(iso, checkIn, booked, minStay)
-    ) {
+    const state = stateOf(iso);
+    if (state === "checkout" && checkIn) {
       onChange(checkIn, iso);
-    } else if (canCheckIn(iso, booked, minStay, today)) {
+    } else if (state === "too-short" && checkIn) {
+      // Keep the check-in and say what the earliest check-out is.
+      setNote({
+        key: selectionKey,
+        text: `${minStay}-night minimum. Earliest check-out is ${short(addDays(checkIn, minStay))}.`,
+      });
+    } else if (state === "open") {
+      if (iso === checkIn && !checkOut) return;
+      // A later day that is not a valid check-out lies past a booking (or
+      // the longest stay), so it starts a new stay. Say so.
+      if (choosingCheckOut && checkIn && iso > checkIn) {
+        const limit = maxCheckOut(checkIn, booked);
+        setNote({
+          key: `${iso}|`,
+          text: booked.has(limit)
+            ? `Booked nights are in between. Check-in is now ${short(iso)}.`
+            : `Stays are up to ${MAX_NIGHTS} nights. Check-in is now ${short(iso)}.`,
+        });
+      }
       onChange(iso, undefined);
+    } else if (state === "checkout-only") {
+      setNote({
+        key: selectionKey,
+        text: `${short(iso)} is check-out only. Choose an earlier check-in.`,
+      });
+    } else if (state === "unavailable" && !booked.has(iso)) {
+      setNote({
+        key: selectionKey,
+        text: `A ${minStay}-night stay does not fit from ${short(iso)}.`,
+      });
     }
   };
 
@@ -121,16 +169,22 @@ export function DatePicker({
 
   return (
     <div>
-      <p className="text-sm text-brand-charcoal/70 mb-2" aria-live="polite">
+      {/* Two lines are reserved so a longer message never moves the calendar. */}
+      <p
+        className={`text-sm mb-2 min-h-10 ${notice ? "font-medium text-brand-charcoal" : "text-brand-charcoal/70"}`}
+        aria-live="polite"
+      >
         {loading
           ? "Loading availability…"
           : loadError
             ? "Availability could not be loaded. Please retry or contact us."
-            : checkIn && checkOut
-              ? `Selected: ${fromIso(checkIn).toLocaleDateString("en-US", { month: "short", day: "numeric" })} to ${fromIso(checkOut).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.`
-              : choosingCheckOut
-                ? `Now choose your check-out date${minStay > 1 ? ` (minimum ${minStay} nights)` : ""}.`
-                : "Choose your check-in date."}
+            : notice
+              ? notice
+              : checkIn && checkOut
+                ? `Selected: ${fromIso(checkIn).toLocaleDateString("en-US", { month: "short", day: "numeric" })} to ${fromIso(checkOut).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.`
+                : choosingCheckOut && checkIn
+                  ? `Check-in ${short(checkIn)}. Now choose your check-out date${minStay > 1 ? ` (${minStay}-night minimum)` : ""}.`
+                  : "Choose your check-in date."}
       </p>
       {loadError && (
         <button
@@ -148,6 +202,15 @@ export function DatePicker({
         // Selection is fully controlled through onDayClick.
         onSelect={() => {}}
         disabled={loading || loadError ? true : isDisabled}
+        modifiers={
+          loading || loadError
+            ? undefined
+            : { unavailable: isUnavailable, tooShort: isTooShort }
+        }
+        modifiersClassNames={{
+          unavailable: "day-unavailable",
+          tooShort: "day-too-short",
+        }}
         numberOfMonths={1}
         startMonth={fromIso(today)}
         endMonth={fromIso(addDays(today, 548))}
@@ -163,8 +226,10 @@ export function DatePicker({
       />
       <div className="mt-3 flex items-center justify-between text-sm">
         <span className="flex items-center gap-2 text-brand-charcoal/70">
-          <span className="inline-block w-4 h-4 rounded bg-gray-200 line-through" />{" "}
-          Unavailable
+          <span aria-hidden="true" className="line-through opacity-45">
+            12
+          </span>{" "}
+          Booked or unavailable
         </span>
         {(checkIn || checkOut) && (
           <button

@@ -3,14 +3,19 @@ import { headers } from "next/headers";
 import { getAllBookableUnits, CALENDAR_SOURCES } from "@/lib/booking/units";
 import { getSyncStatus, type SyncStatusRow } from "@/lib/calendar/sync";
 import { getUnavailableRanges, listBlocks } from "@/lib/db/availability";
-import { addDays, todayAtProperty } from "@/lib/booking/dates";
+import { listBookings } from "@/lib/db/bookings";
+import { addDays, formatStay, todayAtProperty } from "@/lib/booking/dates";
+import { buildBoard } from "@/lib/admin/calendar-board";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { CalendarBoard } from "@/components/admin/CalendarBoard";
 import {
   BlockForm,
   CopyField,
   DeleteBlockButton,
   SyncNowButton,
 } from "@/components/admin/CalendarTools";
+
+const DAYS = 120;
 
 export const metadata = {
   title: "Calendars | Admin",
@@ -58,12 +63,6 @@ function ImportStatus({ s }: { s?: SyncStatusRow }) {
   );
 }
 
-function rangeLabel(r: { source: string; kind?: string }) {
-  if (r.source === "direct") return "Website booking";
-  if (r.source === "block") return "Blocked here";
-  return `${PLATFORM[r.source] ?? r.source} ${r.kind === "block" ? "block" : "reservation"}`;
-}
-
 export default async function CalendarAdminPage() {
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
@@ -73,13 +72,25 @@ export default async function CalendarAdminPage() {
   const exportEnabled = process.env.CALENDAR_EXPORT_ENABLED === "true";
 
   const today = todayAtProperty();
-  const [units, status, blocks] = await Promise.all([
+  const [units, status, blocks, bookings] = await Promise.all([
     getAllBookableUnits(),
     getSyncStatus(),
     listBlocks(),
+    listBookings("upcoming"),
   ]);
   const ranges = await Promise.all(
-    units.map((u) => getUnavailableRanges(u._id, today, addDays(today, 120))),
+    units.map((u) => getUnavailableRanges(u._id, today, addDays(today, DAYS))),
+  );
+  const rows = buildBoard(units, ranges.flat(), bookings, today, DAYS);
+  // A link that is failing means that platform's bookings may be missing above.
+  const failing = units.flatMap((u) =>
+    CALENDAR_SOURCES.filter((p) => u.icalUrls[p])
+      .map((p) => ({
+        unit: u.name,
+        platform: PLATFORM[p],
+        s: status.find((s) => s.unit_id === u._id && s.source === p),
+      }))
+      .filter((l) => l.s?.last_error),
   );
   const anyConnected = units.some((u) =>
     CALENDAR_SOURCES.some((p) => u.icalUrls[p]),
@@ -109,7 +120,41 @@ export default async function CalendarAdminPage() {
       }
     >
       <section>
-        <h2 className="section-title text-2xl">Block dates</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <h2 className="section-title text-2xl">Next {DAYS} days</h2>
+          {anyConnected && <SyncNowButton />}
+        </div>
+        {failing.length > 0 && (
+          <div
+            role="alert"
+            className="mt-4 border border-red-200 bg-red-50 p-3 text-sm text-red-900"
+          >
+            <p className="font-semibold">
+              {failing.length === 1
+                ? "One calendar link is failing."
+                : `${failing.length} calendar links are failing.`}{" "}
+              Bookings made there since the last good import are not shown
+              below.
+            </p>
+            <ul className="mt-1">
+              {failing.map((l) => (
+                <li key={`${l.unit}-${l.platform}`}>
+                  {l.unit} · {l.platform}
+                  {l.s?.last_success_at
+                    ? `, last good import ${ago(l.s.last_success_at)}`
+                    : ", never imported"}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="mt-4">
+          <CalendarBoard rows={rows} from={today} days={DAYS} />
+        </div>
+      </section>
+
+      <section className="border-t border-brand-sand pt-8 mt-10">
+        <h2 className="section-title text-2xl">Blocked dates</h2>
         <p className="text-sm text-brand-stone mt-2 max-w-2xl">
           For bookings taken on other platforms or by phone, maintenance, or
           personal use. Blocked dates can&apos;t be requested on the website.
@@ -117,21 +162,18 @@ export default async function CalendarAdminPage() {
             ? " They are also included in the calendar links other platforms import."
             : " They are not sent to other platforms."}
         </p>
-        <div className="mt-5">
-          <BlockForm units={units.map((u) => ({ id: u._id, name: u.name }))} />
-        </div>
         {blocks.length > 0 && (
-          <ul className="mt-6 divide-y divide-brand-sand max-w-3xl">
+          <ul className="mt-4 divide-y divide-brand-sand max-w-3xl">
             {blocks.map((b) => (
               <li
                 key={b.id}
-                className="py-3 flex flex-wrap justify-between gap-2"
+                className="py-3 flex flex-wrap items-baseline justify-between gap-2"
               >
                 <span>
                   <strong>
                     {units.find((u) => u._id === b.unit_id)?.name ?? b.unit_id}
                   </strong>{" "}
-                  · {b.start_date} → {b.end_date}
+                  · {formatStay(b.start_date, b.end_date)}
                   {b.note ? (
                     <span className="text-brand-stone"> · {b.note}</span>
                   ) : null}
@@ -141,15 +183,25 @@ export default async function CalendarAdminPage() {
             ))}
           </ul>
         )}
+        <details className="mt-5" open={blocks.length === 0}>
+          <summary className="cursor-pointer text-link">
+            Block dates by typing them
+          </summary>
+          <p className="text-sm text-brand-stone mt-2">
+            Use this for dates beyond the {DAYS} days shown above.
+          </p>
+          <div className="mt-4">
+            <BlockForm
+              units={units.map((u) => ({ id: u._id, name: u.name }))}
+            />
+          </div>
+        </details>
       </section>
 
       <section className="border-t border-brand-sand pt-8 mt-10">
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h2 className="section-title text-2xl">Next 120 days</h2>
-          {anyConnected && <SyncNowButton />}
-        </div>
-        <div className="mt-4 grid gap-8 lg:grid-cols-2">
-          {units.map((unit, i) => {
+        <h2 className="section-title text-2xl">Calendar links</h2>
+        <div className="mt-4 grid gap-x-12 gap-y-6 lg:grid-cols-2">
+          {units.map((unit) => {
             const connected = CALENDAR_SOURCES.filter((p) => unit.icalUrls[p]);
             return (
               <div key={unit._id}>
@@ -172,33 +224,6 @@ export default async function CalendarAdminPage() {
                     ))
                   )}
                 </p>
-                {ranges[i].length === 0 ? (
-                  <p className="text-sm text-brand-stone mt-2">
-                    Nothing booked or blocked.
-                  </p>
-                ) : (
-                  <ul className="mt-2 text-sm divide-y divide-brand-sand">
-                    {ranges[i].map((r) => (
-                      <li
-                        key={`${r.unitId}-${r.source}-${r.ref}`}
-                        className="py-1.5 flex justify-between gap-3"
-                      >
-                        <span>
-                          {r.start} → {r.end}
-                          {r.unitId !== unit._id && (
-                            <span className="text-brand-stone">
-                              {" "}
-                              · {units.find((u) => u._id === r.unitId)?.name}
-                            </span>
-                          )}
-                        </span>
-                        <span className="text-brand-stone">
-                          {rangeLabel(r)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
 
                 {exportEnabled && (
                   <details className="mt-3 text-sm">

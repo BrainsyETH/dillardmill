@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { publishedUnits } from "@/lib/content/property";
 import { generateVacationRentalSchema } from "@/lib/schema";
 import { generateLocalBusinessStructuredData, siteConfig } from "@/lib/seo";
-import { getUnitUrl } from "@/lib/utils/slugToUrl";
+import { getUnitBySlug } from "@/lib/stays/queries";
+import { getReservationUrl, getUnitUrl } from "@/lib/utils/slugToUrl";
 import { directory, header, footer } from "./shell";
 import pages from "./pages.json";
 
@@ -19,13 +20,28 @@ const mapHead = `
   <link rel="modulepreload" href="/watercolor/map-layout.mjs">
   <script type="module" src="/watercolor/tour.mjs"></script>`;
 
+/**
+ * A stay that takes requests on this site leads with "Check dates", and its
+ * Airbnb and Hipcamp listings become text links. A stay without online
+ * requests keeps the checked-in order, where the listings are how to book.
+ */
+export function leadWithDirectBooking(body: string, slug: string) {
+  const href = `${getReservationUrl(slug)}#stay-request`;
+  return body
+    .replace(`\n<a class="textlink" href="${href}">Ask about dates</a>`, "")
+    .replace(
+      /<a class="outline" (href="https:\/\/www\.airbnb\.com\/[^"]*")>Book via Airbnb<\/a>/g,
+      `<a class="outline" href="${href}">Check dates</a>\n<a class="textlink" $1>Book via Airbnb</a>`,
+    );
+}
+
 // These routes are pre-rendered documents. Only reviewed, checked-in HTML
 // fragments can be selected. URL parameters never become file names or HTML.
 export function servePage(path: string) {
   return async function GET() {
     if (!Object.hasOwn(pages, path)) return new Response(null, { status: 404 });
     const page = pages[path as keyof typeof pages];
-    const body = readFileSync(join(directory, "pages", page.file + ".html"), "utf8");
+    const file = readFileSync(join(directory, "pages", page.file + ".html"), "utf8");
     const home = path === "/";
     const nav = page.nav
       ? header.replace(`<a href="${page.nav}">`, `<a href="${page.nav}" aria-current="page">`)
@@ -34,10 +50,13 @@ export function servePage(path: string) {
     const description = escape(page.description);
     const url = escape(new URL(path, siteConfig.url).href);
     const image = escape(new URL(
-      body.match(/<img[^>]* src="(\/watercolor\/[^"]+\.webp)"/)?.[1] ?? siteConfig.ogImage,
+      file.match(/<img[^>]* src="(\/watercolor\/[^"]+\.webp)"/)?.[1] ?? siteConfig.ogImage,
       siteConfig.url,
     ).href);
     const unit = publishedUnits.find((stay) => getUnitUrl(stay.slug.current) === path);
+    const direct = unit &&
+      (await getUnitBySlug(unit.slug.current))?.directBookingEnabled === true;
+    const body = direct ? leadWithDirectBooking(file, unit.slug.current) : file;
     const schema = unit ? generateVacationRentalSchema(unit) : generateLocalBusinessStructuredData();
     const document = `<!doctype html>
 <html lang="en">

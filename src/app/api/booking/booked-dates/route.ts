@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { getBookableUnit } from "@/lib/booking/units";
+import { expireRequests } from "@/lib/booking/service";
 import { getInventoryUnits } from "@/lib/booking/inventory";
 import { getUnavailableRanges } from "@/lib/db/availability";
 import { syncUnitIfStale } from "@/lib/calendar/sync";
@@ -24,6 +25,11 @@ export async function GET(request: NextRequest) {
     const unit = await getBookableUnit(slug);
     if (!unit)
       return NextResponse.json({ error: "Unknown unit" }, { status: 404 });
+    // Once this response is sent, release any request past its deadline, so
+    // a guest's card hold and "expired" email don't wait for a scheduled job.
+    after(() =>
+      expireRequests().catch((e) => console.error("Lazy expiry failed", e)),
+    );
 
     // Keep the calendar close to Airbnb even if the scheduled sync is slow.
     const inventory = await getInventoryUnits(unit);

@@ -74,10 +74,14 @@ vi.mock("@/lib/booking/units", () => {
 });
 
 const square = vi.hoisted(() => ({
-  authorizeCard: vi.fn<(...args: unknown[]) => Promise<string>>(async () => "sq-payment-1"),
+  authorizeCard: vi.fn<(...args: unknown[]) => Promise<string>>(
+    async () => "sq-payment-1",
+  ),
   capturePayment: vi.fn<(...args: unknown[]) => Promise<void>>(async () => {}),
   voidPayment: vi.fn<(...args: unknown[]) => Promise<void>>(async () => {}),
-  refundPayment: vi.fn<(...args: unknown[]) => Promise<string>>(async () => "sq-refund-1"),
+  refundPayment: vi.fn<(...args: unknown[]) => Promise<string>>(
+    async () => "sq-refund-1",
+  ),
 }));
 vi.mock("@/lib/square/payments", () => square);
 
@@ -335,6 +339,116 @@ describe("owner decisions", () => {
       "expired",
       undefined,
     );
+  });
+
+  it("a request past its deadline stops blocking the dates before any job runs", async () => {
+    const { code } = await requested();
+    expect(
+      await getUnavailableRanges("unit-cottage", d(0), d(60)),
+    ).toHaveLength(1);
+    await db.query(
+      "UPDATE bookings SET expires_at = now() - interval '1 minute'",
+    );
+    // Nothing has marked it expired yet.
+    expect((await status(code)).booking_status).toBe("requested");
+    expect(await getUnavailableRanges("unit-cottage", d(0), d(60))).toEqual([]);
+    const quote = await service.getQuote("cozy-cottage", {
+      checkIn: d(30),
+      checkOut: d(32),
+      guests: 2,
+      pets: 0,
+    });
+    expect(quote).toMatchObject({ ok: true, available: true });
+    // The Farm shares these nights and is free again too.
+    expect(
+      await getUnavailableRanges("unit-farm", d(0), d(60), [
+        "unit-farm",
+        "unit-cottage",
+      ]),
+    ).toEqual([]);
+  });
+
+  it("a new request for those dates releases the overdue one first", async () => {
+    const first = await requested();
+    await db.query(
+      "UPDATE bookings SET expires_at = now() - interval '1 minute'",
+    );
+    square.voidPayment.mockClear();
+    email.sendRequestDeclined.mockClear();
+
+    const second = await request({ guestEmail: "sam@example.com" });
+    expect(second.ok).toBe(true);
+    expect(await status(first.code)).toEqual({
+      booking_status: "expired",
+      payment_status: "voided",
+    });
+    expect(square.voidPayment).toHaveBeenCalledTimes(1);
+    expect(email.sendRequestDeclined).toHaveBeenCalledWith(
+      expect.objectContaining({ confirmation_code: first.code }),
+      "expired",
+      undefined,
+    );
+    // The overdue request can no longer be approved over the new one.
+    const late = await service.approveBooking(first.id);
+    expect(late.ok).toBe(false);
+  });
+
+  it("an approval that reaches the claim after the deadline is refused", async () => {
+    const { id, code } = await requested();
+    // The deadline passes while the calendars are being refreshed.
+    vi.mocked(fetch).mockImplementationOnce(async () => {
+      await db.query(
+        "UPDATE bookings SET expires_at = now() - interval '1 second'",
+      );
+      return new Response(state.airbnbFeed);
+    });
+    const r = await service.approveBooking(id);
+    expect(r).toMatchObject({ ok: false, code: "expired" });
+    expect(square.capturePayment).not.toHaveBeenCalled();
+    expect(await status(code)).toEqual({
+      booking_status: "requested",
+      payment_status: "authorized",
+    });
+  });
+
+  it("a hold Square would not release is recorded as held and tried again", async () => {
+    const { id, code } = await requested();
+    square.voidPayment.mockRejectedValueOnce(new Error("Square is down"));
+    const r = await service.declineBooking(id);
+    expect(r.ok).toBe(true);
+    // Declined for the guest, but the card is not reported as released.
+    expect(await status(code)).toEqual({
+      booking_status: "declined",
+      payment_status: "authorized",
+    });
+    expect(email.sendRequestDeclined).toHaveBeenCalledWith(
+      expect.anything(),
+      "declined",
+      undefined,
+      { holdPending: true },
+    );
+    // Still off the calendar, and it cannot be approved.
+    expect(await getUnavailableRanges("unit-cottage", d(0), d(60))).toEqual([]);
+    expect((await service.approveBooking(id)).ok).toBe(false);
+
+    // Not retried straight away, so an outage is not hammered…
+    square.voidPayment.mockClear();
+    await service.expireRequests();
+    expect(square.voidPayment).not.toHaveBeenCalled();
+    // …but it is once ten minutes have passed.
+    await db.query(
+      "UPDATE bookings SET updated_at = now() - interval '11 minutes'",
+    );
+    await service.expireRequests();
+    expect(square.voidPayment).toHaveBeenCalledWith("sq-payment-1");
+    expect(await status(code)).toEqual({
+      booking_status: "declined",
+      payment_status: "voided",
+    });
+    // Once released, later runs leave it alone.
+    square.voidPayment.mockClear();
+    await service.expireRequests();
+    expect(square.voidPayment).not.toHaveBeenCalled();
   });
 
   it("cancel refunds the chosen amount and frees the dates", async () => {
