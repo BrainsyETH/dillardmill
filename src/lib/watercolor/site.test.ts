@@ -256,10 +256,10 @@ describe("Guest site", () => {
     });
     vi.mocked(getUnitBySlug).mockImplementation(async (slug) => {
       const stay = publishedUnits.find((u) => u.slug.current === slug);
-      return stay ? { ...stay, cleaningFee: 40, petFee: 50 } : null;
+      return stay ? { ...stay, cleaningFee: 40, petFee: 50, maxPets: 2 } : null;
     });
     for (const path of paths) expect(await render(path), path).toContain("<p>Full refund</p><p>until &lt;7 days&gt; before</p>");
-    expect(await render("/cozycottage")).toContain("$40 cleaning fee · Pets $50 · Plus tax");
+    expect(await render("/cozycottage")).toContain("$40 cleaning fee · Pets $50 each, up to 2 · Plus tax");
     const arrive = await render("/before-you-arrive");
     expect(arrive).toContain("No smoking");
     expect(arrive).toContain("Check in from 3 PM. Check out by 11 AM.");

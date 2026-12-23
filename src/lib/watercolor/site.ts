@@ -28,9 +28,13 @@ const mapHead = `
 
 const paragraphs = (text: string) =>
   text.trim().split(/\n\s*\n/).map((p) => `<p>${escape(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
+const petFee = (fee: number | undefined, max: number) =>
+  max === 1 ? `One pet, ${wholeDollars(fee || PET_FEE)}` : `Pets ${wholeDollars(fee || PET_FEE)} each, up to ${max}`;
 const fold = (title: string, text: string | null | undefined) =>
   text?.trim() ? `<details class="fold"><summary>${title}</summary><div>${paragraphs(text)}</div></details>` : "";
-const PET_FEE = 50; // dollars a stay, unless /admin says otherwise
+// Used until /admin has a pet fee: dollars for each pet a stay, and the limits.
+const PET_FEE = 50;
+const MAX_PETS: Record<string, number> = { "cozy-cottage": 1 };
 
 /**
  * Fill the prices and policies in a page. Nightly rates, fees and policies come
@@ -50,7 +54,7 @@ async function fillPrices(body: string) {
     if (rate) rates[slug] = rate;
     fees[slug] = [
       live?.cleaningFee && `${wholeDollars(live.cleaningFee)} cleaning fee`,
-      `Pets ${wholeDollars(live?.petFee || PET_FEE)}`,
+      petFee(live?.petFee, (live?.petFee && live.maxPets) || MAX_PETS[slug] || 2),
       policies?.taxed && "Plus tax",
     ].filter(Boolean).join(" · ");
   }

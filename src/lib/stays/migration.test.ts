@@ -63,6 +63,23 @@ describe("migration 003", () => {
   });
 });
 
+describe("migration 007", () => {
+  it("charges $50 a pet, with five allowed for the Farm", async () => {
+    const db = await preUnitsDb();
+    await db.exec(migration("003_property_data.sql"));
+    await db.exec(migration("007_pet_rules.sql"));
+    const { rows } = await db.query(
+      `SELECT slug, pets_allowed AS ok, max_pets AS max, pet_fee_cents AS cents FROM units ORDER BY slug`,
+    );
+    expect(rows).toEqual([
+      { slug: "book-the-farm", ok: true, max: 5, cents: 5000 },
+      { slug: "cozy-cottage", ok: true, max: 1, cents: 5000 },
+      { slug: "original-airstream", ok: true, max: 2, cents: 5000 },
+      { slug: "the-sebastian", ok: true, max: 2, cents: 5000 },
+    ]);
+  });
+});
+
 describe("migration 006", () => {
   it("sets the three nightly rates and leaves the Farm and the online switch alone", async () => {
     const db = await preUnitsDb();
