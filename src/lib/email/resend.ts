@@ -182,6 +182,7 @@ export function sendBookingConfirmed(
        <p>Great news — we've confirmed your booking and charged ${escapeHtml(formatCents(b.total_amount))} to your card.</p>
        ${stayTable(b)}
        ${checkInTime || checkOutTime ? `<p>Check-in ${escapeHtml(checkInTime ?? "")} · Check-out ${escapeHtml(checkOutTime ?? "")}</p>` : ""}
+       <p><a href="${SITE()}/before-you-arrive">Before you arrive</a>: directions, cell service, Wi-Fi and what to bring. Please save your directions before you leave home.</p>
        <p>We'll send arrival instructions before your stay. Questions? Just reply to this email.</p>`,
     ),
     ADMIN(),

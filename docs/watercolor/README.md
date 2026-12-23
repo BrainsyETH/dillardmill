@@ -25,6 +25,8 @@ Before any future move of the www domain, review all links back to Squarespace, 
 
 Things to do replaces Our Place, Local Attractions and The Area; Floating is the only outfitter list. Old addresses redirect in `next.config.ts`. `content-sources.json` keeps the original two pages as a migration record. Our Place’s photographs are now on Photos.
 
+Stay pages, Book the Farm, Weddings, Rates and Before you arrive show the cancellation policy, house rules, check-in times and cleaning fees from `/admin`. A field left empty there shows nothing. `listingPhotos` in `content-sources.json` records the owner's photographs taken from their Airbnb listings.
+
 ## Property and photo notes
 
 * The map names, capacity, amenities, links and marker identifiers in `public/watercolor/catalog.mjs` reflect the 14 visible markers on https://app.dillardmill.com/embed/property-layout on December 16, 2026. This is a local snapshot. Changes to production need a fresh check.

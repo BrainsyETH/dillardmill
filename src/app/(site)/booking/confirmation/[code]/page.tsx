@@ -108,7 +108,11 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
         </div>
 
         <div className="text-center">
-          <a href="/things-to-do" className="btn btn-outline">Things to do</a>
+          {booking.booking_status === 'confirmed' ? (
+            <a href="/before-you-arrive" className="btn btn-outline">Before you arrive</a>
+          ) : (
+            <a href="/things-to-do" className="btn btn-outline">Things to do</a>
+          )}
         </div>
       </div>
     </div>

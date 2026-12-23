@@ -71,6 +71,12 @@
     "description": "Compare the cottage, vintage trailers, tiny cabins, and whole-farm lodging at Pine Valley at Dillard Mill.",
     "nav": "/lodging"
   },
+  "/before-you-arrive": {
+    "file": "before-you-arrive",
+    "title": "Before you arrive · Pine Valley at Dillard Mill",
+    "description": "Directions, cell service, Wi-Fi, check-in, bathrooms and what to bring to Pine Valley at Dillard Mill.",
+    "nav": ""
+  },
   "/dillardmill": {
     "file": "dillardmill",
     "title": "Dillard Mill · Pine Valley at Dillard Mill",

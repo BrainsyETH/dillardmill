@@ -7,6 +7,7 @@ import {
   FARM_BASE, FARM_BASE_GUESTS, FARM_DAY_GUEST, FARM_EVENT_MAX, FARM_MAX_GUESTS, FARM_TIERS,
   farmEstimate, farmEstimateText, wholeDollars,
 } from "@/lib/booking/farm-rates";
+import { getPolicies } from "@/lib/stays/policies";
 import { getUnitBySlug } from "@/lib/stays/queries";
 import { nightlyRate } from "@/lib/stays/rates";
 import { getUnitUrl } from "@/lib/utils/slugToUrl";
@@ -25,17 +26,42 @@ const mapHead = `
   <link rel="modulepreload" href="/watercolor/map-layout.mjs">
   <script type="module" src="/watercolor/tour.mjs"></script>`;
 
-/** Fill the prices in a page. Nightly rates come from /admin, the farm's from farm-rates.ts. */
+const paragraphs = (text: string) =>
+  text.trim().split(/\n\s*\n/).map((p) => `<p>${escape(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
+const fold = (title: string, text: string | null | undefined) =>
+  text?.trim() ? `<details class="fold"><summary>${title}</summary><div>${paragraphs(text)}</div></details>` : "";
+const PET_FEE = 50; // dollars a stay, unless /admin says otherwise
+
+/**
+ * Fill the prices and policies in a page. Nightly rates, fees and policies come
+ * from /admin, the farm's rates from farm-rates.ts. A policy that isn't written
+ * yet leaves nothing on the page.
+ */
 async function fillPrices(body: string) {
   if (!body.includes("{{")) return body;
   const rates: Record<string, string> = {};
+  const fees: Record<string, string> = {};
+  const policies = /\{\{(fees:|cancellation|house-rules|check-in)/.test(body) ? await getPolicies() : null;
   for (const stay of publishedUnits) {
     const slug = stay.slug.current;
-    if (stay.isWholeProperty || !(body.includes(`{{rate:${slug}}}`) || body.includes("{{rates}}"))) continue;
-    const rate = nightlyRate((await getUnitBySlug(slug)) ?? stay);
+    if (stay.isWholeProperty || !(body.includes(`:${slug}}}`) || body.includes("{{rates}}"))) continue;
+    const live = await getUnitBySlug(slug);
+    const rate = nightlyRate(live ?? stay);
     if (rate) rates[slug] = rate;
+    fees[slug] = [
+      live?.cleaningFee && `${wholeDollars(live.cleaningFee)} cleaning fee`,
+      `Pets ${wholeDollars(live?.petFee || PET_FEE)}`,
+      policies?.taxed && "Plus tax",
+    ].filter(Boolean).join(" · ");
   }
+  const times = [
+    policies?.checkInTime && `Check in from ${policies.checkInTime}.`,
+    policies?.checkOutTime && `Check out by ${policies.checkOutTime}.`,
+  ].filter(Boolean).join(" ");
   const values: Record<string, string> = {
+    cancellation: fold("Cancellation policy", policies?.cancellationPolicy),
+    "house-rules": fold("House rules", policies?.houseRules),
+    "check-in": times && `<p>${escape(times)}</p>`,
     // The map tour looks a stay up by the address of its page.
     rates: JSON.stringify(Object.fromEntries(
       Object.entries(rates).map(([slug, rate]) => [getUnitUrl(slug), rate]),
@@ -57,7 +83,8 @@ async function fillPrices(body: string) {
     )),
   };
   return body.replace(/\{\{([^}]+)\}\}/g, (token, key: string) => {
-    const value = key.startsWith("rate:") ? rates[key.slice(5)] : values[key];
+    const value = key.startsWith("rate:") ? rates[key.slice(5)]
+      : key.startsWith("fees:") ? fees[key.slice(5)] : values[key];
     if (value === undefined) throw new Error(`Unknown price ${token}`);
     return value;
   });

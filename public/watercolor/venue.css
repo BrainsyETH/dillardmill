@@ -332,3 +332,15 @@ summary.pv-river-head::-webkit-details-marker{display:none}
  .eventbar{grid-template-columns:1fr 1fr}
  .eventbar label:first-child,.eventbar .outline{grid-column:1/-1}
 }
+/* Stay facts, fees and folded details */
+.venue .stayfacts{font:1.05rem/1.55 Jost,sans-serif;color:var(--ink)}
+.venue .stayfees{margin-top:14px;font:1rem/1.5 Jost,sans-serif}
+.venue .folds:not(:has(details)){display:none}
+.folds .fold>div>*+*{margin-top:.9em}
+.arrive h2{font-size:clamp(1.8rem,2.6vw,2.4rem);margin-top:1.3em}
+.arrive h2:first-child{margin-top:0}
+.arrive>*+p,.arrive>*+ul,.arrive>*+dl{margin-top:.6em}
+.arrive .acts{justify-content:flex-start;margin-top:16px}
+.bathlist dt{font-weight:600;color:var(--ink)}
+.bathlist dd{margin:0 0 .7em}
+@media(max-width:760px){.venue .stayfacts,.venue .stayfees{text-align:center}}

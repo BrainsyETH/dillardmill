@@ -6,9 +6,11 @@ import { publishedUnits } from "@/lib/content/property";
 import { currentMarker, mapUnits } from "@/lib/map/map-units";
 import nextConfig from "../../../next.config";
 import { FARM_NIGHTS } from "@/lib/booking/farm-rates";
+import { getPolicies } from "@/lib/stays/policies";
 import { getUnitBySlug } from "@/lib/stays/queries";
 import { guestPaths, servePage } from "./site";
 
+vi.mock("@/lib/stays/policies", () => ({ getPolicies: vi.fn(async () => null) }));
 vi.mock("@/lib/stays/queries", () => ({ getUnitBySlug: vi.fn(async () => null) }));
 
 const json = (name: string) => JSON.parse(readFileSync(name, "utf8"));
@@ -30,8 +32,8 @@ describe("Guest site", () => {
     // The migration record keeps two pages that are now part of Things to do.
     const merged = ["/our-place", "/local-attractions"];
     const pages = Object.values(sources.pages).map((page) => page.path)
-      .filter((path) => !merged.includes(path)).concat("/things-to-do", "/weddings");
-    expect(pages).toHaveLength(30);
+      .filter((path) => !merged.includes(path)).concat("/things-to-do", "/weddings", "/before-you-arrive");
+    expect(pages).toHaveLength(31);
     for (const path of [...merged, "/the-area", "/the-area/floating-outfitters"]) {
       expect((await nextConfig.redirects!()).some((r) => r.source === path), path).toBe(true);
     }
@@ -153,7 +155,7 @@ describe("Guest site", () => {
   it("shows each stay's nightly rate, and the rate in /admin when it differs", async () => {
     for (const [slug, rate] of [["cozy-cottage", 149], ["original-airstream", 129], ["the-sebastian", 129]] as const) {
       const page = await render(getUnitUrl(slug));
-      expect(page).toContain(` · $${rate} / night</div>`);
+      expect(page).toContain(`$${rate} / night</div>`);
       expect(page).toContain(`"price":"${rate}"`);
     }
     for (const path of ["/", "/lodging"]) {
@@ -243,6 +245,26 @@ describe("Guest site", () => {
     for (const path of ["/tt-cafe", "/tiny-cabins", "/sherman-argosy"]) expect(page).toContain(`class="roomcard" href="${path}"`);
     expect(page).toContain('class="datebar" action="/availability"');
     expect(page.match(/outdoor tub/g)).toHaveLength(2);
+  });
+
+  it("shows the fees and policies from /admin, and nothing for a policy that isn't written", async () => {
+    const paths = ["/cozycottage", "/book-the-farm", "/weddings", "/booking-request", "/before-you-arrive"];
+    for (const path of paths) expect(await render(path), path).not.toContain("Cancellation policy</summary>");
+    vi.mocked(getPolicies).mockResolvedValue({
+      cancellationPolicy: "Full refund\n\nuntil <7 days> before", houseRules: "No smoking",
+      checkInTime: "3 PM", checkOutTime: "11 AM", taxed: true,
+    });
+    vi.mocked(getUnitBySlug).mockImplementation(async (slug) => {
+      const stay = publishedUnits.find((u) => u.slug.current === slug);
+      return stay ? { ...stay, cleaningFee: 40, petFee: 50 } : null;
+    });
+    for (const path of paths) expect(await render(path), path).toContain("<p>Full refund</p><p>until &lt;7 days&gt; before</p>");
+    expect(await render("/cozycottage")).toContain("$40 cleaning fee · Pets $50 · Plus tax");
+    const arrive = await render("/before-you-arrive");
+    expect(arrive).toContain("No smoking");
+    expect(arrive).toContain("Check in from 3 PM. Check out by 11 AM.");
+    vi.mocked(getPolicies).mockResolvedValue(null);
+    vi.mocked(getUnitBySlug).mockImplementation(async () => null);
   });
 
   it("gives couples the capacity, the price and a request form", async () => {
